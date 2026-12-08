@@ -292,6 +292,21 @@ async function run(browser, prof) {
     await S(() => { window.__c1k.state.autoFire = true; });
     return { ok: r.hp <= 0 && r.n === 0, info: `swarmer HP ${Math.round(r.hp)}, maradt akna: ${r.n}` };
   });
+  await step('v20 főellenség-csend: a kisebbek megdermednek, nincs új szörny; a boss halálakor rohamoznak', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; s.autoFire = false; for (const e of s.enemies) e.hp = 0; s.enemies = []; s.traps = []; s.barricadeHp = s.barricadeMaxHp;
+      window.__mins = []; for (let i = 0; i < 4; i++) { const e = c.spawnEnemy('swarmer'); e.x = s.width * 0.55 + i * 40; e.hp = e.maxHp = 1e6; window.__mins.push(e); }
+      const b = c.spawnEnemy('boss'); b.x = s.width - 60; b.hp = b.maxHp = 1e7; window.__boss = b; });
+    await sleep(300);
+    const x1 = await S(() => window.__mins.map(e => e.x));
+    await sleep(1500);
+    const r = await S(() => { const s = window.__c1k.state; return { hush: !!s.hush, held: window.__mins.every(e => e.held), x: window.__mins.map(e => e.x), n: s.enemies.length }; });
+    const still = r.x.every((x, i) => x >= x1[i] - 6); // balra (a roncs felé) nem léptek: séta 1,5 s alatt ≥ 90 px lenne; a tornyok/robbanások csak jobbra lökik
+    await S(() => { window.__boss.hp = 0; });
+    await sleep(400);
+    const r2 = await S(() => ({ hush: !!window.__c1k.state.hush, fr: window.__mins.every(e => e.frenzy > 0) }));
+    await S(() => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.autoFire = true; });
+    return { ok: r.hush && r.held && still && r.n === 5 && !r2.hush && r2.fr, info: `csend: ${r.hush}, dermedt: ${r.held && still}, szörnyek: ${r.n}, a boss halála után roham: ${r2.fr}` };
+  });
   await step('építési mód szünetben: P -> buildMode null, timeScale 1', async () => {
     const on = await S(() => { const c = window.__c1k, s = c.state; s.unlockedTraps.add('spike'); return c.enterBuild('spike') && s.timeScale < 0.5; });
     await page.keyboard.press('KeyP'); await sleep(300);

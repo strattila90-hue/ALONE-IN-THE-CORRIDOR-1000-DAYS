@@ -1211,7 +1211,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
 #modal-coins{font-size:20px !important}
 @media (max-height:520px){ /* telefon fekvő: a széles űrbetűvel is egy sorban maradjon a HUD */
   #hud-top .hud-value{font-size:16px !important}
-  #hud-weap-txt{display:none !important} #hud-top .bar-track{min-width:40px !important} #hud-top .hud-panel{padding:3px 5px !important} /* a fegyver neve a FEGYVER gombon és a fegyversávon látszik; itt az ikon + hőcsík marad */
+  #hud-weap-txt{display:none !important} #hud-top .bar-track{min-width:30px !important} #hud-top > .hud-group:first-child > .hud-panel{flex-shrink:1 !important;min-width:0 !important} #hud-top .hud-panel{padding:3px 5px !important} /* a fegyver neve a FEGYVER gombon és a fegyversávon látszik; itt az ikon + hőcsík marad */
 }
 </style>
 <style id="v20-menu">
@@ -1284,6 +1284,40 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
 #btn-intro-skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-height:46px !important;font-size:13px !important;opacity:.85;z-index:2}
 #intro-dots{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
 #intro-dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)}#intro-dots i.on{background:#5dff8f;box-shadow:0 0 8px #5dff8f}
+</style>
+<style id="v20-shop">
+/* ===== v20: bolt – gyors fegyverlista (bal) + részletek (jobb), mindkettő külön görgethető ===== */
+#menu-modal #modal-items.wl-mode{display:grid !important;grid-template-columns:minmax(250px,.9fr) minmax(0,1.3fr) !important;grid-template-rows:minmax(0,1fr);gap:12px !important;overflow:hidden !important;align-items:stretch !important;padding-bottom:10px !important}
+.wl-list,.wl-detail{min-height:0;max-height:100%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a2a1e transparent;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.wl-detail{gap:10px}
+.wl-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:54px;padding:5px 6px 5px 4px;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(38,20,15,.95),rgba(16,8,6,.98));border:2px solid #34170f;box-shadow:0 3px 0 #000;-webkit-tap-highlight-color:transparent;transition:transform .08s,border-color .12s}
+.wl-row:active{transform:scale(.98)}
+.wl-row.sel{border-color:#e0a02f;box-shadow:0 3px 0 #000,0 0 14px rgba(224,160,47,.35)}
+.wl-row.eq{background:linear-gradient(180deg,rgba(20,60,40,.9),rgba(8,22,14,.98))}
+.wl-row:not(.owned) .wl-cv{filter:grayscale(.6) brightness(.75)}
+.wl-row.can:not(.owned) .wl-cv{filter:none}
+.wl-cv{width:72px;height:28px;display:block}
+.wl-name{font:400 13px/1.1 "Audiowide",sans-serif;color:#f2e6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-sub{font:600 13px/1.2 "Oxanium",sans-serif;letter-spacing:.08em;color:#c9a46a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-row.eq .wl-sub{color:#7fe3c2}
+.wl-act{min-width:74px;min-height:38px;padding:0 10px;border-radius:10px;font:400 13px/1 "Audiowide",sans-serif;color:#fff;cursor:pointer;border:2px solid rgba(255,255,255,.18);box-shadow:0 3px 0 #000;text-shadow:1px 1px 0 #000}
+.wl-act.buy{background:linear-gradient(180deg,#e11d2a,#7d0d14)}
+.wl-act.buy:disabled{background:linear-gradient(180deg,#4b3b33,#231a15);color:#a8968a;cursor:not-allowed}
+.wl-act.eq{background:linear-gradient(180deg,#14b8a6,#0f5f57)}
+.wl-act.on{background:transparent;border-color:#2f6b4f;color:#7fe3c2;box-shadow:none}
+.wl-act:active:not(:disabled){transform:translateY(2px) scale(.95)}
+.quick-card .up-grid{grid-template-columns:1fr 1fr}
+.up-btn.quick:not(:disabled){background:linear-gradient(180deg,#e0a02f,#7a4a0a) !important}
+.up-btn.ovr:not(:disabled){background:linear-gradient(180deg,#7c3aed,#3b0d7a) !important}
+@media (max-height:500px){
+  #menu-modal #modal-items.wl-mode{grid-template-columns:minmax(220px,.95fr) minmax(0,1.2fr) !important;gap:8px !important}
+  .wl-row{min-height:46px;grid-template-columns:62px minmax(0,1fr) auto;gap:6px}
+  .wl-cv{width:60px;height:24px}
+  .wl-act{min-width:64px;min-height:34px;font-size:13px;padding:0 6px}
+}
+body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-build,body:has(#intro-screen.on) #btn-build{visibility:hidden}
+@media (max-width:620px) and (min-height:501px){#menu-modal #modal-items.wl-mode{grid-template-columns:1fr !important;grid-template-rows:40% minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -2512,6 +2546,18 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
           this.gurgle(1.4, 300, 0.09, 7, 0.2);
           setTimeout(() => this.playScream(), 380);
         },
+        // v20: a főellenség egyedi léptei (szub-dobbanás + csontzörej) és lassú, hörgő lélegzése/hangja
+        bossStep(side) {
+          if (!this.ok()) return;
+          this.playTone(64, 24, 0.55, 'sine', 0.36); this.playTone(130, 42, 0.2, 'triangle', 0.08);
+          this.playNoise(0.4, 170, 0.18, 'lowpass');
+          setTimeout(() => { this.playNoise(0.09, side ? 1150 : 980, 0.035, 'bandpass'); this.playNoise(0.07, side ? 1400 : 1250, 0.025, 'bandpass'); }, 110);
+        },
+        bossBreath(enraged) {
+          if (!this.ok()) return;
+          this.growlV(enraged ? 42 : 33, enraged ? 25 : 19, 2.4, enraged ? 0.2 : 0.15, { det: [-22, -7, 6, 18], w: 3, lp: 460, fa: 130, fb: 380, q: 4, trem: enraged ? 6 : 3, fx: true });
+          this.playNoise(1.8, 300, 0.05, 'bandpass');
+        },
         // ambiens események: távoli fémnyögés (inharmonikus, rezonáns), nyikorgás (impulzus-sor éles sávszűrőn), kopogás
         metalGroan() {
           if (!this.ok() || !this.voiceOk(3)) return;
@@ -2581,7 +2627,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
           if (d && d.bus && this.dTick <= 0) {
             this.dTick = 0.25;
             try {
-              const n = this.ctx.currentTime, lvl = this.silence > 0 ? 0.05 : 0.12 + fz * 0.08;
+              const n = this.ctx.currentTime, lvl = this.silence > 0 || state.hush ? 0.05 : 0.12 + fz * 0.08;
               // "halott ember kapcsoló": ha az updateAmbient leáll (menü, vége), a drón magától elhalkul
               d.bus.gain.cancelScheduledValues(n); d.bus.gain.setTargetAtTime(lvl, n, 0.5); d.bus.gain.setTargetAtTime(0.0001, n + 0.7, 0.4);
               d.trit.gain.setTargetAtTime(fz > 0.45 ? (fz - 0.45) * 0.45 : 0, n, 1.2);
@@ -2589,6 +2635,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
             } catch (_) {}
           }
           if (this.silence > 0) { this.silence -= dt; return; }
+          if (state.hush) return; // v20: a főellenség jelenlétében a lüktető basszus is elhallgat
           const step = 0.36 - fear * 0.0014;
           this.droneTimer += dt;
           if (this.droneTimer >= step) {
@@ -3646,6 +3693,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
+        state.hush = false;
         Object.assign(state, { fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0 });
         releaseAllFire();
         state.autoFire = Boolean(settings.autoDefault); syncAutoBtn();
@@ -4439,13 +4487,17 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         { k: 'h', ico: 'snow', icon: '❄️', name: 'HŰTÉS', max: 10 },
         { k: 'c', ico: 'target', icon: '🎯', name: 'KRITIKUS', max: 10 }
       ];
-      function wUpOf(id) { const u = state.wUp[id] || (state.wUp[id] = {}); for (const d of UP_DEFS) if (!(u[d.k] >= 0)) u[d.k] = 0; return u; }
+      function wUpOf(id) { const u = state.wUp[id] || (state.wUp[id] = {}); for (const d of UP_DEFS) if (!(u[d.k] >= 0)) u[d.k] = 0; if (!(u.o >= 0)) u.o = 0; return u; }
+      // v20: TÚLTÖLTÉS – hosszú távú fejlesztés a MESTER fegyvereknek (50 szint, szintenként +4% sebzés); a régi ágak és áraik változatlanok
+      const OVR_MAX = 50;
+      function overchargeCost(w) { const n = wUpOf(w.id).o; return Math.round((200 + w.cost * 0.3) * (1 + n * 0.6)); }
+      function weaponLevel(u) { return UP_DEFS.reduce((a, d) => a + u[d.k], 0) + (u.o || 0); }
       function isMastered(u) { return UP_DEFS.every(d => u[d.k] >= d.max / 2); }
       function isLegend(u) { return UP_DEFS.every(d => u[d.k] >= d.max); }
       function weaponStats(w0) {
         const up = wUpOf(w0.id), master = isLegend(up) ? 1.3 : isMastered(up) ? 1.15 : 1;
         const rf = 1 - 0.08 * Math.min(up.r, 5) - 0.04 * Math.max(0, Math.min(up.r, 10) - 5) - 0.015 * Math.max(0, up.r - 10);
-        return { up, master: master > 1, legend: master > 1.2, damage: w0.damage * (1 + 0.12 * Math.min(up.d, 10) + 0.08 * Math.max(0, up.d - 10)) * master, fireRate: w0.fireRate * rf, heatPerShot: w0.heatPerShot * (1 - 0.1 * Math.min(up.h, 5) - 0.06 * Math.max(0, up.h - 5)), critC: 0.1 + 0.05 * Math.min(up.c, 5) + 0.03 * Math.max(0, up.c - 5), critM: 1.8 + 0.1 * up.c };
+        return { up, master: master > 1, legend: master > 1.2, damage: w0.damage * (1 + 0.12 * Math.min(up.d, 10) + 0.08 * Math.max(0, up.d - 10)) * master * (1 + 0.04 * (up.o || 0)), fireRate: w0.fireRate * rf, heatPerShot: w0.heatPerShot * (1 - 0.1 * Math.min(up.h, 5) - 0.06 * Math.max(0, up.h - 5)), critC: 0.1 + 0.05 * Math.min(up.c, 5) + 0.03 * Math.max(0, up.c - 5), critM: 1.8 + 0.1 * up.c };
       }
       function effWeapon() {
         const w0 = getCurrentWeapon();
@@ -4475,7 +4527,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         for (const e of state.enemies) {
           if (e.hp <= 0 || e.x <= p.x + 20 || e.x > state.width + 10) continue;
           const a = Math.atan2(e.y - p.y, e.x - p.x); if (a < AIM_MIN - 0.05 || a > AIM_MAX + 0.05) continue; // v19: a fedélzetről lefelé
-          const score = (e.x - p.x) * 0.6 + Math.abs(e.y - p.y) * 0.5 - (e.isBoss ? 140 : 0) - (e.typeKey === 'bomber' ? 60 : 0) - (e.onDeck || e.climb > 0 ? 400 : 0);
+          const score = (e.x - p.x) * 0.6 + Math.abs(e.y - p.y) * 0.5 - (e.isBoss ? 140 : 0) - (e.typeKey === 'bomber' ? 60 : 0) - (e.onDeck || e.climb > 0 ? 400 : 0) + (e.held ? 260 : 0);
           if (score < bestScore) { bestScore = score; best = e; }
         }
         if (!best) return 0.25;
@@ -4861,6 +4913,36 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         updateRecordLine();
       }
 
+      // ---------- v20: főellenség-csend és a halála utáni közös roham ----------
+      function startHush() {
+        state.hush = true; state.hushT = state.time;
+        AudioEngine.silence = Math.max(AudioEngine.silence || 0, 1.5);
+        addFloatingText(state.width * 0.6, floorTopY() + 70, '…A RAJ ELNÉMULT…', '#a8b3a8', 3, 15, 8);
+      }
+      function endHush(charge) {
+        state.hush = false;
+        if (!charge || !state.running || state.gameOver) return;
+        let n = 0;
+        for (const o of state.enemies) if (!o.isBoss && o.hp > 0) { o.frenzy = 7; o.buff = Math.max(o.buff, 3); o.attackCooldown = Math.min(o.attackCooldown, 0.35); o.held = false; n++; }
+        if (!n) return;
+        state.fear = Math.min(100, state.fear + 18);
+        showWaveBanner('☠ MIND EGYSZERRE TÁMADNAK!');
+        triggerShake(6, 0.5);
+        AudioEngine.playScream();
+        for (let k = 0; k < Math.min(5, n); k++) setTimeout(() => { if (state.running) AudioEngine.playMonsterGrowl(); }, 120 + k * 170);
+      }
+      function bossSfx(e, dt, moving) {
+        e.stepT = (e.stepT == null ? 0.3 : e.stepT) - dt * (moving ? 1 : 0.3);
+        if (e.stepT <= 0) {
+          e.stepT = e.enraged ? 0.55 : 0.82; e.stepSide = !e.stepSide;
+          AudioEngine.bossStep(e.stepSide);
+          triggerShake(state.hush ? 2.4 : 1.4, 0.12);
+          if (!state.heavy) spawnParticles(e.x + (e.stepSide ? -1 : 1) * e.hw * 0.5, e.y + e.foot * 0.9, 7, '#6b5a45', 30, 120, 0.6, 3);
+        }
+        e.voiceT = (e.voiceT == null ? 2.5 : e.voiceT) - dt;
+        if (e.voiceT <= 0) { e.voiceT = (e.enraged ? 3.5 : 5.5) + Math.random() * 3; AudioEngine.bossBreath(e.enraged); }
+      }
+
       // ---------- Szörny-viselkedés: szaggatott, kiszámíthatatlan mozgás ----------
       function enemyBehavior(e, dt, barX) {
         let m = 1; e.vy = 0;
@@ -4927,11 +5009,11 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         }
         state.heartPulse = Math.max(0, (state.heartPulse || 0) - dt * 3);
         state.growlT = (state.growlT || 0) - dt;
-        if (state.growlT <= 0 && state.enemies.length) { AudioEngine.playMonsterGrowl(); state.growlT = 3 + Math.random() * 5; }
+        if (state.growlT <= 0 && state.enemies.length && !state.hush) { AudioEngine.playMonsterGrowl(); state.growlT = 3 + Math.random() * 5; }
 
         if (settings.scares) {
           state.whisperCd -= dt;
-          if (state.fear > 50 && state.whisperCd <= 0) { AudioEngine.playWhisper(); state.whisperCd = 8 + Math.random() * 10; if (Math.random() < 0.35) bark('fear'); }
+          if (state.fear > 50 && state.whisperCd <= 0 && !state.hush) { AudioEngine.playWhisper(); state.whisperCd = 8 + Math.random() * 10; if (Math.random() < 0.35) bark('fear'); }
           state.halluCd -= dt;
           if (state.fear > 62 && state.halluCd <= 0) {
             state.halluCd = 5 + Math.random() * 7;
@@ -4960,9 +5042,9 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
             if (state.blackoutCd <= 0) { state.blackoutCd = 38 + Math.random() * 35; state.blackoutPre = 1.6; AudioEngine.playPowerDown(); AudioEngine.silence = 7; showWaveBanner('⚠ ÁRAMSZÜNET // 3. RAKTÉR'); }
           }
           state.surgeCd -= dt;
-          if (state.surgeCd <= 0) { state.surgeCd = 24 + Math.random() * 16; startSurge(); }
+          if (state.surgeCd <= 0 && !state.hush) { state.surgeCd = 24 + Math.random() * 16; startSurge(); }
         }
-        if (state.surgeQueue.length) {
+        if (state.surgeQueue.length && !state.hush) {
           state.surgeT = (state.surgeT || 0) - dt;
           if (state.surgeT <= 0 && state.enemies.length < (state.wave >= 8 ? 240 : 160)) { state.surgeT = state.surgeQueue.length > 30 ? 0.06 : 0.14; const e = spawnEnemy(state.surgeQueue.shift()); e.speed *= 1.1; }
         }
@@ -5097,8 +5179,11 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
 
         // v14: késői napokon magasabb plafon – 20. napon már ~140 szörny lehet egyszerre a pályán
         const cap = state.wave < 8 ? Math.min(64, 10 + state.wave * 3) : Math.min(200, 34 + (state.wave - 8) * 9);
+        // v20: főellenség-csend – amíg a Leviathan él, a kisebbek megdermednek, nem jön új szörny; halálakor egyszerre rohamoznak
+        const bossNow = state.enemies.some(e => e.isBoss && e.hp > 0);
+        if (bossNow && !state.hush) startHush(); else if (!bossNow && state.hush) endHush(true);
         state.spawnTimer -= dt;
-        if (state.spawnTimer <= 0 && state.enemies.length < cap) {
+        if (state.spawnTimer <= 0 && state.enemies.length < cap && !state.hush) {
           const t = pickEnemyTypeForWave();
           const packable = ['swarmer', 'larva', 'stalker', 'bomber', 'hound', 'spider'].includes(t);
           const late = state.wave >= 8;
@@ -5199,6 +5284,15 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
           if (e.dropZ) e.dropZ = Math.max(0, e.dropZ - 480 * dt); // v18: szellőzőből lezuhanó lény
           if (e.twBurst > 0 && (e.twBurst -= dt) <= 0) { parasiteBurst(e); if (e.hp <= 0) continue; }
           if (!state.heavy) goreEnemy(e, dt);
+          if (e.frenzy > 0) e.frenzy -= dt;
+          if (state.hush && !e.isBoss && !e.hushFree) { // v20: dermedten, némán várnak (csak alig rándulnak)
+            e.held = true; e.atBar = false;
+            e.animTimer += dt * 0.12; e.animFrame = Math.floor(e.animTimer) % 4;
+            if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
+            continue;
+          }
+          e.held = false;
+          const x0 = e.x;
           const animK = (e.stun > 0 ? 0 : 1) * (e.slow > 0 ? 0.5 : 1) * (e.beh === 'lunge' ? 2 : 1);
           e.animTimer += dt * (e.speed / 22) * animK;
           e.animFrame = Math.floor(e.animTimer) % 4;
@@ -5226,7 +5320,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
             e.enraged = true; e._ablT = state.time;
             showWaveBanner('☠ A LEVIATHAN FELDÜHÖDÖTT!');
             AudioEngine.bossRoar(); triggerShake(8, 0.5);
-            for (let k = 0; k < 5; k++) { const l = spawnEnemy(k < 3 ? 'larva' : 'swarmer'); l.x = e.x + 20; l.y = clampEnemyY(l, e.y + (k - 2) * 26); }
+            for (let k = 0; k < 5; k++) { const l = spawnEnemy(k < 3 ? 'larva' : 'swarmer'); l.hushFree = true; l.x = e.x + 20; l.y = clampEnemyY(l, e.y + (k - 2) * 26); }
           }
 
           if (e.spitType && e.x < state.width - 50 && e.x > barX + 30 && e.stun <= 0) {
@@ -5272,7 +5366,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
             }
           } else if (!e.onDeck && e.typeKey !== 'wraith' && trapHold(e, dt)) { // v19: blokkoló csapdánál áll és üti
           } else {
-            const sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1);
+            const sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1) * (e.frenzy > 0 ? 1.7 : 1);
             e.x -= e.speed * mult * sm * dt;
             if (e.onDeck) { e.y = deckFootY() - e.foot; e.x = Math.min(e.x, barX + 12 + e.hw * 0.4); } // a fedélzeten balra, a katona felé
             else e.y = clampEnemyY(e, e.y + e.vy * dt * (e.stun > 0 ? 0 : 1));
@@ -5283,6 +5377,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
             state.particles.push({ x: q[0] + (Math.random() - 0.5) * 4, y: q[1] + 4 + q[3] * 2, vx: (Math.random() - 0.5) * 6, vy: 8, life: 0.7, maxLife: 0.7, color: Math.random() < 0.5 ? bloodOf(e) : '#c8d88a', size: 2, gravity: 320, glow: false });
           }
           if (e.hp < e.maxHp * 0.6 && Math.random() < dt * (state.heavy ? 0.5 : 3)) addDecal(e.x + (Math.random() - 0.5) * 8, e.y + e.foot * 0.85, bloodOf(e), 5);
+          if (e.isBoss) bossSfx(e, dt, Math.abs(e.x - x0) > 0.05);
 
           if (e.hp > 0 && Math.hypot(e.x - state.player.x, e.y - state.player.y) < e.radius + 16) {
             state.lastHitBy = e.name;
@@ -6049,6 +6144,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
           }
         }
 
+        if (hd || !state.heavy) drawProjectileGlow(); // v20: izzó mag + színes fényudvar + nyomjelző csík (additív)
         for (const p of state.projectiles) drawProjectile(p);
 
         for (const ep of state.enemyProjectiles) {
@@ -6169,9 +6265,15 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         if (hdMode) { if (state.blackout <= 0) for (const l of hdBg.lights) hole(l.x - camX * HD_PAR_MID, l.y, l.r * 0.8, 0.45); } // HD: a háttér lámpái, terminálai
         else if (state.blackout <= 0) hole(w * 0.78, h * 0.26, w * 0.2, 0.45);
         for (const l of state.lights) hole(l.x, l.y, l.r * Math.sqrt(Math.max(0, l.life / l.max)), 0.95);
+        // v20: minden világító lövedék fénymagja kivilágítja a sötétet (a nagyobbak nagyobb körben)
+        let pHoles = 0; const pMax = state.heavy ? 26 : 60;
         for (const p of state.projectiles) {
-          if (p.kind === 'plasma' || p.kind === 'rocket' || p.kind === 'flame' || p.kind === 'bio' || p.kind === 'mortar') hole(p.x, p.y - (p.z || 0), p.kind === 'flame' ? 34 : 46, 0.55);
-          else if (p.kind === 'pulse' || p.kind === 'saw') hole(p.x, p.y, 26, 0.4);
+          if (pHoles >= pMax) break;
+          const L = PGLOW[p.kind] || PGLOW.bullet;
+          if (p.kind === 'beam') { const n = Math.min(6, 1 + Math.floor(Math.hypot(p.endX - p.x, p.endY - p.y) / 90)), a = Math.max(0, p.life / p.maxLife); for (let k = 0; k <= n; k++) hole(p.x + (p.endX - p.x) * k / n, p.y + (p.endY - p.y) * k / n, (p.wide ? 90 : 55), 0.7 * a); pHoles += 2; continue; }
+          if (p.kind === 'bolt') { const a = Math.max(0, p.life / p.maxLife); for (const q of p.pts) hole(q[0], q[1], 60, 0.7 * a); pHoles += 2; continue; }
+          if (p.kind === 'flame' && (pHoles & 1)) { pHoles++; continue; }
+          hole(p.x, p.y - (p.z || 0), L.dark * (p.big ? 1.8 : 1), L.da); pHoles++;
         }
         let burnLights = 0;
         for (const e of state.enemies) if (e.burn > 0 && burnLights++ < (state.heavy ? 14 : 40)) hole(e.x, e.y - e.hh * 0.3, 60, 0.6);
@@ -6184,6 +6286,47 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         ctx.drawImage(lightCv, 0, 0, lightCv.width, lightCv.height, 0, 0, hdMode ? lightCv.width * ld : buf.width, hdMode ? lightCv.height * ld : buf.height); ctx.restore();
       }
 
+      // v20: lövedékfajtánként: fényudvar sugara, mag, sötétbe vágott fény (dark/da), nyomjelző hossza, alapszín
+      const PGLOW = {
+        bullet: { r: 20, core: 5, dark: 30, da: 0.4, trail: 0.035, col: '#ffd27a' },
+        pulse: { r: 30, core: 7, dark: 40, da: 0.5, trail: 0.03, col: '#7dd3fc' },
+        nail: { r: 16, core: 4, dark: 24, da: 0.35, trail: 0.03, col: '#fb923c' },
+        plasma: { r: 54, core: 12, dark: 70, da: 0.7, trail: 0.02, col: '#86efac' },
+        bio: { r: 36, core: 8, dark: 46, da: 0.55, trail: 0.025, col: '#a3e635' },
+        flame: { r: 30, core: 6, dark: 40, da: 0.55, trail: 0, col: '#fb923c' },
+        saw: { r: 28, core: 7, dark: 34, da: 0.45, trail: 0, col: '#fde68a' },
+        rocket: { r: 46, core: 10, dark: 64, da: 0.7, trail: 0.05, col: '#fb923c' },
+        harpoon: { r: 18, core: 5, dark: 26, da: 0.35, trail: 0.02, col: '#cbd5e1' },
+        mortar: { r: 30, core: 6, dark: 46, da: 0.55, trail: 0, col: '#ff3344' },
+        grenade: { r: 24, core: 5, dark: 34, da: 0.45, trail: 0, col: '#ff3344' },
+        chain: { r: 30, core: 7, dark: 40, da: 0.5, trail: 0.02, col: '#a5f3fc' }
+      };
+      function drawProjectileGlow() {
+        const list = state.projectiles; if (!list.length) return;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        const heavy = state.heavy || list.length > 140, cap = heavy ? 80 : 180, pulse = 0.85 + 0.15 * Math.sin(state.time * 24);
+        let n = 0;
+        for (const p of list) {
+          if (n++ > cap) break;
+          if (p.kind === 'beam') {
+            const a = Math.max(0, p.life / p.maxLife), seg = Math.min(8, 2 + Math.floor(Math.hypot(p.endX - p.x, p.endY - p.y) / 80));
+            for (let k = 0; k <= seg; k++) hdGlow(p.x + (p.endX - p.x) * k / seg, p.y + (p.endY - p.y) * k / seg, (p.wide ? 70 : 40) * pulse, p.color || '#f0abfc', 0.35 * a);
+            continue;
+          }
+          if (p.kind === 'bolt') { const a = Math.max(0, p.life / p.maxLife); for (const q of p.pts) hdGlow(q[0], q[1], 46, p.color || '#a5f3fc', 0.5 * a); continue; }
+          const L = PGLOW[p.kind] || PGLOW.bullet, col = p.color || L.col, y = p.y - (p.z || 0), big = p.big ? 1.8 : 1;
+          if (p.kind === 'flame') { if (heavy && (n & 1)) continue; const u = 1 - Math.max(0, p.life / p.maxLife); hdGlow(p.x, y, L.r * (0.6 + u), u < 0.4 ? '#fde68a' : '#fb923c', 0.35 * (1 - u)); continue; }
+          if (L.trail && p.vx != null && !heavy) { // nyomjelző: a lövedék mögött húzódó fénycsík
+            const tx = p.x - p.vx * L.trail, ty = y - p.vy * L.trail;
+            ctx.globalAlpha = 0.5; ctx.strokeStyle = col; ctx.lineWidth = L.core * 0.9 * big; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, y); ctx.stroke();
+            ctx.globalAlpha = 0.8; ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = Math.max(1.2, L.core * 0.3 * big); ctx.beginPath(); ctx.moveTo((tx + p.x) / 2, (ty + y) / 2); ctx.lineTo(p.x, y); ctx.stroke();
+          }
+          const blink = (p.kind === 'mortar' || p.kind === 'grenade') ? (Math.sin(state.time * 30) > 0 ? 1 : 0.35) : 1;
+          hdGlow(p.x, y, L.r * big * pulse, col, 0.55 * blink);
+          if (L.r >= 30 || p.big) hdGlow(p.x, y, L.core * 2.2 * big, '#ffffff', 0.9 * blink); // nagy lövedékek: fehér izzó mag (a kicsiknél a nyomjelző fehér vége a mag)
+        }
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
       function drawProjectile(p) {
         if (p.kind === 'beam') {
           const a = Math.max(0, p.life / p.maxLife);
@@ -6978,6 +7121,44 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
       }
 
       let activeTab = 'weapons';
+      let shopSel = null; // v20: a bolt fegyverlistájában kiválasztott fegyver
+      function buyWeapon(w) {
+        if (state.coins < w.cost || state.unlockedWeapons.includes(w.id)) return false;
+        state.coins -= w.cost; state.unlockedWeapons.push(w.id); state.currentWeaponId = w.id; state.weaponHeat = 0;
+        AudioEngine.playBuy(); updateHud(); return true;
+      }
+      function cheapestUp(w) {
+        const up = wUpOf(w.id); let best = null;
+        for (const d of UP_DEFS) if (up[d.k] < d.max) { const c = weaponUpCost(w, d.k); if (!best || c < best.c) best = { k: d.k, c, name: d.name, max: d.max }; }
+        if (!best && isMastered(up) && up.o < OVR_MAX) best = { k: 'o', c: overchargeCost(w), name: 'TÚLTÖLTÉS', max: OVR_MAX };
+        return best;
+      }
+      function applyWeaponUp(w, k) {
+        const up = wUpOf(w.id), d = UP_DEFS.find(x => x.k === k), max = d ? d.max : OVR_MAX;
+        const cost = d ? weaponUpCost(w, k) : overchargeCost(w);
+        if (up[k] >= max || state.coins < cost || (k === 'o' && !isMastered(up))) return false;
+        state.coins -= cost; up[k]++; AudioEngine.playBuy();
+        if (d && isLegend(up) && up[k] === d.max) showWaveBanner('⭐⭐ LEGENDÁS FEGYVER: ' + w.name.toUpperCase());
+        else if (d && isMastered(up) && up[k] === Math.ceil(d.max / 2)) showWaveBanner('⭐ MESTERFEGYVER: ' + w.name.toUpperCase());
+        else if (k === 'o' && up.o % 10 === 0) showWaveBanner('⚡ TÚLTÖLTÉS ' + up.o + ': ' + w.name.toUpperCase());
+        updateHud(); return true;
+      }
+      function quickUpCard(w) {
+        const up = wUpOf(w.id), card = document.createElement('div'); card.className = 'shop-item owned quick-card';
+        const q = cheapestUp(w), ms = isMastered(up), oc = overchargeCost(w), omax = up.o >= OVR_MAX;
+        card.innerHTML = `<div class="item-name">GYORS FEJLESZTÉS</div><div class="item-desc">Egy érintés: a legolcsóbb következő szint. A MESTER fegyvereknél nyílik a <b>TÚLTÖLTÉS</b> (${OVR_MAX} szint, szintenként +4% sebzés).</div>`;
+        const row = document.createElement('div'); row.className = 'up-grid';
+        const qb = document.createElement('button'); qb.type = 'button'; qb.className = 'up-btn quick' + (q ? '' : ' max');
+        qb.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span><span class="ul">${q ? q.name : 'MINDEN KÉSZ'}</span><span class="uc">${q ? q.c + ' Cr' : 'MAX'}</span>`;
+        qb.disabled = !q || state.coins < q.c;
+        qb.addEventListener('click', () => { const b = cheapestUp(w); if (b && applyWeaponUp(w, b.k)) renderModalTab(); });
+        const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'up-btn ovr' + (omax ? ' max' : '');
+        ob.title = ms ? `TÚLTÖLTÉS ${up.o}/${OVR_MAX}` : 'Előbb MESTER fokozat kell (minden ág félig)';
+        ob.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="ul">TÚLTÖLTÉS</span>${pips(up.o, OVR_MAX)}<span class="uc">${!ms ? 'MESTER KELL' : omax ? 'MAX' : oc + ' Cr'}</span>`;
+        ob.disabled = !ms || omax || state.coins < oc;
+        ob.addEventListener('click', () => { if (applyWeaponUp(w, 'o')) renderModalTab(); });
+        row.append(qb, ob); card.appendChild(row); return card;
+      }
       const menuModal = document.getElementById('menu-modal');
 
       function openMenu() {
@@ -7046,9 +7227,32 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
         document.getElementById('modal-coins').textContent = `${state.coins} Cr`;
         hudCache['modal-coins'] = `${state.coins} Cr`;
 
+        container.classList.toggle('wl-mode', activeTab === 'weapons');
         if (activeTab === 'weapons') {
+          // v20: gyors fegyverlista (bal) + a kiválasztott fegyver részletei és fejlesztései (jobb)
           const owned = ownedWeapons();
+          if (!shopSel || !WEAPONS.some(w => w.id === shopSel)) shopSel = state.currentWeaponId;
+          const list = document.createElement('div'); list.className = 'wl-list';
+          const det = document.createElement('div'); det.className = 'wl-detail';
           for (const w of WEAPONS) {
+            const isOwned = state.unlockedWeapons.includes(w.id), eq = state.currentWeaponId === w.id, up = wUpOf(w.id), st = weaponStats(w);
+            const row = document.createElement('div');
+            row.className = 'wl-row' + (isOwned ? ' owned' : '') + (eq ? ' eq' : '') + (w.id === shopSel ? ' sel' : '') + (!isOwned && state.coins >= w.cost ? ' can' : '');
+            row.dataset.wid = w.id; row.setAttribute('role', 'button'); row.tabIndex = 0;
+            const lvl = weaponLevel(up);
+            row.innerHTML = `<canvas class="wl-cv" width="72" height="28"></canvas><div class="wl-txt"><div class="wl-name">${w.name}</div><div class="wl-sub">MK.${w.tier}${isOwned ? ` • SZINT ${lvl}${st.legend ? ' • LEGENDA' : st.master ? ' • MESTER' : ''}` : ''}</div></div>`;
+            const act = document.createElement('button'); act.type = 'button';
+            if (!isOwned) { act.className = 'wl-act buy'; act.textContent = w.cost + ' Cr'; act.disabled = state.coins < w.cost; act.addEventListener('click', ev => { ev.stopPropagation(); if (buyWeapon(w)) { shopSel = w.id; renderModalTab(); } }); }
+            else if (!eq) { act.className = 'wl-act eq'; act.textContent = 'FEL'; act.title = 'Kiválaszt'; act.addEventListener('click', ev => { ev.stopPropagation(); selectWeapon(w.id); shopSel = w.id; renderModalTab(); }); }
+            else { act.className = 'wl-act on'; act.textContent = 'AKTÍV'; act.disabled = true; }
+            row.appendChild(act);
+            const cv = row.querySelector('canvas');
+            if (HD.ready) { const d = Math.min(2, window.devicePixelRatio || 1); cv.width = 72 * d; cv.height = 28 * d; hdGunInto(cv, w.id); } else cv.getContext('2d').drawImage(gunIcon(w.id), 12, 6);
+            row.addEventListener('click', () => { shopSel = w.id; renderModalTab(); });
+            list.appendChild(row);
+          }
+          const w = WEAPONS.find(x => x.id === shopSel);
+          {
             const isOwned = state.unlockedWeapons.includes(w.id);
             const equipped = state.currentWeaponId === w.id;
             const st = weaponStats(w), up = st.up;
@@ -7060,7 +7264,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
               <div>
                 <div class="wcard-top"><canvas width="48" height="16" class="wcv"></canvas><div>
                   <div class="item-name">MK.${w.tier} // ${w.name}${w.cine ? ' <span class="cine-tag">🎬</span>' : ''}</div>
-                  ${isOwned ? `<div class="item-stats">⌨ ${slot >= 0 && slot < 10 ? (slot + 1) % 10 : '–'} • ${UP_DEFS.map(d => d.icon + up[d.k] + '/' + d.max).join(' ')}${st.legend ? ' • ⭐⭐ LEGENDA +30%' : st.master ? ' • ⭐ MESTER +15%' : ''}</div>` : ''}
+                  ${isOwned ? `<div class="item-stats">⌨ ${slot >= 0 && slot < 10 ? (slot + 1) % 10 : '–'} • ${UP_DEFS.map(d => d.icon + up[d.k] + '/' + d.max).join(' ')}${st.legend ? ' • ⭐⭐ LEGENDA +30%' : st.master ? ' • ⭐ MESTER +15%' : ''}${up.o ? ` • TÚLTÖLTÉS ${up.o}/${OVR_MAX} (+${up.o * 4}%)` : ''}</div>` : ''}
                 </div></div>
                 <div class="item-desc">${w.desc}</div>
                 <div class="sbar">SEBZÉS<div class="t"><div class="f" style="width:${Math.min(100, (dmg * (w.pellets || 1)) / 3)}%"></div></div>${Math.round(dmg)}${w.pellets > 1 ? '×' + w.pellets : ''}</div>
@@ -7084,16 +7288,7 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
               btn.className = 'buy-btn';
               btn.textContent = `🛒 ${w.cost} Cr`;
               btn.disabled = state.coins < w.cost;
-              btn.addEventListener('click', () => {
-                if (state.coins < w.cost) return;
-                state.coins -= w.cost;
-                state.unlockedWeapons.push(w.id);
-                state.currentWeaponId = w.id;
-                state.weaponHeat = 0;
-                AudioEngine.playBuy();
-                updateHud();
-                renderModalTab();
-              });
+              btn.addEventListener('click', () => { if (buyWeapon(w)) renderModalTab(); });
             }
             card.querySelector('.item-actions').appendChild(btn);
             if (isOwned) {
@@ -7106,13 +7301,16 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
                 b.title = `${d.name} ${up[k]}/${d.max}`;
                 b.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-${d.ico}"/></svg></span><span class="ul">${d.name}</span>${pips(up[k], d.max)}<span class="uc">${maxed ? 'MAX' : cost + ' Cr'}</span>`;
                 b.disabled = maxed || state.coins < cost;
-                b.addEventListener('click', () => { if (up[k] >= d.max || state.coins < cost) return; state.coins -= cost; up[k]++; AudioEngine.playBuy(); if (isLegend(up) && up[k] === d.max) showWaveBanner('⭐⭐ LEGENDÁS FEGYVER: ' + w.name.toUpperCase()); else if (isMastered(up) && up[k] === Math.ceil(d.max / 2)) showWaveBanner('⭐ MESTERFEGYVER: ' + w.name.toUpperCase()); updateHud(); renderModalTab(); });
+                b.addEventListener('click', () => { if (applyWeaponUp(w, k)) renderModalTab(); });
                 row.appendChild(b);
               }
               card.appendChild(row);
             }
-            container.appendChild(card);
+            det.appendChild(card);
+            if (isOwned) det.appendChild(quickUpCard(w));
           }
+          container.append(list, det);
+          requestAnimationFrame(() => { const r = list.querySelector('.wl-row.sel'); if (r && (r.offsetTop < list.scrollTop || r.offsetTop > list.scrollTop + list.clientHeight - 40)) list.scrollTop = r.offsetTop - 60; });
         } else if (activeTab === 'armor') {
           const mods = document.createElement('div');
           mods.className = 'shop-item owned mods-card';
