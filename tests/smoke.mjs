@@ -294,6 +294,50 @@ async function run(browser, prof) {
     return { ok: errs.length === 0, info: r + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
 
+  await step('torkolat: a pulse_rifle első lövedéke <= 12 px-re indul a muzzlePoint()-tól (HD)', async () => {
+    await S(() => window.__c1k.setQuality('high'));
+    await sleep(300);
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state;
+      s.enemies.length = 0; s.projectiles.length = 0;
+      if (!s.unlockedWeapons.includes('pulse_rifle')) s.unlockedWeapons.push('pulse_rifle');
+      c.selectWeapon('pulse_rifle'); s.fireCooldown = 0; s.weaponHeat = 0; s.aimAngle = -0.2;
+      const m = c.muzzlePoint(); const n0 = s.projectiles.length; c.fireWeapon();
+      const p = s.projectiles[n0]; if (!p) return { ok: false, info: 'nincs új lövedék' };
+      const d = Math.hypot(p.x - m.x, p.y - m.y);
+      return { ok: d <= 12 && c.useHD(), info: `távolság ${d.toFixed(1)} px, torkolat (${m.x.toFixed(0)},${m.y.toFixed(0)}), hős (${s.player.x.toFixed(0)},${s.player.y.toFixed(0)}), useHD=${c.useHD()}` };
+    });
+    return r;
+  });
+  await step('minden fegyver: 26 fegyver kiválasztása + lövés hiba nélkül, mind van HD képe', async () => {
+    const e0 = errors.length;
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, miss = [], fired = [];
+      s.unlockedWeapons = c.WEAPONS.map(w => w.id);
+      for (const w of c.WEAPONS) {
+        if (!c.HD.frame('weapons', w.id, 'main', 0)) miss.push(w.id);
+        c.selectWeapon(w.id); s.fireCooldown = 0; s.weaponHeat = 0;
+        const n0 = s.projectiles.length; c.fireWeapon(); c.drawPlayer();
+        if (s.projectiles.length > n0 || s.muzzleFlash > 0) fired.push(w.id);
+      }
+      return { n: c.WEAPONS.length, miss, fired: fired.length };
+    });
+    await sleep(500);
+    await shot('7_weapons');
+    const errs = errors.slice(e0);
+    return { ok: r.n >= 26 && r.miss.length === 0 && r.fired === r.n && errs.length === 0, info: `${r.n} fegyver, lőtt ${r.fired}, hiányzó HD kép: ${r.miss.join(',') || '-'}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('páncélok: 0–7. armorTier -> drawPlayer hiba nélkül (HD)', async () => {
+    const e0 = errors.length;
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, t0 = s.armorTier, out = [];
+      for (let t = 0; t <= 7; t++) { s.armorTier = t; c.drawPlayer(); out.push(t + ':' + c.heroAnim().anim); }
+      s.armorTier = t0; return out.join(' ');
+    });
+    await S(() => window.__c1k.setQuality('auto'));
+    const errs = errors.slice(e0);
+    return { ok: errs.length === 0, info: r + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
   rec('nincs konzol/oldal hiba', errors.length === 0, errors.slice(0, 3).join(' | ').slice(0, 300));
   await ctx.close();
 }

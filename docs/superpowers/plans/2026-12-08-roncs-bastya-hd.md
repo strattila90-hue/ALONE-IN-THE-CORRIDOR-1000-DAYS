@@ -186,16 +186,18 @@
   - A beégetett fegyvert a manifestben megadott maszkkal kell levágni a lövés-fázisról. A `fire`/`idle` fázison a kar és az aktuális fegyver külön kép, amely a vállnál forog.
   - A bolt fegyverkártyáján a fegyver HD képe jelenik meg (`<canvas>` 96×36).
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `torkolat`: a fegyver kiválasztása `selectWeapon('pulse_rifle')`, egy lövés, majd az első új lövedék kezdőpontja legfeljebb 12 px-re legyen a `muzzlePoint()`-tól.
   - `minden fegyver`: mind a 26 fegyver kiválasztása, egy lövéssel; nincs hiba, és minden fegyverre megvan a `HD.frame('weapons', id, 'main', 0)`.
   - `páncélok`: 0–7. `armorTier` → `drawPlayer` hiba nélkül fut.
   
   A `__c1k` objektumba bekerül a `muzzlePoint`.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.**
-- [ ] **Step 4: Futtasd** → PASS. Képernyőkép 3 páncéllal és 3 fegyverrel.
-- [ ] **Step 5: Commit:** `feat(hd): R. Voss új sprite-okkal, forgó fegyveres kar`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.**
+- [x] **Step 4: Futtasd** → PASS. Képernyőkép 3 páncéllal és 3 fegyverrel.
+- [x] **Step 5: Commit:** `feat(hd): R. Voss új sprite-okkal, forgó fegyveres kar`.
+
+> **Megvalósítva (eltérés):** a fegyver mindig a kézben látszik (AGENTS-szabály), ezért járás közben is a maszkolt lövés-test rajzolódik, a lábak sávos lépés-animációjával; a mozgáslap járás-kockái (fegyver nélkül) nem kerülnek elő. A kar kódból rajzolt, két szakaszban (felkar–alkar), a markolatnál és az előagyon kesztyűvel.
 
 ### Task 6: Roncs-bástya, a katona a fedélzeten, ferde célzás, felmászó szörnyek
 

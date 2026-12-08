@@ -4081,7 +4081,8 @@ canvas#gameCanvas{cursor:crosshair}
       }
       function gunPivot() { return { x: state.player.x + state.gunRecoilX + 2, y: state.player.y - 4 }; }
       function aimQ() { return Math.round(state.aimAngle * 10) / 10; }
-      function getMuzzle() {
+      function getMuzzle() { return muzzlePoint(); } // v19: HD módban a kézben tartott HD fegyver torkolata
+      function muzzlePx() {
         const g = GUN_SHAPES[state.currentWeaponId] || GUN_SHAPES.default, p = gunPivot(), a = aimQ();
         return { x: p.x + Math.cos(a) * (g.l + 4), y: p.y + Math.sin(a) * (g.l + 4) };
       }
@@ -4116,7 +4117,7 @@ canvas#gameCanvas{cursor:crosshair}
         const coolingMult = Math.max(0.45, 1 - state.coolingLevel * 0.14);
         state.fireCooldown = w.fireRate;
         state.weaponHeat = Math.min(100, state.weaponHeat + w.heatPerShot * coolingMult);
-        state.muzzleFlash = 0.07;
+        state.muzzleFlash = 0.07; heroT.fire = state.time;
         if (w.shake > 0) triggerShake(w.shake, 0.11);
         state.gunRecoilX = -Math.min(7, 1.5 + w.shake + w.damage / 70);
         const m = getMuzzle(), mx = m.x, my = m.y;
@@ -4205,7 +4206,7 @@ canvas#gameCanvas{cursor:crosshair}
 
       function throwGrenade() {
         if (!state.running || state.paused || state.gameOver || state.devouring || state.grenadeCd > 0) return;
-        state.grenadeCd = 7;
+        state.grenadeCd = 7; heroT.gren = state.time;
         const m = getMuzzle();
         const tgt = pickLobTarget(m.x, m.y, state.aimAngle);
         state.projectiles.push({ kind: 'grenade', sx: state.player.x, sy: state.player.y - 20, x: state.player.x, y: state.player.y - 20, tx: tgt.x, ty: tgt.y, t: 0, T: 0.7, H: 110, z: 0, rot: 0, damage: 150 + state.wave * 10, splash: 115, color: '#a3e635' });
@@ -4215,7 +4216,7 @@ canvas#gameCanvas{cursor:crosshair}
 
       function activateAdrenaline() {
         if (!state.running || state.paused || state.gameOver || state.devouring || state.adren < 100 || state.adrenTime > 0) return;
-        state.adren = 0; state.adrenTime = 8; state.fear = 0; state.hitStop = 0.4;
+        state.adren = 0; state.adrenTime = 8; state.fear = 0; state.hitStop = 0.4; heroT.adr = state.time;
         showWaveBanner('⚡ ADRENALIN // VÖRÖS KÖD');
         AudioEngine.playCombo(5); AudioEngine.playTone(80, 40, 0.6, 'sawtooth', 0.12);
         bark('adren', true); buzz(80);
@@ -4408,6 +4409,7 @@ canvas#gameCanvas{cursor:crosshair}
       function damagePlayer(amount) {
         if (state.gameOver || state.devouring || state.player.invulnTimer > 0) return;
         let rem = Math.max(1, Math.round(amount));
+        heroT.hit = state.time;
         state.shieldRegenDelay = Math.max(1.2, 3.6 - 0.22 * Math.min(10, state.aUp.r || 0) - 0.06 * Math.max(0, (state.aUp.r || 0) - 10));
         const wasHigh = state.hp > state.maxHp * 0.35;
         if (state.shield > 0) {
@@ -6006,7 +6008,143 @@ canvas#gameCanvas{cursor:crosshair}
         if (lvl >= 4) for (let y = ft + 10; y < fb; y += 48) { ctx.fillStyle = K; ctx.fillRect(barX - 4, y, 8, 8); ctx.fillStyle = Math.sin(state.time * 8 + y) > 0 ? '#7fe3c2' : '#38bdf8'; ctx.fillRect(barX - 3, y + 1, 6, 6); }
       }
 
+      // ===================== v19: R. Voss HD-ben – kézzel rajzolt test, vállnál forgó kar és fegyver =====================
+      // Páncél 0–1: mozgáslap (a lövés-kockáról maszkkal levágott, beégetett puska); 2–7: egyképes báb. A fegyver mindig
+      // külön kép, a markolatánál fogja a kéz, a vállpont körül forog a célzás szerint.
+      const heroT = { hit: -9, gren: -9, adr: -9, fire: -9, dead: -9 };
+      const HERO_SLEEVE = ['#4d5236', '#4d5236', '#3b3f42', '#2f3236', '#a8841c', '#1d2125', '#b85a18', '#5a2228'];
+      function hdHeroM(tier) { if (!HD.ready) return null; const H = HD_DATA.m.hero; return H['t' + Math.min(7, Math.max(0, tier))] || H.t0; }
+      function hdGunM(id) { return HD.ready && HD_DATA.m.weapons[id] || null; }
+      // Melyik fázis szól (sorrend: halál, találat, félelem, adrenalin, gránát, lövés, járás, állás)
+      function heroAnim() {
+        const t = state.time, pl = state.player;
+        if (state.gameOver || state.devouring) { if (heroT.dead < 0 || heroT.dead > t) heroT.dead = t; return { anim: 'death', i: Math.min(2, Math.floor((t - heroT.dead) / 0.45)) }; }
+        heroT.dead = -9;
+        if (t - heroT.hit < 0.25) return { anim: 'hit', i: 0 };
+        const firing = t - heroT.fire < 0.22;
+        if (state.fear > 85 && !firing) return { anim: 'fear', i: 0 };
+        if (t - heroT.adr < 0.6) return { anim: 'adren', i: Math.min(1, Math.floor((t - heroT.adr) / 0.3)) };
+        if (t - heroT.gren < 0.5) return { anim: 'grenade', i: Math.min(2, Math.floor((t - heroT.gren) / 0.17)) };
+        if (firing) return { anim: 'fire', i: Math.floor(t * 14) % 2 };
+        if (pl.walkFrame !== 0) return { anim: 'walk', i: pl.walkFrame % 4 };
+        return { anim: 'idle', i: Math.floor(t * 1.5) % 3 };
+      }
+      const ARMED = { fire: 1, walk: 1, idle: 1 };
+      // A rajzolt magasság (logikai px) és a talppont: a régi sprite méretéhez igazítva, a hitbox nem változik
+      function heroGeom() {
+        const pl = state.player, M = hdHeroM(state.armorTier); if (!M) return null;
+        const Hh = getHeroSprite(state.armorTier, 0, 0).height * (M.puppet ? 1.0 : 1.12), k = Hh / M.h;
+        const footX = pl.x + state.gunRecoilX, footY = pl.y + 32;
+        const sh = M.puppet ? M.shoulder : M.fireMeta[0].shoulder;
+        return { M, Hh, k, footX, footY, sx: footX + (sh[0] - M.foot[0]) * k, sy: footY + (sh[1] - M.foot[1]) * k };
+      }
+      // A fegyver elhelyezése a forgatott (vállpont-origójú) térben: a kéz a markolatnál
+      function gunLayout(g, G) {
+        const gh = g.Hh * 0.24, kw = gh / G.h, armL = g.Hh * 0.15, drop = g.Hh * 0.06;
+        return { kw, armL, drop, gx: armL - G.grip[0] * kw, gy: drop - G.grip[1] * kw, w: G.w * kw, h: G.h * kw };
+      }
+      function muzzlePoint() {
+        const g = useHD() && heroGeom(), G = g && hdGunM(state.currentWeaponId);
+        if (!G) return muzzlePx();
+        const L = gunLayout(g, G), a = aimQ();
+        const lx = L.gx + G.muzzle[0] * L.kw, ly = L.gy + G.muzzle[1] * L.kw;
+        return { x: g.sx + Math.cos(a) * lx - Math.sin(a) * ly, y: g.sy + Math.sin(a) * lx + Math.cos(a) * ly };
+      }
+      // A lövés-kocka, a beégetett puskával együtt levágott kezekkel (gunMask), eszközfelbontáson gyorsítótárazva
+      const heroMaskCache = new Map();
+      function heroBodyImg(M, tierKey, anim, i, hDev) {
+        const img = HD.scaled('hero', tierKey, anim, i, hDev); if (!img || anim !== 'fire' || M.puppet) return img;
+        const key = tierKey + i + '@' + img.height; let c = heroMaskCache.get(key);
+        if (c) return c;
+        c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const poly = M.fireMeta[i % M.fireMeta.length].gunMask, kk = img.height / M.h;
+        x.globalCompositeOperation = 'destination-out'; x.beginPath();
+        poly.forEach((q, j) => j ? x.lineTo(q[0] * kk, q[1] * kk) : x.moveTo(q[0] * kk, q[1] * kk));
+        x.closePath(); x.fill();
+        heroMaskCache.set(key, c); return c;
+      }
+      function drawPlayerHD() {
+        const g = heroGeom(); if (!g) return false;
+        const pl = state.player, M = g.M, S = HD.scale, tierKey = 't' + Math.min(7, state.armorTier);
+        const st = heroAnim(), armed = !!ARMED[st.anim];
+        let anim = st.anim, fi = st.i;
+        if (M.puppet) { anim = 'main'; fi = 0; }
+        else if (armed) { anim = 'fire'; fi = st.anim === 'fire' ? st.i : 0; } // fegyverrel: a maszkolt lövés-test
+        const img = heroBodyImg(M, tierKey, anim, fi, g.Hh * S); if (!img) return false;
+        const W = img.width / S, H = img.height / S;
+        const fx = M.foot[0] * g.k, fy = M.foot[1] * g.k;
+        const tr = state.fear > 70 ? (Math.random() - 0.5) * 2 : 0;
+        const breath = pl.walkFrame === 0 ? Math.sin(state.time * 2.2) * 0.8 : 0;
+        // árnyék + pajzs
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.beginPath(); ctx.ellipse(pl.x, pl.y + 32, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+        if (state.shield > 0) {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.3 + 0.2 * Math.sin(state.time * 6)})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(g.footX + 2, g.footY - g.Hh * 0.5, g.Hh * 0.42, g.Hh * 0.56, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        const inv = pl.invulnTimer > 0 && Math.sin(state.time * 60) > 0 ? 0.55 : 1;
+        ctx.save();
+        ctx.translate(g.footX + tr, g.footY);
+        // járás fegyverrel: a lábak sávja lép, a törzs ring (a mozgáslap járás-kockái fegyver nélküliek)
+        let pose = null;
+        if (armed && pl.walkFrame !== 0 || M.puppet && pl.walkFrame !== 0) {
+          const ph = state.player.walkTimer * Math.PI * 0.5, a = g.Hh * 0.035;
+          pose = { bands: [[0, 0.45, 0, -Math.abs(Math.cos(ph)) * a * 0.6], [0.45, 0.72, Math.sin(ph) * a * 0.3, -Math.abs(Math.cos(ph)) * a * 0.4], [0.72, 1, Math.sin(ph) * a, 0]] };
+        }
+        if (M.puppet && st.anim === 'hit') ctx.rotate(-0.08);
+        if (M.puppet && st.anim === 'death') { const d = Math.min(1, (state.time - heroT.dead) / 0.9); ctx.rotate(-d * 1.35); }
+        if (M.puppet && st.anim === 'fear') ctx.scale(1, 0.94);
+        ctx.globalAlpha = inv;
+        ctx.translate(0, breath);
+        hdBody(img, fx, fy, W, H, pose);
+        if (state.adrenTime > 0) { ctx.globalAlpha = 0.25 + 0.15 * Math.sin(state.time * 14); hdBody(silhouette(img, '#ff2233'), fx, fy, W, H, pose); }
+        if (st.anim === 'hit') { ctx.globalAlpha = 0.45; hdBody(silhouette(img, '#ffffff'), fx, fy, W, H, pose); }
+        ctx.restore();
+        // kar + fegyver a vállpont körül
+        const G = hdGunM(state.currentWeaponId);
+        if ((armed || M.puppet && st.anim !== 'death' && st.anim !== 'grenade' && st.anim !== 'adren') && G) {
+          const L = gunLayout(g, G), a = aimQ(), gimg = HD.scaled('weapons', state.currentWeaponId, 'main', 0, L.h * S);
+          const shY = g.sy + breath + (pose ? pose.bands[0][3] : 0);
+          ctx.save(); ctx.globalAlpha = inv;
+          ctx.translate(g.sx + tr, shY); ctx.rotate(a);
+          const aw = g.Hh * 0.05, col = HERO_SLEEVE[Math.min(7, state.armorTier)];
+          // kar két szakaszban (felkar le a könyökig, alkar előre a markolatig), sötét körvonallal
+          const limb = (pts) => {
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            for (const [lw, c] of [[aw + 2, '#120d0a'], [aw, col], [aw * 0.35, 'rgba(255,255,255,.18)']]) {
+              ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach((q, j) => j ? ctx.lineTo(q[0], q[1] - (lw < aw ? aw * 0.2 : 0)) : ctx.moveTo(q[0], q[1] - (lw < aw ? aw * 0.2 : 0))); ctx.stroke();
+            }
+          };
+          const fgx = L.gx + (G.grip[0] + (G.muzzle[0] - G.grip[0]) * 0.42) * L.kw, fgy = L.gy + (G.grip[1] * 0.55 + G.muzzle[1] * 0.45) * L.kw;
+          limb([[-aw * 0.2, aw * 0.4], [L.armL * 0.55, L.drop + g.Hh * 0.07], [fgx, fgy]]); // támasztó kar (a test mögött)
+          if (gimg) ctx.drawImage(gimg, L.gx, L.gy, L.w, L.h);
+          limb([[0, 0], [L.armL * 0.4, L.drop + g.Hh * 0.08], [L.armL, L.drop]]); // lövő kar a markolatig
+          ctx.fillStyle = '#231c16';
+          ctx.beginPath(); ctx.arc(L.armL, L.drop, aw * 0.7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(fgx, fgy, aw * 0.65, 0, Math.PI * 2); ctx.fill();
+          if (state.muzzleFlash > 0) { // torkolattűz
+            const mx = L.gx + G.muzzle[0] * L.kw, my = L.gy + G.muzzle[1] * L.kw, r = 4 + Math.random() * 4;
+            ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.ellipse(mx + r * 0.6, my, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.ellipse(mx + r * 1.4, my, r * 0.9, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        return true;
+      }
+      // A fegyver HD képe egy dobozba illesztve (bolt kártyája, fegyversáv). Kiskép-vászon, a DPR szerint élesítve.
+      function hdGunInto(cv, id) {
+        const G = hdGunM(id); if (!G) return false;
+        const r = G.frames.main[0], c = cv.getContext('2d'), W = cv.width, H = cv.height, k = Math.min(W / G.w, H / G.h) * 0.94;
+        c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+        const src = HD.scaled('weapons', id, 'main', 0, G.h * k);
+        if (src) c.drawImage(src, (W - G.w * k) / 2, (H - G.h * k) / 2, G.w * k, G.h * k);
+        return true;
+      }
+
       function drawPlayer() {
+        if (useHD() && drawPlayerHD()) return;
         const pl = state.player;
         const px = pl.x + state.gunRecoilX;
         const breath = pl.walkFrame === 0 ? Math.round(Math.sin(state.time * 2.2)) : 0;
@@ -6394,7 +6532,7 @@ canvas#gameCanvas{cursor:crosshair}
             card.className = `shop-item ${isOwned ? 'owned' : ''} ${equipped ? 'equipped' : ''}`;
             card.innerHTML = `
               <div>
-                <div class="wcard-top"><canvas width="48" height="16"></canvas><div>
+                <div class="wcard-top"><canvas width="48" height="16" class="wcv"></canvas><div>
                   <div class="item-name">MK.${w.tier} // ${w.name}${w.cine ? ' <span class="cine-tag">🎬</span>' : ''}</div>
                   ${isOwned ? `<div class="item-stats">⌨ ${slot >= 0 && slot < 10 ? (slot + 1) % 10 : '–'} • ${UP_DEFS.map(d => d.icon + up[d.k] + '/' + d.max).join(' ')}${st.legend ? ' • ⭐⭐ LEGENDA +30%' : st.master ? ' • ⭐ MESTER +15%' : ''}</div>` : ''}
                 </div></div>
@@ -6406,7 +6544,9 @@ canvas#gameCanvas{cursor:crosshair}
               </div>
               <div class="item-actions"></div>
             `;
-            card.querySelector('canvas').getContext('2d').drawImage(gunIcon(w.id), 0, 0);
+            { const cv = card.querySelector('canvas'); // v19: HD fegyverkép 96×36 (élesítve), ha kész; különben a pixeles ikon
+              if (HD.ready) { const d = Math.min(2, window.devicePixelRatio || 1); cv.width = 96 * d; cv.height = 36 * d; cv.style.width = '96px'; cv.style.height = '36px'; cv.style.imageRendering = 'auto'; hdGunInto(cv, w.id); }
+              else cv.getContext('2d').drawImage(gunIcon(w.id), 0, 0); }
             const btn = document.createElement('button');
             btn.type = 'button';
             if (isOwned) {
@@ -7118,7 +7258,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
