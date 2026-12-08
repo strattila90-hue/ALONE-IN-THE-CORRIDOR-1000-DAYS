@@ -118,12 +118,13 @@ def bg_colors(rgb, tol=38):
     return [np.asarray(c, np.int16) for c in cols]
 
 
-def remove_background(img, tol=38, regrow=None, colors=None, soften=True):
+def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=600, hole_tol=0.6):
     """Élről indított flood-fill a háttérszínre (a 4 sarok mediánja; sakktáblánál két szín),
     `tol` tűréssel (csatornánkénti max. eltérés), 1 px alfa-puhítással.
     Sötét háttéren a kitöltés a rajz sötét körvonalát is elvinné, ezért a rajzot
     `regrow` px-szel (alapból 2) visszanöveli; világos háttéren a szegélysáv
-    színét a háttérszín levonásával tisztítja (fehér udvar nélkül)."""
+    színét a háttérszín levonásával tisztítja (fehér udvar nélkül). A legalább `holes`
+    px-es zárt háttérzsebeket (tol*hole_tol tűréssel) is kiveszi."""
     rgb = np.asarray(img.convert('RGB')).astype(np.int16)
     H, W, _ = rgb.shape
     cols = colors if colors is not None else bg_colors(rgb, tol)
@@ -134,6 +135,13 @@ def remove_background(img, tol=38, regrow=None, colors=None, soften=True):
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     edge = edge[edge > 0]
     bg = np.isin(lab, edge)
+    if holes:
+        # zárt háttérzsebek (lábak, szárnyak között): szigorúbb tűréssel, nagy területtel
+        hl, hn = label((dist <= tol * hole_tol) & ~bg, conn=4)
+        if hn:
+            ar = np.bincount(hl.ravel(), minlength=hn + 1)
+            ar[0] = 0
+            bg |= np.isin(hl, np.nonzero(ar >= holes)[0])
     fg = ~bg
     lum = float(np.mean([c.mean() for c in cols]))
     out = rgb.astype(np.float32)
@@ -399,7 +407,8 @@ def cut(src_img, spec):
         rgba = im.convert('RGBA')
     else:
         rgba = remove_background(im, tol=spec.get('tol', 38), regrow=spec.get('regrow'),
-                                 colors=spec.get('bg'))
+                                 colors=spec.get('bg'), holes=spec.get('holes', 600),
+                                 hole_tol=spec.get('hole_tol', 0.6))
     if spec.get('erase'):
         rgba = apply_erase(rgba, _shift(spec['erase'], -x0, -y0))
     if spec.get('fill'):
@@ -430,6 +439,21 @@ def sheet_frames(src_img, spec):
     durva cellához kerül, amelyben a súlypontja van (a cellák átfedhetnek, az első nyer)."""
     rgba, (x0, y0) = cut(src_img, dict(spec, keep=None))
     arr = np.asarray(rgba)
+    if spec.get('clips'):
+        # összeérő kockák: kemény vágás téglalappal vagy sokszöggel, majd a fő komponens(csoport)
+        res = []
+        for k, shape in enumerate(spec['clips']):
+            m = erase_mask(rgba.size, _shift([shape], -x0, -y0))
+            sub = arr.copy()
+            sub[~m] = 0
+            comps = components(Image.fromarray(sub, 'RGBA'), spec.get('min_area', 3000), spec.get('merge', 6))
+            if not comps:
+                raise ValueError('%s: üres vágás %d' % (spec.get('src'), k))
+            (bx0, by0, bx1, by1), cm = max(comps, key=lambda c: c[1].sum())
+            piece = sub[by0:by1, bx0:bx1].copy()
+            piece[~cm[by0:by1, bx0:bx1]] = 0
+            res.append((Image.fromarray(piece, 'RGBA'), (x0 + bx0, y0 + by0)))
+        return res
     if spec.get('cells'):
         a = arr[..., 3] > 0
         lab, n = label(a, conn=8)
