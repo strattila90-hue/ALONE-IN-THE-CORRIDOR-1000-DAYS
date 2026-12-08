@@ -131,14 +131,16 @@
 - **Főmenü:** a `bg_full_concept` a címképernyő háttere (spec 8.2), a `#title-art` animált rajza fölött, 35%-os sötétítéssel. A `#title-art` megmarad.
 - A smoke-teszthez: `főmenü háttér` ellenőrzés → a `#start-screen` háttérképe vagy canvas-a nem üres, ha `HD.ready`.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `betűméret`: mindkét nézetben a `#hud *` és a nyitott `#menu-modal *` látható szövegelemeinek legkisebb `getComputedStyle().fontSize` értéke legalább 13 px telefonon és legalább 15 px asztalon. A `.lbl`/`.hud-label` osztályú címkéknél a küszöb 12 px.
   - `riasztás`: `state.barricadeHp = 1` → az `#alert-banner` látható, és a szövege tartalmazza a `RONCS` szót.
   - `hud átfedés`: a HUD-panelek nem fedik egymást és a TŰZ gombot. A meglévő gombátfedés-ellenőrzés kiterjesztése.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.** A panelek háttere `rgba(8,12,10,.72)`, 1 px `#5f7a3a` szegély, 2 px levágott sarok (`clip-path`). Az értékek betűtípusa monospace, a meglévő betűcsalád. A rövid képernyős (`max-height:500px`) CSS-szabályok 7–9 px-es betűit töröld, vagy emeld a küszöbre.
-- [ ] **Step 4: Futtasd** → PASS. Telefonos képernyőkép, és nézd meg.
-- [ ] **Step 5: Commit:** `feat(ui): taktikai HUD, riasztósáv, nagy betűs bolt`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.** A panelek háttere `rgba(8,12,10,.72)`, 1 px `#5f7a3a` szegély, 2 px levágott sarok (`clip-path`). Az értékek betűtípusa monospace, a meglévő betűcsalád. A rövid képernyős (`max-height:500px`) CSS-szabályok 7–9 px-es betűit töröld, vagy emeld a küszöbre.
+- [x] **Step 4: Futtasd** → PASS. Telefonos képernyőkép, és nézd meg.
+- [x] **Step 5: Commit:** `feat(ui): taktikai HUD, riasztósáv, nagy betűs bolt`.
+
+> **Megvalósítva (eltérések):** a bolt betűküszöbe mindkét nézetben 13 px (a spec 8.7 szerint a leírás 13 px), a címkéké 12 px. A főmenü háttere a `bg_full_concept` feliratok nélküli kivágása (`tools/asset_config.py` → `bg.full_concept`), a `#title-bg` canvasra rajzolva. Telefonon a HUD egy sorban marad (a veszélyszint és az ölésszámláló rejtve, a félelemnél csak ikon és csík); 780 px alatt két sorba tör.
 
 ### Task 4: Szörnyek HD sprite-tal és báb-animációval, gore-illesztéssel
 

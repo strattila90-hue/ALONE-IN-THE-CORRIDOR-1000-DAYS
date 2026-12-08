@@ -58,6 +58,15 @@ async function run(browser, prof) {
     const fr = await S(() => window.__c1k.HD.frame('monsters', 'spitter', 'walk', 0));
     return { ok: Array.isArray(fr) && fr.length === 5, info: `${Date.now() - t0} ms, frame ${JSON.stringify(fr)}` };
   });
+  await step('főmenü háttér: a koncepciókép a #title-bg canvason (nem üres)', async () => {
+    await page.waitForFunction(() => document.getElementById('title-bg').classList.contains('on'), null, { timeout: 3000 });
+    const r = await S(() => {
+      const c = document.getElementById('title-bg'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let sum = 0, n = 0; for (let i = 0; i < d.length; i += 400) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
+      return { w: c.width, h: c.height, avg: sum / n / 3, art: !!document.getElementById('title-art').getBoundingClientRect().width };
+    });
+    return { ok: r.w > 0 && r.avg > 4 && r.art, info: `${r.w}x${r.h}, átlagfény ${r.avg.toFixed(1)}, #title-art megvan: ${r.art}` };
+  });
   await step('játék indítása (#btn-start)', async () => {
     await page.click('#btn-start');
     await page.waitForFunction(() => window.__c1k && window.__c1k.state.running, null, { timeout: 8000 });
@@ -103,6 +112,52 @@ async function run(browser, prof) {
     return { ok: r.n > 0 && r.probs.length === 0, info: `${r.n} gomb` + (r.probs.length ? '; ' + r.probs.join(', ') : '') };
   });
 
+  // v19: betűméret – HUD-értékek >= 13 px telefonon, >= 15 px asztalon; címkék (.hud-label/.lbl/.k) >= 12 px
+  const minFont = sel => page.evaluate(sel => {
+    const LBL = /(^|\s)(hud-label|lbl|k|ulv)(\s|$)/; const out = [];
+    for (const el of document.querySelectorAll(sel)) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || !el.getClientRects().length) continue;
+      let lab = false; for (let p = el; p && p !== document.body; p = p.parentElement) if (LBL.test(p.className && p.className.baseVal === undefined ? p.className : '') || (p.closest && p.closest('.wtags'))) { lab = true; break; }
+      out.push({ t: (el.id ? '#' + el.id : el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 12) + '"', fs: parseFloat(cs.fontSize), lab });
+    }
+    return out;
+  }, sel);
+  await step(`betűméret: HUD >= ${touch ? 13 : 15} px, címkék >= 12 px`, async () => {
+    const lim = touch ? 13 : 15;
+    const els = await minFont('#hud-top *, #bottom-bar *, #alert-banner *, #combo-box *');
+    const bad = els.filter(e => e.fs < (e.lab ? 12 : lim));
+    const mn = els.length ? Math.min(...els.filter(e => !e.lab).map(e => e.fs)) : 0;
+    return { ok: els.length > 5 && bad.length === 0, info: `${els.length} szöveg, legkisebb érték ${mn} px` + (bad.length ? '; ' + bad.slice(0, 4).map(b => b.t + ' ' + b.fs).join(', ') : '') };
+  });
+  await step('riasztás: kritikus roncsnál látszik a RONCS sáv', async () => {
+    const hp0 = await S(() => window.__c1k.state.barricadeHp);
+    await S(() => { window.__c1k.state.barricadeHp = 1; });
+    await sleep(300);
+    const r = await S(() => { const b = document.getElementById('alert-banner'); return { vis: getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0, t: b.textContent.trim() }; });
+    await shot('2c_alert');
+    await S(hp => { window.__c1k.state.barricadeHp = hp; }, hp0);
+    await sleep(200);
+    const off = await S(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none');
+    return { ok: r.vis && /RONCS/.test(r.t) && off, info: `"${r.t}", eltűnik javítás után: ${off}` };
+  });
+  await step('hud átfedés: a panelek nem fedik egymást, a gombokat és a TŰZ gombot', async () => {
+    const r = await S(() => {
+      const vis = el => { const c = getComputedStyle(el), b = el.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && b.width > 0 && b.height > 0; };
+      const box = el => { const b = el.getBoundingClientRect(); return { id: el.id || el.querySelector('.hud-value')?.id || el.className, x: b.left, y: b.top, w: b.width, h: b.height }; };
+      const items = [...document.querySelectorAll('#hud-top .hud-panel, #hud-top button, #btn-fire, #alert-banner')].filter(vis).map(box);
+      const vw = innerWidth, vh = innerHeight, probs = [];
+      for (const a of items) if (a.x < -0.5 || a.y < -0.5 || a.x + a.w > vw + 0.5 || a.y + a.h > vh + 0.5) probs.push(a.id + ' kilóg');
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+        const a = items[i], c = items[j];
+        if (a.x < c.x + c.w - 0.5 && c.x < a.x + a.w - 0.5 && a.y < c.y + c.h - 0.5 && c.y < a.y + a.h - 0.5) probs.push(`${a.id} × ${c.id}`);
+      }
+      return { n: items.length, probs };
+    });
+    return { ok: r.n > 4 && r.probs.length === 0, info: `${r.n} elem` + (r.probs.length ? '; ' + r.probs.slice(0, 4).join(', ') : '') };
+  });
+
   await step('tüzelés: ölés/kredit/pontszám nő vagy szörny HP csökken', async () => {
     const before = await S(() => { const s = window.__c1k.state; return { k: s.kills, c: s.totalEarned, sc: s.score, hp: s.enemies.reduce((a, e) => a + e.hp, 0), proj: 0 }; });
     let maxProj = 0;
@@ -129,6 +184,9 @@ async function run(browser, prof) {
     await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
     const paused = await S(() => window.__c1k.state.paused);
     await shot('4_shop');
+    const els = await minFont('#menu-modal *');
+    const bad = els.filter(e => e.fs < (e.lab ? 12 : 13));
+    rec('betűméret: bolt >= 13 px, címkék >= 12 px', els.length > 10 && bad.length === 0, `${els.length} szöveg` + (bad.length ? '; ' + bad.slice(0, 4).map(b => b.t + ' ' + b.fs).join(', ') : ''));
     await page.click('#btn-back-game');
     await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active') && !window.__c1k.state.paused, null, { timeout: 3000 });
     // ESC is
