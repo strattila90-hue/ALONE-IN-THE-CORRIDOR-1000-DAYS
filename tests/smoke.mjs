@@ -52,6 +52,12 @@ async function run(browser, prof) {
     await shot('1_menu');
     return { ok: true };
   });
+  await step('hd betöltve (HD.ready <= 6 s, spitter walk frame)', async () => {
+    const t0 = Date.now();
+    await page.waitForFunction(() => window.__c1k && window.__c1k.HD && window.__c1k.HD.ready === true, null, { timeout: 6000 });
+    const fr = await S(() => window.__c1k.HD.frame('monsters', 'spitter', 'walk', 0));
+    return { ok: Array.isArray(fr) && fr.length === 5, info: `${Date.now() - t0} ms, frame ${JSON.stringify(fr)}` };
+  });
   await step('játék indítása (#btn-start)', async () => {
     await page.click('#btn-start');
     await page.waitForFunction(() => window.__c1k && window.__c1k.state.running, null, { timeout: 8000 });
@@ -62,6 +68,20 @@ async function run(browser, prof) {
     const n = await S(() => `${window.__c1k.state.enemies.length} szörny, hullám ${window.__c1k.state.wave}`);
     await shot('2_wave');
     return { ok: true, info: n };
+  });
+  await step('víztükör: HD módban az alsó 8% zöldebb, mint vörös', async () => {
+    await S(() => window.__c1k.setQuality('high')); // determinisztikusan HD (a szoftveres headless telefonnézetben az AUTO pixelesre válthat)
+    await sleep(800);
+    const r = await S(() => {
+      const c = document.getElementById('gameBuf'), x = c.getContext('2d');
+      const y0 = Math.floor(c.height * 0.92), d = x.getImageData(0, y0, c.width, c.height - y0).data;
+      let R = 0, G = 0, n = 0;
+      for (let i = 0; i < d.length; i += 16) { R += d[i]; G += d[i + 1]; n++; }
+      return { hd: window.__c1k.useHD(), R: R / n, G: G / n, w: c.width, h: c.height };
+    });
+    await shot('2b_water');
+    await S(() => window.__c1k.setQuality('auto'));
+    return { ok: r.hd && r.G > r.R, info: `useHD=${r.hd} puffer ${r.w}x${r.h} átlag R=${r.R.toFixed(1)} G=${r.G.toFixed(1)}` };
   });
 
   await step('felső HUD gombok: >=40x40, nem fednek át, képernyőn belül', async () => {
@@ -132,6 +152,18 @@ async function run(browser, prof) {
     return { ok: p1 && t1 === t0, info: t1 === t0 ? 'szörnyek állnak szünetben' : 'szörnyek mozognak szünet alatt' };
   });
 
+  await step('low mód: 3 s játék hiba nélkül, useHD() hamis', async () => {
+    const e0 = errors.length;
+    await S(() => window.__c1k.setQuality('low'));
+    await sleep(3000);
+    const r = await S(() => ({ hd: window.__c1k.useHD(), run: window.__c1k.state.running, w: document.getElementById('gameBuf').width }));
+    await shot('5b_low');
+    await S(() => window.__c1k.setQuality('auto'));
+    await page.waitForFunction(() => window.__c1k.useHD(), null, { timeout: 3000 }).catch(() => {});
+    const errs = errors.slice(e0);
+    return { ok: !r.hd && r.run && errs.length === 0, info: `useHD=${r.hd}, puffer szél. ${r.w}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+
   await step('hibakereső (F3) + stresszteszt + FPS', async () => {
     await page.keyboard.press('F3');
     await page.waitForSelector('#diag-box.show', { timeout: 3000 });
@@ -146,6 +178,10 @@ async function run(browser, prof) {
     const min = fps.length ? Math.min(...fps) : 0;
     rec('stresszteszt: szörnyek száma nő', n1 > n0, `${n0}->${n1}`);
     rec('FPS stressz alatt >= 10 (headless, szoftveres)', avg >= 10, `átlag ${avg}, min ${min} (minták: ${fps.join(',')})`);
+    if (!touch) {
+      const hd = await S(() => window.__c1k.useHD());
+      rec('asztali stressz-FPS >= 50 HD módban', hd && avg >= 50, `useHD=${hd}, átlag ${avg}, min ${min}`);
+    }
     const log = await page.evaluate(() => [...document.querySelectorAll('#dg-log .dg-row b')].map(b => b.textContent.trim()));
     const bad = log.filter(c => /^E[1-6]\d\d$/.test(c));
     rec('nincs E100-E600 hibakód a naplóban', bad.length === 0, bad.length ? bad.join(',') : 'napló tiszta' + (log.length ? ` (${log.join(',')})` : ''));
@@ -155,8 +191,38 @@ async function run(browser, prof) {
   await ctx.close();
 }
 
+// A HD képek dekódolását mesterségesen 4 s-mal késleltetjük: a játék a régi sprite-okkal indul, majd hibátlanul vált HD-re.
+async function runEarly(browser, prof) {
+  const rec = (name, ok, info = '') => results.push({ profile: prof.name, name, ok: !!ok, info: String(info) });
+  const ctx = await browser.newContext({ ...prof.opts, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => {
+    const orig = window.createImageBitmap && window.createImageBitmap.bind(window), until = Date.now() + 4000;
+    if (orig) window.createImageBitmap = (...a) => new Promise(r => setTimeout(r, Math.max(0, until - Date.now()))).then(() => orig(...a));
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', m => { if (m.type() === 'error' && !benign.test(m.text())) errors.push('console: ' + m.text()); });
+  page.on('pageerror', e => { if (!benign.test(e.message)) errors.push('pageerror: ' + e.message); });
+  try {
+    await page.goto(URL_, { waitUntil: 'load' });
+    await page.waitForSelector('#btn-start', { state: 'visible', timeout: 10000 });
+    await page.click('#btn-start');
+    await page.waitForFunction(() => window.__c1k && window.__c1k.state.running, null, { timeout: 8000 });
+    await page.waitForFunction(() => window.__c1k.state.enemies.length > 0, null, { timeout: 20000 });
+    await sleep(600);
+    const pre = await page.evaluate(() => ({ ready: window.__c1k.HD.ready, hd: window.__c1k.useHD(), n: window.__c1k.state.enemies.length, sp: window.__c1k.getEnemySprite(window.__c1k.state.enemies[0].typeKey, 0) instanceof HTMLCanvasElement }));
+    await page.screenshot({ path: path.join(SHOT_DIR, `test_${prof.name}_0_early.png`) }).catch(() => {});
+    await page.waitForFunction(() => window.__c1k.HD.ready && window.__c1k.useHD(), null, { timeout: 12000 });
+    await sleep(800);
+    const bad = await page.evaluate(() => window.__c1k.Dbg.log.filter(x => x.code[0] === 'E').map(x => x.code + ' ' + x.msg));
+    rec('hd korai start: START a HD.ready előtt, régi sprite, majd HD-váltás hiba nélkül', !pre.ready && !pre.hd && pre.n > 0 && pre.sp && errors.length === 0 && bad.length === 0,
+      `HD.ready induláskor=${pre.ready}, szörny ${pre.n}, régi sprite=${pre.sp}` + (errors.length ? '; ' + errors[0].slice(0, 160) : '') + (bad.length ? '; ' + bad[0] : ''));
+  } catch (e) { rec('hd korai start: START a HD.ready előtt, régi sprite, majd HD-váltás hiba nélkül', false, 'kivétel: ' + e.message.split('\n')[0]); }
+  await ctx.close();
+}
+
 const browser = await chromium.launch();
-for (const p of profiles) await run(browser, p);
+for (const p of profiles) { await run(browser, p); await runEarly(browser, p); }
 await browser.close();
 server.close();
 

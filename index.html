@@ -679,6 +679,8 @@ html,body,button{font-family:"Courier New",ui-monospace,monospace;font-weight:70
 canvas#gameCanvas{image-rendering:auto}
 #game-root{contain:layout paint}
 canvas#gameBuf{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+#game-root.hd canvas#gameBuf{image-rendering:auto}
+#game-root.hd canvas#gameCanvas{opacity:0}
 .noir-scanlines{opacity:.8;animation:flick 3.1s steps(2) infinite}
 @keyframes flick{0%,92%,100%{opacity:.8}94%{opacity:.45}96%{opacity:.95}}
 .noir-vignette{box-shadow:inset 0 0 130px #000,inset 0 0 46px rgba(130,0,14,.3)}
@@ -1394,6 +1396,61 @@ canvas#gameCanvas{cursor:crosshair}
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
       const GAME_VERSION = 'v18.1';
+      // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
+      // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
+      const HD = {
+        ready: false, failed: false, bmps: [], scale: 1, _cache: new Map(), _loading: null,
+        // Az összes atlasz dekódolása createImageBitmap-pel (régi böngészőn <img>.decode tartalék).
+        load() {
+          if (this._loading) return this._loading;
+          const decode = async src => {
+            const comma = src.indexOf(','), mime = src.slice(5, src.indexOf(';')), bin = atob(src.slice(comma + 1));
+            const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            const blob = new Blob([u8], { type: mime });
+            if (window.createImageBitmap) return createImageBitmap(blob);
+            const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode(); return im;
+          };
+          this._loading = (async () => {
+            if (typeof HD_DATA === 'undefined' || !HD_DATA || !HD_DATA.a) throw new Error('nincs beágyazott HD adat');
+            const out = [];
+            for (const src of HD_DATA.a) { out.push(await decode(src)); await new Promise(r => setTimeout(r, 0)); } // apránként: a menü nem akad
+            this.bmps = out; this.ready = true;
+          })().catch(err => { this.failed = true; Dbg.report('W704', err && err.message); });
+          return this._loading;
+        },
+        img(r) { return r ? { bmp: this.bmps[r[0]], sx: r[1], sy: r[2], sw: r[3], sh: r[4] } : null; },
+        // A manifest egy képkockája. A 'decor' csoport tömb: ott a key az elem sorszáma.
+        frame(group, key, anim, i) {
+          const g = HD_DATA && HD_DATA.m && HD_DATA.m[group]; if (!g) return null;
+          if (Array.isArray(g)) { const it = g[key]; return it ? it.r : null; }
+          const e = g[key]; if (!e || !e.frames) return null;
+          const fr = e.frames[anim || 'main'] || e.frames.main; if (!fr || !fr.length) return null;
+          return fr[((i | 0) % fr.length + fr.length) % fr.length] || null;
+        },
+        // A képkocka h képpont magasra előre méretezve (gyorsítótárazva). h eszköz-képpontban értendő.
+        scaled(group, key, anim, i, h) {
+          if (!this.ready) return null;
+          const r = this.frame(group, key, anim, i); if (!r) return null;
+          h = Math.max(1, Math.round(h));
+          const k = r.join(',') + '@' + h; let cv = this._cache.get(k);
+          if (cv) return cv;
+          if (this._cache.size > 600) this._cache.clear();
+          const w = Math.max(1, Math.round(r[3] * h / r[4]));
+          let src = this.bmps[r[0]], sx = r[1], sy = r[2], sw = r[3], sh = r[4];
+          // felezve kicsinyít (élsimított, nem recés), az utolsó lépés pontos méretre
+          while (sw > w * 2.2 && sh > h * 2.2) {
+            const t = document.createElement('canvas'); t.width = Math.ceil(sw / 2); t.height = Math.ceil(sh / 2);
+            const tx = t.getContext('2d'); tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
+            tx.drawImage(src, sx, sy, sw, sh, 0, 0, t.width, t.height);
+            src = t; sx = 0; sy = 0; sw = t.width; sh = t.height;
+          }
+          cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+          x.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+          this._cache.set(k, cv);
+          return cv;
+        }
+      };
       const Dbg = {
         codes: {
           E100: 'JavaScript-hiba a játékban',
@@ -1407,7 +1464,8 @@ canvas#gameCanvas{cursor:crosshair}
           W700: 'Alacsony FPS (30 alatt, 3 mp-ig)',
           W701: 'Akadás: hosszú képkocka (120 ms felett)',
           W702: 'Automatikus minőségcsökkentés bekapcsolt',
-          W703: 'Effekt-limit elérve (részecskék ritkítva)'
+          W703: 'Effekt-limit elérve (részecskék ritkítva)',
+          W704: 'HD grafika nem töltődött be (pixeles mód marad)'
         },
         log: [], fps: 0, fpsMin: 0, ms: 0, tU: 0, tR: 0, lowS: 0, open: false,
         report(code, msg) {
@@ -3159,13 +3217,14 @@ canvas#gameCanvas{cursor:crosshair}
       let ctx = canvas.getContext('2d');
       const realCtx = ctx;
       const buf = document.createElement('canvas');
-      const bctx = buf.getContext('2d');
+      const bctx = buf.getContext('2d', { alpha: false }); // átlátszatlan puffer: minden képkocka teljesen kitölti, a kompozitálás olcsóbb
       // v12: a pixel-puffer maga a látható vászon (CSS-sel, GPU-val nagyítva); a teljes felbontású vászon csak átlátszó effekt-réteg
       buf.id = 'gameBuf';
       canvas.parentNode.insertBefore(buf, canvas);
       let PX = 3, CW = 1280, CH = 720, Z = 1;
       let uiScale = 1;
       let lowQ = false, lagTicks = 0, skipLag = 2; // v10: automatikus minőségcsökkentés lag esetén
+      let hdMode = false, overlayDirty = true; // HD renderút: eszközfelbontású, élsimított puffer (a resizeCanvas állítja)
       try { const sv = parseFloat(localStorage.getItem('c1k_ui')); uiScale = sv > 0 ? sv : (window.matchMedia('(hover:hover) and (pointer:fine)').matches ? 0.85 : 1); } catch (_) {}
       function applyUi() { document.getElementById('game-root').style.setProperty('--ui', uiScale); }
 
@@ -3289,10 +3348,19 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.imageSmoothingEnabled = false;
         // v8: fix 2-es pixelrács – a hős sprite 1:1-ben látszik (a korábbi 3-4x lekicsinyítés elnyelte a részleteket)
         PX = lowQ ? 3 : (state.height >= 300 ? 2 : 1);
+        hdMode = useHD();
         document.getElementById('game-root').classList.toggle('lowq', lowQ);
-        buf.width = Math.ceil(state.width / PX);
-        buf.height = Math.ceil(state.height / PX);
-        bctx.imageSmoothingEnabled = false;
+        document.getElementById('game-root').classList.toggle('hd', hdMode);
+        if (hdMode) { // HD: a puffer az eszköz felbontásán (DPR legfeljebb 2); a PX a logikában változatlan
+          const hdDpr = Math.min(2, window.devicePixelRatio || 1);
+          buf.width = Math.round(CW * hdDpr); buf.height = Math.round(CH * hdDpr); // pontosan a kijelző képpontjai: a böngészőnek nem kell átméreteznie
+          HD.scale = buf.width / state.width;
+          bctx.imageSmoothingEnabled = true;
+        } else {
+          buf.width = Math.ceil(state.width / PX);
+          buf.height = Math.ceil(state.height / PX);
+          bctx.imageSmoothingEnabled = false;
+        }
         setupDecals();
         const floorTop = Math.floor(state.height * 0.19);
         const floorBottom = Math.floor(state.height * 0.90);
@@ -3425,16 +3493,18 @@ canvas#gameCanvas{cursor:crosshair}
       const decalCv = document.createElement('canvas'); const dctx = decalCv.getContext('2d');
       const lightCv = document.createElement('canvas'); const lctx = lightCv.getContext('2d');
       function setupDecals() {
-        const nw = buf.width, nh = buf.height;
+        // HD: a padló-réteg eszközfelbontású (1:1 másolható); pixeles úton a régi kis felbontás
+        const nw = hdMode ? buf.width : Math.ceil(state.width / PX), nh = hdMode ? buf.height : Math.ceil(state.height / PX);
         if (decalCv.width !== nw || decalCv.height !== nh) {
           let old = null;
           if (decalCv.width > 0 && decalCv.height > 0) { old = document.createElement('canvas'); old.width = decalCv.width; old.height = decalCv.height; old.getContext('2d').drawImage(decalCv, 0, 0); }
           decalCv.width = nw; decalCv.height = nh;
-          if (old) { dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.imageSmoothingEnabled = false; dctx.drawImage(old, 0, 0, nw, nh); }
+          if (old) { dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.imageSmoothingEnabled = hdMode; dctx.drawImage(old, 0, 0, nw, nh); }
         }
-        lightCv.width = Math.ceil(nw / 2); lightCv.height = Math.ceil(nh / 2); // v12: fél felbontású fényréteg
-        dctx.imageSmoothingEnabled = false;
-        dctx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
+        if (hdMode) { lightCv.width = Math.ceil(buf.width / 2); lightCv.height = Math.ceil(buf.height / 2); } // HD: fél eszközfelbontás, szűrés nélkül nagyítva
+        else { lightCv.width = Math.ceil(nw / 2); lightCv.height = Math.ceil(nh / 2); } // v12: fél felbontású fényréteg
+        dctx.imageSmoothingEnabled = hdMode;
+        if (hdMode) dctx.setTransform(HD.scale, 0, 0, HD.scale, 0, 0); else dctx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
       }
       function clearDecals() { dctx.save(); dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, decalCv.width, decalCv.height); dctx.restore(); }
       function fadeDecals(a) { dctx.save(); dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'destination-out'; dctx.fillStyle = `rgba(0,0,0,${a})`; dctx.fillRect(0, 0, decalCv.width, decalCv.height); dctx.restore(); }
@@ -5063,6 +5133,272 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.fillRect(horizonX - half, y, half * 2, 3 + t * 4);
         }
       }
+      // ===================== HD RENDERÚT: rétegzett háttér, köd, por, fények, víztükör =====================
+      function useHD() { return HD.ready && settings.quality !== 'low' && !lowQ; }
+      let camX = 0; // parallax-eltolás: (player.x - 120) * 0.08, ±24 px
+      const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+      const HD_PAR_FAR = 0.15, HD_PAR_MID = 0.35, HD_MARGIN = 26;
+      // A középtér lámpái és termináljai (a bg_midground kép arányos koordinátáiban) – ezek kapnak fényudvart.
+      const HD_MID_LIGHTS = [[0.169, 0.05, '#ffb347', 70], [0.458, 0.585, '#ff9a2a', 46], [0.92, 0.563, '#ffa040', 52], [0.227, 0.65, '#59ff8a', 40], [0.789, 0.578, '#59ff8a', 40], [0.277, 0.664, '#ff4030', 18]];
+      // Háttérdekor a fal tövében: [decor sorszám, x arány, magasság a képernyő-magasság arányában]
+      const HD_BACK_DECOR = [[4, 0.035, 0.085], [5, 0.085, 0.08], [6, 0.37, 0.09], [7, 0.53, 0.1], [17, 0.6, 0.085], [3, 0.7, 0.1], [16, 0.83, 0.075], [0, 0.9, 0.1], [11, 0.25, 0.05]];
+      // Előtér-dekor a víz szélén (a sarkokban, hogy ne takarja a harcot): [sorszám, x arány, magasság arány]
+      const HD_FG_DECOR = [[25, 0.012, 0.13], [22, 0.075, 0.06], [29, 0.955, 0.09], [23, 0.9, 0.1], [34, 0.62, 0.05]];
+      const HD_BEACONS = [[8, 0.12, 0.17], [8, 0.86, 0.17]];
+      const hdBg = { key: '', far: null, mid: null, ground: null, water: null, back: null, backX: NaN, gy: 0, lights: [] };
+      function drawImgRect(x, r, dx, dy, dw, dh) { const b = r && HD.bmps[r[0]]; if (b) x.drawImage(b, r[1], r[2], r[3], r[4], dx, dy, dw, dh); }
+      function buildHdBg(w, h) {
+        const S = HD.scale, ft = floorTopY(), fb = floorBotY(), m = HD_MARGIN, WL = w + 2 * m;
+        const kL = WL / 1280; // logikai képpont / forráskép-képpont
+        // 1) távoli gépcsarnok – besötétítve, zöldes párával
+        const backH = ft + h * 0.1;
+        const far = mkCv(WL * S, backH * S), fx = far.getContext('2d');
+        fx.imageSmoothingEnabled = true; fx.setTransform(S, 0, 0, S, 0, 0);
+        const fr = HD.frame('bg', 'far_machines', 'main', 0);
+        const farY = ft + h * 0.06 - 0.8 * 661 * kL;
+        drawImgRect(fx, fr, 0, farY, WL, 661 * kL);
+        fx.fillStyle = 'rgba(4,12,10,.42)'; fx.fillRect(0, 0, WL, backH);
+        let g = fx.createLinearGradient(0, 0, 0, backH); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(0.7, 'rgba(50,90,60,.12)'); g.addColorStop(1, 'rgba(70,110,70,.25)');
+        fx.fillStyle = g; fx.fillRect(0, 0, WL, backH);
+        // 2) középtér: fal, létrák, terminálok + dekor a fal tövében; felül átlátszóba fut (átlátszik a távoli réteg)
+        const mid = mkCv(WL * S, backH * S), mx = mid.getContext('2d');
+        mx.imageSmoothingEnabled = true; mx.setTransform(S, 0, 0, S, 0, 0);
+        const mr = HD.frame('bg', 'midground', 'main', 0), midY = ft + h * 0.025 - 0.84 * 639 * kL;
+        drawImgRect(mx, mr, 0, midY, WL, 639 * kL);
+        for (const [i, fxr, hr] of HD_BACK_DECOR) {
+          const r = HD.frame('decor', i); if (!r) continue;
+          const dh = h * hr, dw = r[3] * dh / r[4];
+          drawImgRect(mx, r, m + w * fxr - dw / 2, ft + h * 0.02 - dh, dw, dh);
+        }
+        for (const [i, fxr, fyr] of HD_BEACONS) {
+          const r = HD.frame('decor', i); if (!r) continue;
+          const dh = h * 0.06, dw = r[3] * dh / r[4];
+          drawImgRect(mx, r, m + w * fxr + 9 - dw / 2, h * fyr - dh * 0.55, dw, dh);
+        }
+        mx.fillStyle = 'rgba(6,10,8,.18)'; mx.fillRect(0, 0, WL, backH);
+        mx.globalCompositeOperation = 'destination-in';
+        g = mx.createLinearGradient(0, 0, 0, ft * 0.62); g.addColorStop(0, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+        mx.fillStyle = g; mx.fillRect(0, 0, WL, backH);
+        mx.globalCompositeOperation = 'source-over';
+        hdBg.lights = HD_MID_LIGHTS.map(([u, v, col, r]) => ({ x: u * 1280 * kL - m, y: midY + v * 639 * kL, col, r }))
+          .concat(HD_BEACONS.map(([, fxr, fyr]) => ({ x: w * fxr + 9, y: h * fyr, col: '#ff2a1a', r: 64, beacon: 1 })))
+          .filter(l => l.y > -20 && l.y < ft + h * 0.05);
+        // 3) talaj perspektívában floorTopY()…floorBotY() között (felül távolabb: sűrűbb, keskenyebb minta)
+        const gTop = ft - h * 0.045, gH = fb - gTop;
+        const ground = mkCv(w * S, (gH + 2) * S), gx = ground.getContext('2d');
+        gx.imageSmoothingEnabled = true; gx.setTransform(S, 0, 0, S, 0, 0);
+        const gr = HD.frame('bg', 'ground', 'main', 0), N = 48, kp = 0.7;
+        for (let j = 0; j < N; j++) {
+          const t0 = j / N, t1 = (j + 1) / N, v0 = t0 * (1 + kp) / (1 + kp * t0), v1 = t1 * (1 + kp) / (1 + kp * t1);
+          const tm = (t0 + t1) / 2, sw = gr[3] * (1 - 0.24 * tm), sx = gr[1] + (gr[3] - sw) / 2;
+          gx.drawImage(HD.bmps[gr[0]], sx, gr[2] + v0 * gr[4], sw, Math.max(1, (v1 - v0) * gr[4]), 0, t0 * gH, w, (t1 - t0) * gH + 0.6);
+        }
+        g = gx.createLinearGradient(0, 0, 0, gH); g.addColorStop(0, 'rgba(40,70,50,.55)'); g.addColorStop(0.18, 'rgba(20,40,28,.18)'); g.addColorStop(0.6, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
+        gx.fillStyle = g; gx.fillRect(0, 0, w, gH + 2);
+        g = gx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(0,0,0,.4)'); g.addColorStop(0.18, 'rgba(0,0,0,0)'); g.addColorStop(0.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
+        gx.fillStyle = g; gx.fillRect(0, 0, w, gH + 2);
+        gx.globalCompositeOperation = 'destination-in';
+        g = gx.createLinearGradient(0, 0, 0, h * 0.07); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+        gx.fillStyle = g; gx.fillRect(0, 0, w, gH + 2);
+        gx.globalCompositeOperation = 'source-over';
+        hdBg.gy = gTop;
+        // 4) víz alapja (a tükörkép mögé)
+        const wb = h - fb + 2, water = mkCv(w * S, wb * S), wx = water.getContext('2d');
+        wx.imageSmoothingEnabled = true; wx.setTransform(S, 0, 0, S, 0, 0);
+        const wr = HD.frame('bg', 'water', 'main', 0);
+        drawImgRect(wx, wr, 0, 0, w, Math.max(wb, w * wr[4] / wr[3] * 0.35));
+        hdBg.far = far; hdBg.mid = mid; hdBg.ground = ground; hdBg.water = water;
+        hdBg.back = mkCv(w * S, backH * S); hdBg.backX = NaN; // a két hátsó réteg egy átlátszatlan vásznon (csak parallax-változáskor készül újra)
+      }
+      function drawWorldBg(w, h) {
+        const S = HD.scale, key = w + 'x' + h + '@' + S;
+        if (hdBg.key !== key) { hdBg.key = key; buildHdBg(w, h); }
+        const m = HD_MARGIN, qx = Math.round(camX * S) / S, B = hdBg.back;
+        if (hdBg.backX !== qx) { // távoli (0.15) és középtér (0.35) parallax-eltolással, egybeégetve
+          hdBg.backX = qx;
+          const bx = B.getContext('2d', { alpha: false });
+          bx.setTransform(1, 0, 0, 1, 0, 0); bx.fillStyle = '#05080a'; bx.fillRect(0, 0, B.width, B.height);
+          bx.drawImage(hdBg.far, Math.round((-m - qx * HD_PAR_FAR) * S), 0);
+          bx.drawImage(hdBg.mid, Math.round((-m - qx * HD_PAR_MID) * S), 0);
+        }
+        // egész képpontra igazított 1:1 másolás (szűrés nélkül – ez a leggyorsabb út)
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(state.shx * S), Math.round(state.shy * S));
+        if (state.shx || state.shy) { ctx.fillStyle = '#05080a'; ctx.fillRect(-40, -40, buf.width + 80, buf.height + 80); }
+        ctx.drawImage(B, 0, 0);
+        ctx.drawImage(hdBg.ground, 0, Math.round(hdBg.gy * S));
+        ctx.restore();
+        if (settings.scares && Math.sin(state.time * 37) * Math.sin(state.time * 11) > 0.8) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(0, 0, w, h); } // villódzó áram
+      }
+      // ---- köd: 3 előre generált, vízszintesen ismételhető zaj-textúra (512×256), screen keveréssel ----
+      let fogTex = null, fogT = 0, fogStrips = null, fogKey = '';
+      const fogCv = document.createElement('canvas'), fogx = fogCv.getContext('2d');
+      // a köd lágy: fél eszközfelbontáson keverjük össze, és sávonként egyetlen screen-rajzolással (szűrés nélküli nagyítás – gyors) kerül a képre
+      function makeFogTex(seed, tint) {
+        const W = 512, H = 256, cv = mkCv(W, H), x = cv.getContext('2d'), id = x.createImageData(W, H), d = id.data;
+        let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const oct = [[6, 3, 0.5], [12, 6, 0.26], [24, 12, 0.15], [48, 24, 0.09]];
+        const grids = oct.map(([gw, gh]) => { const a = new Float32Array(gw * gh); for (let i = 0; i < a.length; i++) a[i] = rnd(); return a; });
+        const sm = t => t * t * (3 - 2 * t);
+        for (let y = 0; y < H; y++) {
+          const env = Math.pow(Math.sin(Math.PI * (y + 0.5) / H), 1.4);
+          for (let xx = 0; xx < W; xx++) {
+            let n = 0;
+            for (let o = 0; o < 4; o++) {
+              const [gw, gh, amp] = oct[o], G = grids[o], fx = xx / W * gw, fy = y / H * gh, i0 = fx | 0, j0 = fy | 0, tx = sm(fx - i0), ty = sm(fy - j0);
+              const i1 = (i0 + 1) % gw, j1 = (j0 + 1) % gh;
+              const a = G[j0 * gw + i0] + (G[j0 * gw + i1] - G[j0 * gw + i0]) * tx, b = G[j1 * gw + i0] + (G[j1 * gw + i1] - G[j1 * gw + i0]) * tx;
+              n += (a + (b - a) * ty) * amp;
+            }
+            const v = Math.max(0, Math.min(1, (n - 0.36) * 2.1)) * env, p = (y * W + xx) * 4;
+            d[p] = tint[0] * v; d[p + 1] = tint[1] * v; d[p + 2] = tint[2] * v; d[p + 3] = 255;
+          }
+        }
+        x.putImageData(id, 0, 0); return cv;
+      }
+      // [textúra, felső él (a padló tetejéhez mérve, h arány), magasság (h arány), sebesség px/s, átlátszóság]
+      const FOG_LAYERS = [[0, -0.11, 0.28, -6, 0.85], [1, -0.02, 0.19, 10, 0.5], [2, 0.5, 0.23, -14, 0.75]];
+      function drawFog(dt) {
+        if (!fogTex) fogTex = [makeFogTex(9137, [70, 150, 80]), makeFogTex(4421, [60, 130, 70]), makeFogTex(7781, [80, 160, 90])];
+        fogT += dt || 0;
+        const FOG_RES = HD.scale * 0.5, w = state.width, h = state.height, ft = floorTopY(), top = ft + h * FOG_LAYERS[0][1], bot = Math.min(h, ft + h * (FOG_LAYERS[2][1] + FOG_LAYERS[2][2]));
+        const fw = Math.ceil(w * FOG_RES), fh0 = Math.ceil((bot - top) * FOG_RES);
+        if (fogCv.width !== fw || fogCv.height !== fh0) { fogCv.width = fw; fogCv.height = fh0; }
+        fogx.setTransform(1, 0, 0, 1, 0, 0); fogx.globalCompositeOperation = 'source-over'; fogx.globalAlpha = 1;
+        fogx.fillStyle = '#000'; fogx.fillRect(0, 0, fw, fh0);
+        const key = w + 'x' + h + '@' + FOG_RES;
+        if (fogKey !== key) { // rétegenként egy előre kirajzolt, ismétlődő csík (képkockánként csak 1:1 másolás)
+          fogKey = key;
+          fogStrips = FOG_LAYERS.map(([ti, , hh]) => {
+            const fh = h * hh, tw = 512 * fh / 256 * 1.6, cv = mkCv((w + tw) * FOG_RES + 2, fh * FOG_RES), x = cv.getContext('2d');
+            x.imageSmoothingEnabled = true; x.setTransform(FOG_RES, 0, 0, FOG_RES, 0, 0);
+            for (let xx = 0; xx < w + tw; xx += tw) x.drawImage(fogTex[ti], xx, 0, tw + 1, fh);
+            return { cv, tw };
+          });
+        }
+        fogx.globalCompositeOperation = 'screen';
+        for (let li = state.heavy ? 2 : 0; li < 3; li++) { // state.heavy: csak 1 réteg
+          const [, y0, , spd, al] = FOG_LAYERS[li], { cv, tw } = fogStrips[li];
+          let off = (fogT * spd - camX * 0.5) % tw; if (off > 0) off -= tw;
+          fogx.globalAlpha = al;
+          fogx.drawImage(cv, Math.round(off * FOG_RES), Math.round((ft + h * y0 - top) * FOG_RES));
+        }
+        fogx.globalAlpha = 1;
+        // csak a ködös sávok kerülnek a képre (a harctér közepe tiszta, olvasható marad)
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.imageSmoothingEnabled = false;
+        const bands = [];
+        for (let li = state.heavy ? 2 : 0; li < 3; li++) {
+          const a = ft + h * FOG_LAYERS[li][1], b = Math.min(bot, a + h * FOG_LAYERS[li][2]), last = bands[bands.length - 1];
+          if (last && a <= last[1]) last[1] = Math.max(last[1], b); else bands.push([a, b]);
+        }
+        for (const [a, b] of bands) ctx.drawImage(fogCv, 0, (a - top) * FOG_RES, fw, (b - a) * FOG_RES, 0, a, w, b - a);
+        ctx.restore();
+      }
+      // ---- porszemek: 40 db (state.heavy: 12), lassan sodródnak a párában ----
+      const dust = [];
+      function drawDust(dt) {
+        const w = state.width, h = state.height, n = state.heavy ? 12 : 40;
+        while (dust.length < 40) dust.push({ x: Math.random() * w, y: Math.random() * h * 0.9, vx: -4 - Math.random() * 8, vy: (Math.random() - 0.5) * 5, s: 0.8 + Math.random() * 1.8, ph: Math.random() * 6.28 });
+        ctx.fillStyle = '#cfe8c0';
+        for (let i = 0; i < n; i++) {
+          const p = dust[i];
+          p.x += (p.vx + Math.sin(fogT * 0.7 + p.ph) * 3) * dt; p.y += (p.vy + Math.cos(fogT * 0.9 + p.ph) * 2) * dt;
+          if (p.x < -4) p.x += w + 8; else if (p.x > w + 4) p.x -= w + 8;
+          if (p.y < 0) p.y += h * 0.9; else if (p.y > h * 0.9) p.y -= h * 0.9;
+          ctx.globalAlpha = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(fogT * 2 + p.ph * 3));
+          ctx.fillRect(p.x, p.y, p.s, p.s);
+        }
+        ctx.globalAlpha = 1;
+      }
+      // ---- színes fényudvarok: a meglévő egyetlen fény-sprite színezve, additív keveréssel ----
+      const glowTint = new Map();
+      function tintGlow(col) {
+        let c = glowTint.get(col); if (c) return c;
+        c = mkCv(64, 64); const x = c.getContext('2d'); x.drawImage(glowSprite, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, 64, 64);
+        glowTint.set(col, c); return c;
+      }
+      function hdGlow(x, y, r, col, a) {
+        if (r <= 1 || a <= 0.01) return;
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(tintGlow(col), x - r, y - r, r * 2, r * 2);
+      }
+      function drawHdLights(w, h) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const alarm = 0.35 + 0.35 * Math.sin(state.time * 5.2), off = -camX * HD_PAR_MID, bo = state.blackout > 0 ? 0.35 : 1;
+        for (const l of hdBg.lights) hdGlow(l.x + off, l.y, l.r, l.col, (l.beacon ? alarm * 0.8 : 0.5 + 0.08 * Math.sin(state.time * 3 + l.x)) * bo);
+        for (const l of state.lights) hdGlow(l.x, l.y, l.r * 0.8 * Math.sqrt(Math.max(0, l.life / l.max)), '#ff9a3a', 0.5);
+        if (state.muzzleFlash > 0) { const mz = getMuzzle(); hdGlow(mz.x, mz.y, 70, '#ffc060', state.muzzleFlash / 0.07 * 0.7); }
+        let np = 0;
+        for (const p of state.projectiles) {
+          if (np > (state.heavy ? 12 : 40)) break;
+          if (p.kind === 'plasma' || p.kind === 'rocket' || p.kind === 'flame' || p.kind === 'bio' || p.kind === 'pulse') { np++; hdGlow(p.x, p.y - (p.z || 0), p.kind === 'flame' ? 22 : 28, p.color || '#ffb050', 0.45); }
+        }
+        let nb = 0;
+        for (const e of state.enemies) if (e.burn > 0 && nb++ < (state.heavy ? 10 : 30)) hdGlow(e.x, e.y - e.hh * 0.3, 40, '#ff7a1a', 0.35);
+        for (const fp of state.firePools) hdGlow(fp.x, fp.y - 8, fp.r * 1.5, '#ff7a1a', 0.45 * Math.min(1, fp.life));
+        for (const pool of state.acidPools) hdGlow(pool.x, pool.y, pool.radius * 1.3, '#8cff4a', 0.22);
+        if (!state.heavy || state.blackout > 0) { // szemek: a tekintet világít a ködben
+          let ne = 0;
+          for (const e of state.enemies) {
+            if (!e._eyes || e.hp <= 0 || ne > 60) continue;
+            for (const [ex, ey, col, s] of e._eyes) { ne++; hdGlow(ex, ey, s * 4 + 4, col, 0.32); }
+          }
+        }
+        if (state.running || state.devouring) { const L = getLamp(); hdGlow(L.x, L.y, 16, '#7fe3ff', 0.5 + 0.1 * Math.sin(state.time * 4)); } // vizor
+        ctx.restore();
+      }
+      // ---- víztükör: floorBotY()-tól a képernyő aljáig, a felette lévő ugyanilyen magas sáv tükrözve, szeletekben hullámozva ----
+      const wCv = document.createElement('canvas'), wctx = wCv.getContext('2d'); let wFrame = 0, waterSheen = null;
+      function drawWater(w, h) {
+        const S = HD.scale, fb = floorBotY(), bandH = h - fb;
+        if (bandH <= 2) return;
+        const dy0 = Math.round(fb * S), dH = buf.height - dy0, src0 = Math.max(0, dy0 - dH);
+        if (dH <= 2) return;
+        let fresh = false;
+        if (wCv.width !== buf.width || wCv.height !== dH) { wCv.width = buf.width; wCv.height = dH; fresh = true; }
+        // A forrássáv (ugyanolyan magas, mint a víz) függőlegesen tükrözve kerül a wCv-re. A puffer olvasása szinkronizál,
+        // ezért csak minden 2. képkockán frissül; nagy terhelésnél (LOD) a puffer helyett a talaj és a padló-réteg sávját tükrözi.
+        if (fresh || ++wFrame >= (state.heavy ? 3 : 2)) {
+          wFrame = 0;
+          const sh0 = dy0 - src0;
+          wctx.setTransform(1, 0, 0, -1, 0, dH); wctx.imageSmoothingEnabled = false;
+          if (!state.heavy) wctx.drawImage(buf, 0, src0, buf.width, sh0, 0, 0, buf.width, sh0);
+          else {
+            const G = hdBg.ground, gy = src0 - Math.round(hdBg.gy * S), gw = Math.min(G.width, buf.width), dw = Math.min(decalCv.width, buf.width);
+            if (gy >= 0 && gy + sh0 <= G.height) wctx.drawImage(G, 0, gy, gw, sh0, 0, 0, gw, sh0);
+            if (decalCv.height >= dy0) wctx.drawImage(decalCv, 0, src0, dw, sh0, 0, 0, dw, sh0);
+          }
+        }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false; // közel 1:1 másolások: szűrés nélkül gyorsabb
+        const n = state.heavy ? 8 : 24, sh = dH / n, t = state.time, pad = 4 * S;
+        for (let i = 0; i < n; i++) { // a szeletek kissé szélesebbek, így az eltolás nem hagy rést a széleken
+          const sy = Math.floor(i * sh), hh = Math.min(dH - sy, Math.ceil(sh) + 1), o = Math.sin(t * 1.7 + i * 0.6) * 3 * S;
+          if (hh > 0) ctx.drawImage(wCv, 0, sy, buf.width, hh, o - pad, dy0 + sy, buf.width + pad * 2, hh);
+        }
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, dy0, buf.width, dH);
+        ctx.fillStyle = 'rgba(40,70,40,.35)'; ctx.fillRect(0, dy0, buf.width, dH);
+        ctx.globalAlpha = 0.35; ctx.drawImage(hdBg.water, 0, 0, hdBg.water.width, Math.min(hdBg.water.height, dH), 0, dy0, buf.width, dH);
+        // mérgező zöld fényfolt a víz felszínén + a fények hosszú, remegő tükörképe (additív)
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+        if (!waterSheen || waterSheen.height !== dH) { waterSheen = mkCv(4, dH); const sx = waterSheen.getContext('2d'), g = sx.createLinearGradient(0, 0, 0, dH); g.addColorStop(0, 'rgba(70,130,80,.34)'); g.addColorStop(0.45, 'rgba(30,70,40,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = g; sx.fillRect(0, 0, 4, dH); }
+        ctx.drawImage(waterSheen, 0, dy0, buf.width, dH);
+        const refl = (x, y, r, col, a) => { const d = (fb - y) * S; if (d < 0 || d > dH * 2.5 || a <= 0.02) return; ctx.globalAlpha = Math.min(1, a) * (1 - d / (dH * 2.5)); ctx.drawImage(tintGlow(col), x * S - r * S * 0.5 + Math.sin(t * 3 + y) * 2 * S, dy0 + Math.min(d, dH * 0.8) * 0.35, r * S, dH * 0.9); };
+        if (state.muzzleFlash > 0) { const mz = getMuzzle(); refl(mz.x, mz.y, 60, '#ffc060', state.muzzleFlash / 0.07); }
+        for (const l of state.lights) refl(l.x, l.y, l.r * 0.6, '#ff9a3a', 0.6 * Math.sqrt(Math.max(0, l.life / l.max)));
+        for (const fp of state.firePools) refl(fp.x, fp.y, fp.r * 1.4, '#ff7a1a', 0.5 * Math.min(1, fp.life));
+        if (state.running || state.devouring) { const L = getLamp(); refl(L.x, L.y, 24, '#7fe3ff', 0.35); }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.6; ctx.fillStyle = '#a8e0a8'; ctx.fillRect(0, dy0, buf.width, Math.max(1, S)); // vízvonal csillanása
+        ctx.globalAlpha = 0.12;
+        for (let k = 0; k < 5; k++) { const yy = dy0 + dH * ((k * 0.23 + t * 0.03) % 1), xx = ((k * 0.37 + t * 0.02 * (k % 2 ? 1 : -1)) % 1 + 1) % 1 * buf.width; ctx.fillRect(xx, yy, buf.width * 0.18, Math.max(1, S)); }
+        ctx.restore();
+      }
+      function drawFgDecor(w, h) {
+        const S = HD.scale, fb = floorBotY();
+        for (const [i, fxr, hr] of HD_FG_DECOR) {
+          const dh = h * hr, im = HD.scaled('decor', i, null, 0, dh * S); if (!im) continue;
+          const dw = im.width / S;
+          ctx.drawImage(im, w * fxr - dw / 2 - camX * 0.6, fb + (h - fb) * 0.55 - dh, dw, dh);
+        }
+      }
       const drawList = []; const bySortY = (a, b) => a._sy - b._sy;
       const bgCv = document.createElement('canvas'); const bgx = bgCv.getContext('2d'); let bgKey = '';
 
@@ -5072,16 +5408,22 @@ canvas#gameCanvas{cursor:crosshair}
         const floorTop = Math.floor(h * 0.19);
         const floorBottom = Math.floor(h * 0.90);
 
+        if (useHD() !== hdMode) resizeCanvas(); // a HD képek beérkezése vagy minőségváltás után a puffer átvált
+        const hd = hdMode;
+        camX = Math.max(-24, Math.min(24, (state.player.x - 120) * 0.08));
         ctx = bctx;
-        ctx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
-        ctx.imageSmoothingEnabled = false;
+        if (hd) { ctx.setTransform(HD.scale, 0, 0, HD.scale, 0, 0); ctx.imageSmoothingEnabled = true; }
+        else { ctx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0); ctx.imageSmoothingEnabled = false; }
         ctx.save();
         state.shx = 0; state.shy = 0;
         if (state.shakeTime > 0 && state.shakeIntensity > 0) {
           state.shx = (Math.random() * 2 - 1) * state.shakeIntensity; state.shy = (Math.random() * 2 - 1) * state.shakeIntensity;
+          if (hd) { state.shx = Math.round(state.shx * HD.scale) / HD.scale; state.shy = Math.round(state.shy * HD.scale) / HD.scale; } // egész eszköz-képpont: gyors másolás
           ctx.translate(state.shx, state.shy);
         }
 
+        if (hd) drawWorldBg(w, h); // HD: parallax rétegek, perspektivikus talaj, dekor
+        else {
         // v13: a statikus folyosó-háttér (≈20 gradiens) egyszer készül el egy gyorsítótár-vászonra, nem minden képkockán
         if (bgCv.width !== buf.width || bgCv.height !== buf.height || bgKey !== w + 'x' + h + 'p' + PX) {
           bgCv.width = buf.width; bgCv.height = buf.height; bgKey = w + 'x' + h + 'p' + PX;
@@ -5129,7 +5471,14 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.globalAlpha = 1;
 
         drawShipDecor(w, h, floorTop, floorBottom, false);
-        ctx.drawImage(decalCv, 0, 0, decalCv.width * PX, decalCv.height * PX);
+        }
+        if (hd) { // HD: 1:1, egész képpontra igazítva, csak a padló sávja (a víz fölött)
+          const S = HD.scale, dy = Math.max(0, Math.floor((floorTopY() - 40) * S)), hh = Math.min(decalCv.height, Math.ceil(floorBotY() * S) + 2) - dy; // a víz alatti rész úgyis takarva
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(state.shx * S), Math.round(state.shy * S));
+          if (hh > 0) ctx.drawImage(decalCv, 0, dy, decalCv.width, hh, 0, dy, decalCv.width, hh);
+          ctx.restore();
+        }
+        else ctx.drawImage(decalCv, 0, 0, decalCv.width * PX, decalCv.height * PX);
 
         for (const fp of state.firePools) {
           const a = Math.min(1, fp.life);
@@ -5208,7 +5557,9 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.globalAlpha = 1;
 
         // ---- SÖTÉTSÉG + FÉNYEK: zseblámpa-kúp, torkolattűz, robbanások, égő testek ----
+        if (hd) drawFog(state.dt);
         drawDarkness(w, h);
+        if (hd) drawHdLights(w, h);
         drawScreenBlood(); // v18
 
         for (const rg of state.rings) {
@@ -5285,6 +5636,8 @@ canvas#gameCanvas{cursor:crosshair}
         }
         ctx.globalAlpha = 1;
 
+        if (hd) { drawDust(state.dt); drawWater(w, h); drawFgDecor(w, h); }
+
         if (state.mouse.kind === 'mouse' && state.running && !state.paused && state.time - state.mouse.t < 2.5) {
           const mx = Math.round(state.mouse.x), my = Math.round(state.mouse.y);
           ctx.fillStyle = '#000'; ctx.fillRect(mx - 9, my - 1, 18, 3); ctx.fillRect(mx - 1, my - 9, 3, 18);
@@ -5292,22 +5645,35 @@ canvas#gameCanvas{cursor:crosshair}
         }
 
         ctx.restore();
+        if (hd) {
+          // HD: a képernyő-effektek (feliratok, vignetta) is a pufferbe kerülnek, CSS-képpont koordinátákkal;
+          // az átlátszó fedővászon üres és változatlan marad, így nem kell minden képkockán továbbítani és összeállítani
+          if (overlayDirty) { realCtx.clearRect(0, 0, CW, CH); overlayDirty = false; }
+          const k = buf.width / CW;
+          ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = true;
+          drawScreenFx();
+          ctx = realCtx;
+          return;
+        }
         ctx = realCtx;
         ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, CW, CH);
-        drawScreenFx();
+        drawScreenFx(); overlayDirty = true;
       }
 
       function drawDarkness(w, h) {
         const base = state.blackout > 0 ? 0.93
           : (state.blackoutPre > 0 ? (Math.sin(state.time * 40) > 0 ? 0.86 : 0.45)
-            : Math.min(0.66, 0.44 + state.wave * 0.012));
+            : Math.min(0.66, 0.44 + state.wave * 0.012)) * (hdMode && state.blackout <= 0 ? 0.85 : 1); // HD: a rajzolt háttér olvasható marad
+        // HD: fél eszközfelbontású fénytérkép; nagy terhelésnél (LOD) negyed felbontás
+        const ld = hdMode ? (state.heavy ? 4 : 2) : 0, lk = hdMode ? HD.scale / ld : 0.5 / PX;
+        if (hdMode && lightCv.width !== Math.ceil(buf.width / ld)) { lightCv.width = Math.ceil(buf.width / ld); lightCv.height = Math.ceil(buf.height / ld); }
         lctx.setTransform(1, 0, 0, 1, 0, 0);
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, lightCv.width, lightCv.height);
         lctx.fillStyle = `rgba(3,0,6,${base})`;
         lctx.fillRect(0, 0, lightCv.width, lightCv.height);
-        lctx.setTransform(0.5 / PX, 0, 0, 0.5 / PX, 0.5 * (state.shx || 0) / PX, 0.5 * (state.shy || 0) / PX);
+        lctx.setTransform(lk, 0, 0, lk, lk * (state.shx || 0), lk * (state.shy || 0));
         lctx.globalCompositeOperation = 'destination-out';
         // v13: egyetlen előre megrajzolt fény-sprite (nem készül új gradiens minden fényforrásra)
         let holes = 0;
@@ -5330,6 +5696,7 @@ canvas#gameCanvas{cursor:crosshair}
           g.addColorStop(0, `rgba(0,0,0,${0.95 * f})`); g.addColorStop(0.55, `rgba(0,0,0,${0.7 * f})`); g.addColorStop(1, 'rgba(0,0,0,0)');
           lctx.fillStyle = g; lctx.fill();
           hole(state.player.x, state.player.y - 8, state.blackout > 0 ? 60 : 90, 0.8);
+          if (hdMode) { hole(L.x, L.y, 26, 0.6); } // vizor
         } else {
           hole(w * 0.5, h * 0.6, w * 0.45, 0.6);
         }
@@ -5337,7 +5704,8 @@ canvas#gameCanvas{cursor:crosshair}
         if (state.barricadeHp > 0) for (let y = h * 0.3; y < h * 0.9; y += 70) hole(barX + 10, y, 46, 0.35 + 0.1 * Math.sin(state.time * 10 + y));
         const alarm = 0.35 + 0.35 * Math.sin(state.time * 5.2);
         hole(w * 0.12 + 9, h * 0.17, 70, alarm * 0.7); hole(w * 0.86 + 9, h * 0.17, 70, alarm * 0.7);
-        if (state.blackout <= 0) hole(w * 0.78, h * 0.26, w * 0.2, 0.45);
+        if (hdMode) { if (state.blackout <= 0) for (const l of hdBg.lights) hole(l.x - camX * HD_PAR_MID, l.y, l.r * 0.8, 0.45); } // HD: a háttér lámpái, terminálai
+        else if (state.blackout <= 0) hole(w * 0.78, h * 0.26, w * 0.2, 0.45);
         for (const l of state.lights) hole(l.x, l.y, l.r * Math.sqrt(Math.max(0, l.life / l.max)), 0.95);
         for (const p of state.projectiles) {
           if (p.kind === 'plasma' || p.kind === 'rocket' || p.kind === 'flame' || p.kind === 'bio' || p.kind === 'mortar') hole(p.x, p.y - (p.z || 0), p.kind === 'flame' ? 34 : 46, 0.55);
@@ -5350,7 +5718,8 @@ canvas#gameCanvas{cursor:crosshair}
         if (state.muzzleFlash > 0) { const m = getMuzzle(); hole(m.x, m.y, 150, state.muzzleFlash / 0.07); }
         lctx.setTransform(1, 0, 0, 1, 0, 0);
         lctx.globalCompositeOperation = 'source-over';
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(lightCv, 0, 0, lightCv.width, lightCv.height, 0, 0, buf.width, buf.height); ctx.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = !hdMode; // HD: fél felbontás 2×, szűrés nélkül (gyors)
+        ctx.drawImage(lightCv, 0, 0, lightCv.width, lightCv.height, 0, 0, hdMode ? lightCv.width * ld : buf.width, hdMode ? lightCv.height * ld : buf.height); ctx.restore();
       }
 
       function drawProjectile(p) {
@@ -6392,7 +6761,7 @@ canvas#gameCanvas{cursor:crosshair}
             Dbg.lowS = state.fps < 30 ? Dbg.lowS + 0.5 : 0;
             if (Dbg.lowS >= 3) { Dbg.report('W700', state.fps + ' FPS, szörny: ' + state.enemies.length + ', részecske: ' + state.particles.length); Dbg.lowS = -20; }
             if (!lowQ && settings.quality === 'auto') {
-              lagTicks = state.fps < 46 ? lagTicks + 1 : Math.max(0, lagTicks - 1);
+              lagTicks = state.fps < 50 ? lagTicks + 1 : Math.max(0, lagTicks - 1);
               if (lagTicks >= 4) { lowQ = true; resizeCanvas(); skipLag = 30; Dbg.report('W702', state.fps + ' FPS mellett'); }
             }
           }
@@ -6440,8 +6809,8 @@ canvas#gameCanvas{cursor:crosshair}
         }
       }
       function applyQuality() {
-        if (settings.quality === 'high') lowQ = false;
-        else if (settings.quality === 'low') lowQ = true;
+        if (settings.quality === 'low') lowQ = true;
+        else lowQ = false; // MAGAS: mindig HD; AUTO: újra HD-vel indul, 50 FPS alatt vált a pixeles útra
         lagTicks = 0; resizeCanvas();
       }
       if (fpsEl) fpsEl.addEventListener('click', () => setDebugOpen(!Dbg.open));
@@ -6469,7 +6838,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
@@ -6478,6 +6847,7 @@ canvas#gameCanvas{cursor:crosshair}
         setTimeout(step, 300);
       })();
       if (settings.quality === 'low') lowQ = true;
+      HD.load(); // a kész képek után a render() magától HD-re vált (addig a régi sprite-ok rajzolódnak)
       document.querySelectorAll('.ver').forEach(el => { el.textContent = GAME_VERSION; });
       resizeCanvas();
       initMenus();
