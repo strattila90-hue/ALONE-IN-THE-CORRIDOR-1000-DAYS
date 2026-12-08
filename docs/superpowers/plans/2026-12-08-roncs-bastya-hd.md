@@ -313,7 +313,7 @@
   - **Szörnyek a csapdánál:** a `spike` és a `fence` úgy működik, mint a barikád: a szörny megáll, és a `barDmg`-vel üti. Ha a csapda életereje 0, összeroppan (szikra, törmelék-gib), és kikerül a listából. A `wraith` átmegy rajtuk, ugyanúgy, mint a barikádon.
   - **Javítás a boltban:** a csapda `cost × 0.25`, és teljes életerőre állítja.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `csapda lerakás`: `unlockedTraps.add('spike')`, `coins = 1000`, `placeTrap('spike', barX + 100, floorMid)` → `true`, a kredit 120-szal csökken.
   - `csapda limit`: a 7. lerakás `false`.
   - `csapda tiltott hely`: `x = 10` → `false`; a roncs mögé sem rakható.
@@ -323,10 +323,20 @@
   - `ÉPÍT gomb`: a gomb látható, legalább 44×44 px, és nem fedi a TŰZ gombot.
   
   A `__c1k` objektumba bekerül a `placeTrap`, `TRAP_DEFS`, `enterBuild`, `exitBuild`.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.** Ha még nincs `state.timeScale` a fő ciklusban, add hozzá: a `dt` szorzója legyen, és a `hitStop` előtt alkalmazódjon. HD rajz: `trap_*` képek, a kerítésen animált villám, a savtón buborék. Lebegő életerő-csík jelenik meg, ha `hp < maxHp`.
-- [ ] **Step 4: Futtasd** → PASS.
-- [ ] **Step 5: Commit:** `feat: talajcsapdák, építési mód, ÉPÍTÉS fül bővítése`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.** Ha még nincs `state.timeScale` a fő ciklusban, add hozzá: a `dt` szorzója legyen, és a `hitStop` előtt alkalmazódjon. HD rajz: `trap_*` képek, a kerítésen animált villám, a savtón buborék. Lebegő életerő-csík jelenik meg, ha `hp < maxHp`.
+- [x] **Step 4: Futtasd** → PASS.
+- [x] **Step 5: Commit:** `feat: talajcsapdák, építési mód, ÉPÍTÉS fül bővítése`.
+
+  **Megvalósítva, eltérésekkel:**
+  - Rajzolt méretek (logikai px): tüske 94×30, kerítés 123×52, savtó 99×30, akna 72×28. Az ütközés külön félszélességgel (`cw`: 34/22/38/20) és talp-sávval (`lane`) számol, hogy a széles kerítéskép ne fogja meg a mellette elhaladókat.
+  - A B billentyű eddig a boltot nyitotta. Most építési módot kapcsol. Ha még nincs feloldott csapda, a boltot nyitja meg az ÉPÍTÉS fülön, így a régi viselkedés is megmarad. Építési módban az ESC és a jobb egérgomb kilép.
+  - Az ÉPÍT gomb (`#btn-build`) önálló, rögzített gomb: telefonon jobb alul, asztalon a súgósor fölött. A "KÉSZ" felirat jelzi, ha az építési mód aktív. A gomb fénye `outline`, nem elmosott `box-shadow`.
+  - Építési módban a rakható sáv zölden, szaggatott kerettel látszik. Egérrel előnézet is van: zöld, ha lerakható, piros, ha nem. Felül súgósáv mutatja a típust, az árat és a darabszámot.
+  - A tüske a sebzést tört részekben gyűjti, mert a `damageEnemy` legalább 1-et sebez, és képkockánként túl sokat adna. A kerítés áramütése csak akkor indul újra 1,5 s után, ha talált valakit; különben 0,1 s múlva újra próbál.
+  - A főellenség-intró 3 s-ig tart (`state.bossIntroT`). Ez alatt az építési mód nem kapcsol be, és ha be volt kapcsolva, kilép.
+  - A bolt ÉPÍTÉS fülének csapdarésze: feloldás, lerakás (bezárja a boltot, és építési módba lép), a lerakott csapdák fejlesztése (`cost × lvl`, legfeljebb 3) és javítása (`cost × 0,25`).
+  - Teszt-megjegyzés: a kerítéstesztben a szörny első ütéséig hátralévő idő 0,2 s, hogy a bénítás ne tegye véletlenszerűvé az eredményt. Az „asztali stressz-FPS ≥ 50” lépés ezen a headless gépen 50 körül ingadozik: egy A/B mérés szerint a HEAD-del azonos, a változás nem lassít.
 
 ### Task 9: Lezárás – dokumentáció, verzió, teljes ellenőrzés
 

@@ -236,6 +236,62 @@ async function run(browser, prof) {
     await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active'), null, { timeout: 3000 });
     return { ok: n === 4, info: `${n} helykártya` };
   });
+  await step('csapda lerakás: tüske a padlóra -> true, pontosan 120 Cr', async () => {
+    const r = await S(() => { const c = window.__c1k, s = c.state; s.traps = []; s.unlockedTraps.add('spike'); s.coins = 1000;
+      const mid = (s.height * 0.2 + c.floorBotY()) / 2, ok = c.placeTrap('spike', c.getBarricadeX() + 100, mid); return { ok, spent: 1000 - s.coins, n: s.traps.length }; });
+    return { ok: r.ok && r.spent === 120 && r.n === 1, info: `lerakva ${r.ok}, költés ${r.spent} Cr, ${r.n} csapda` };
+  });
+  await step('csapda limit: a 7. lerakás false', async () => {
+    const r = await S(() => { const c = window.__c1k, s = c.state; s.coins = 5000; const bx = c.getBarricadeX(), y0 = s.height * 0.2 + 40, y1 = c.floorBotY() - 30, res = [];
+      const spots = [[bx + 40, y0], [bx + 40, y1], [bx + 160, y0], [bx + 160, y1], [bx + 250, y1], [bx + 250, y0]];
+      for (const [x, y] of spots) res.push(c.placeTrap('spike', x, y)); return { res, n: s.traps.length }; });
+    return { ok: r.n === 6 && r.res.slice(0, 5).every(Boolean) && r.res[5] === false, info: `eredmények ${r.res.join(',')}, ${r.n} csapda` };
+  });
+  await step('csapda tiltott hely: x = 10 és a roncs mögé -> false', async () => {
+    const r = await S(() => { const c = window.__c1k, s = c.state; s.traps = []; s.coins = 5000; const mid = (s.height * 0.2 + c.floorBotY()) / 2;
+      return { a: c.placeTrap('spike', 10, mid), b: c.placeTrap('spike', c.getBarricadeX() - 20, mid), c: c.placeTrap('spike', s.width * 0.9, mid), n: s.traps.length }; });
+    return { ok: !r.a && !r.b && !r.c && r.n === 0, info: `x=10: ${r.a}, roncs mögött: ${r.b}, túl messze: ${r.c}` };
+  });
+  await step('kerítés megállít: a swarmer a kerítésnél áll, a kerítés életereje csökken', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; s.autoFire = false; for (const e of s.enemies) e.hp = 0; s.enemies = []; s.traps = []; s.unlockedTraps.add('fence'); s.coins = 5000;
+      const mid = Math.round((s.height * 0.2 + c.floorBotY()) / 2); c.placeTrap('fence', c.getBarricadeX() + 200, mid);
+      const f = s.traps[0], e = c.spawnEnemy('swarmer'); e.x = f.x + 90; e.y = f.y - e.foot; e.vy = 0; e.hp = e.maxHp = 1e6; e.attackCooldown = 0.2; window.__fe = e; });
+    await sleep(2500);
+    const r = await S(() => { const s = window.__c1k.state, f = s.traps[0], e = window.__fe; return { ex: Math.round(e.x - e.hw), fx: f ? f.x : null, hp: f ? f.hp : 0, max: f ? f.maxHp : 0 }; });
+    await shot('4d_fence');
+    await S(() => { const s = window.__c1k.state; if (window.__fe) window.__fe.hp = 0; s.traps = []; });
+    return { ok: r.fx != null && r.ex <= r.fx + 30 && r.hp < r.max, info: `szörny eleje ${r.ex}, kerítés x ${r.fx}, kerítés HP ${r.hp}/${r.max}` };
+  });
+  await step('akna: a rálépő swarmer meghal, az akna eltűnik', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; s.enemies = []; s.traps = []; s.unlockedTraps.add('mine'); s.coins = 5000;
+      const mid = Math.round((s.height * 0.2 + c.floorBotY()) / 2); c.placeTrap('mine', c.getBarricadeX() + 220, mid);
+      const m = s.traps[0], e = c.spawnEnemy('swarmer'); e.x = m.x + 4; e.y = m.y - e.foot; e.vy = 0; window.__me = e; });
+    await sleep(600);
+    const r = await S(() => ({ hp: window.__me.hp, n: window.__c1k.state.traps.length }));
+    await S(() => { window.__c1k.state.autoFire = true; });
+    return { ok: r.hp <= 0 && r.n === 0, info: `swarmer HP ${Math.round(r.hp)}, maradt akna: ${r.n}` };
+  });
+  await step('építési mód szünetben: P -> buildMode null, timeScale 1', async () => {
+    const on = await S(() => { const c = window.__c1k, s = c.state; s.unlockedTraps.add('spike'); return c.enterBuild('spike') && s.timeScale < 0.5; });
+    await page.keyboard.press('KeyP'); await sleep(300);
+    const r = await S(() => ({ b: window.__c1k.state.buildMode, ts: window.__c1k.state.timeScale, p: window.__c1k.state.paused }));
+    await page.keyboard.press('KeyP'); await sleep(200);
+    return { ok: on && r.b === null && r.ts === 1 && r.p, info: `bekapcsolt: ${on}, szünetben buildMode=${JSON.stringify(r.b)}, timeScale=${r.ts}` };
+  });
+  await step('ÉPÍT gomb: látható, >= 44x44, nem fedi a TŰZ gombot és a HUD-ot', async () => {
+    const r = await S(() => {
+      const box = el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom }; };
+      const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+      const bb = document.getElementById('btn-build'); if (!vis(bb)) return { vis: false };
+      const B = box(bb), hit = [];
+      for (const el of document.querySelectorAll('#btn-fire, #left-action-pad .pad-btn, #bottom-bar, #hud-top .hud-panel, #hud-top button, #alert-banner')) {
+        if (!vis(el)) continue; const o = box(el);
+        if (B.x < o.r && B.r > o.x && B.y < o.b && B.b > o.y) hit.push(el.id || el.className);
+      }
+      return { vis: true, w: Math.round(B.w), h: Math.round(B.h), hit, inView: B.r <= innerWidth && B.b <= innerHeight };
+    });
+    return { ok: r.vis && r.w >= 44 && r.h >= 44 && r.inView && !r.hit.length, info: r.vis ? `${r.w}x${r.h}` + (r.hit.length ? ', átfedés: ' + r.hit.join(',') : '') : 'nem látható' };
+  });
   await step('bolt megnyitás/zárás (#btn-open-shop / #btn-back-game)', async () => {
     await page.click('#btn-open-shop');
     await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
