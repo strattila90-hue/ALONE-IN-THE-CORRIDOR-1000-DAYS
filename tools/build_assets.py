@@ -118,6 +118,27 @@ def bg_colors(rgb, tol=38):
     return [np.asarray(c, np.int16) for c in cols]
 
 
+def fit_background(rgb, band=24):
+    """A szegélysáv pixeleire illesztett másodfokú (x, y) felület, csatornánként."""
+    H, W, _ = rgb.shape
+    m = np.zeros((H, W), bool)
+    m[:band] = m[-band:] = True
+    m[:, :band] = m[:, -band:] = True
+    ys, xs = np.nonzero(m)
+    xn, yn = xs / W, ys / H
+
+    def basis(x, y):
+        return np.stack([np.ones_like(x), x, y, x * x, y * y, x * y, x ** 3, y ** 3, x * x * y, x * y * y], 1)
+    A = basis(xn, yn)
+    gy, gx = np.mgrid[0:H, 0:W]
+    B = basis(gx.ravel() / W, gy.ravel() / H)
+    out = np.zeros((H, W, 3), np.float32)
+    for c in range(3):
+        coef, *_ = np.linalg.lstsq(A, rgb[ys, xs, c].astype(np.float64), rcond=None)
+        out[..., c] = (B @ coef).reshape(H, W)
+    return np.clip(out, 0, 255).astype(np.int16)
+
+
 def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=600, hole_tol=0.6):
     """Élről indított flood-fill a háttérszínre (a 4 sarok mediánja; sakktáblánál két szín),
     `tol` tűréssel (csatornánkénti max. eltérés), 1 px alfa-puhítással.
@@ -127,9 +148,15 @@ def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=
     px-es zárt háttérzsebeket (tol*hole_tol tűréssel) is kiveszi."""
     rgb = np.asarray(img.convert('RGB')).astype(np.int16)
     H, W, _ = rgb.shape
-    cols = colors if colors is not None else bg_colors(rgb, tol)
-    cols = [np.asarray(c, np.int16) for c in cols]
-    dist = np.min([np.abs(rgb - c).max(axis=2) for c in cols], axis=0)
+    if isinstance(colors, str) and colors == 'fit':
+        # színátmenetes (vignettás) háttér: a szegélysávra illesztett másodfokú felület
+        model = fit_background(rgb)
+        dist = np.abs(rgb - model).max(axis=2)
+        cols = [np.median(model.reshape(-1, 3), axis=0).astype(np.int16)]
+    else:
+        cols = colors if colors is not None else bg_colors(rgb, tol)
+        cols = [np.asarray(c, np.int16) for c in cols]
+        dist = np.min([np.abs(rgb - c).max(axis=2) for c in cols], axis=0)
     like = dist <= tol
     lab, _ = label(like, conn=4)
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
@@ -413,13 +440,48 @@ def cut(src_img, spec):
         rgba = apply_erase(rgba, _shift(spec['erase'], -x0, -y0))
     if spec.get('fill'):
         rgba = apply_erase(rgba, _shift(spec['fill'], -x0, -y0), fill=True)
-    if spec.get('keep') == 'largest':
+    if spec.get('clip'):
+        # kézi körvonal: ami kívül esik, átlátszó (1 px puhítással)
+        arr = np.array(rgba)
+        m = erase_mask(rgba.size, _shift([{'poly': spec['clip']}], -x0, -y0))
+        a = arr[..., 3].astype(np.float32) * m
+        a = np.minimum(a, _box3(a))
+        arr[..., 3] = a.astype(np.uint8)
+        rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('open'):
+        # vékony nyúlványok (címkék vezetővonalai, villámszálak) leválasztása: erózió → fő
+        # komponens → visszanövesztés az eredeti alakon belül
+        r = spec['open']
+        arr = np.array(rgba)
+        mask = arr[..., 3] > 0
+        er = ~dilate(~mask, r)
+        comps = components(Image.fromarray(np.dstack([arr[..., :3], er.astype(np.uint8) * 255]), 'RGBA'),
+                           spec.get('min_area', 400), 2)
+        if comps:
+            keep = np.zeros_like(mask)
+            for _, cm in comps:
+                keep |= cm
+            keep = dilate(keep, r + 1) & mask
+            arr[~keep] = 0
+            rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('keep') in ('largest', 'all'):
         comps = components(rgba, spec.get('min_area', 400), spec.get('merge', 6))
         if comps:
-            (bx0, by0, bx1, by1), m = max(comps, key=lambda c: c[1].sum())
             arr = np.array(rgba)
+            if spec['keep'] == 'largest':
+                m = max(comps, key=lambda c: c[1].sum())[1]
+            else:
+                m = np.zeros(arr.shape[:2], bool)
+                for _, cm in comps:
+                    m |= cm
             arr[~m] = 0
             rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('flip'):
+        # tükrözés (pl. balra néző torony); pontot ilyen elemhez nem adunk meg
+        rgba = rgba.transpose(Image.FLIP_LEFT_RIGHT)
+    if spec.get('zoom'):
+        z = spec['zoom']          # kockánkénti méretarány (pontot ilyen kockához nem adunk meg)
+        rgba = _resize(rgba, rgba.size[0] * z, rgba.size[1] * z)
     return rgba, (x0, y0)
 
 
