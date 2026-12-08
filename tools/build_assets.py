@@ -425,24 +425,39 @@ def _shift(shapes, dx, dy):
 
 
 def sheet_frames(src_img, spec):
-    """Animációs lap kockái: [(kép, (ox, oy))] a forrás koordinátáiban."""
+    """Animációs lap kockái: [(kép, (ox, oy))], ahol (ox, oy) a kocka bal felső sarka a forrásban.
+    Alapból split_sheet szerint; `cells` megadásakor minden (min_area feletti) komponens ahhoz a
+    durva cellához kerül, amelyben a súlypontja van (a cellák átfedhetnek, az első nyer)."""
     rgba, (x0, y0) = cut(src_img, dict(spec, keep=None))
-    boxes = []
-    if spec.get('cells'):
-        res = []
-        arr = np.asarray(rgba)
-        for c in spec['cells']:
-            cx0, cy0, cx1, cy1 = c[0] - x0, c[1] - y0, c[2] - x0, c[3] - y0
-            sub = Image.fromarray(arr[cy0:cy1, cx0:cx1].copy(), 'RGBA')
-            comps = components(sub, spec.get('min_area', 300), spec.get('merge', 6))
-            keep = np.zeros(sub.size[::-1], bool)
-            for _, m in comps:
-                keep |= m
-            sa = np.array(sub)
-            sa[~keep] = 0
-            res.append((Image.fromarray(sa, 'RGBA'), (c[0], c[1])))
-        return res
     arr = np.asarray(rgba)
+    if spec.get('cells'):
+        a = arr[..., 3] > 0
+        lab, n = label(a, conn=8)
+        area = np.bincount(lab.ravel(), minlength=n + 1)
+        ys, xs = np.nonzero(lab)
+        ll = lab[ys, xs]
+        cx = np.bincount(ll, xs, n + 1) / np.maximum(area, 1)
+        cy = np.bincount(ll, ys, n + 1) / np.maximum(area, 1)
+        owner = np.zeros(n + 1, np.int32)
+        for c in range(1, n + 1):
+            if area[c] < spec.get('min_area', 150):
+                continue
+            for k, (a0, b0, a1, b1) in enumerate(spec['cells']):
+                if a0 - x0 <= cx[c] < a1 - x0 and b0 - y0 <= cy[c] < b1 - y0:
+                    owner[c] = k + 1
+                    break
+        own = owner[lab]
+        res = []
+        for k in range(len(spec['cells'])):
+            m = own == k + 1
+            if not m.any():
+                raise ValueError('%s: üres cella %d' % (spec.get('src'), k))
+            yy, xx = np.nonzero(m)
+            bx0, by0, bx1, by1 = xx.min(), yy.min(), xx.max() + 1, yy.max() + 1
+            sub = arr[by0:by1, bx0:bx1].copy()
+            sub[~m[by0:by1, bx0:bx1]] = 0
+            res.append((Image.fromarray(sub, 'RGBA'), (x0 + int(bx0), y0 + int(by0))))
+        return res
     res = []
     for (bx0, by0, bx1, by1), m in components(rgba, spec.get('min_area', 2500), spec.get('merge', 6)):
         sub = arr[by0:by1, bx0:bx1].copy()
