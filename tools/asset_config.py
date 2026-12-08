@@ -279,6 +279,11 @@ BG = {
     'water': dict(src='bg_water.jpg', region=(0, 0, 1792, 760)),
     # főmenü háttere: a teljes helyszín-koncepció, a feliratdobozok nélkül (fent és lent levágva)
     'full_concept': dict(src='bg_full_concept.jpg', region=(0, 168, 1792, 828)),
+    # v20 bevezető animáció jelenetei (feliratdobozok nélkül, kisebb méretben)
+    'intro_corridor': dict(src='bg_corridor_menu.jpg', region=(0, 0, 1792, 770), width=960, quality=72),
+    'intro_screamer': dict(src='monster_screamer.jpg', region=(60, 40, 1560, 800), width=960, quality=72),
+    'intro_kraken': dict(src='monster_kraken.jpg', region=(180, 30, 1560, 750), width=960, quality=72),
+    'intro_boss': dict(src='monster_boss.jpg', region=(40, 0, 1780, 790), width=960, quality=72),
 }
 
 DECOR = {

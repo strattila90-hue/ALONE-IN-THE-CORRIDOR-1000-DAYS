@@ -155,7 +155,8 @@ def test_build_all_covers_game(built):
     assert sorted(manifest['turrets']) == ['flame', 'laser', 'mg', 'tesla']
     assert sorted(manifest['traps']) == ['acid', 'fence', 'mine', 'spike']
     assert _rect_ok(manifest['wreck']['intact']['frames']['main'][0], manifest)
-    assert sorted(manifest['bg']) == ['far_machines', 'full_concept', 'ground', 'midground', 'water']
+    assert sorted(manifest['bg']) == ['far_machines', 'full_concept', 'ground', 'intro_boss', 'intro_corridor',
+                                      'intro_kraken', 'intro_screamer', 'midground', 'water']
     assert len(manifest['decor']) == sum(d['expect'] for d in asset_config.DECOR.values()) == 36
     assert len(atlases) == len(manifest['atlases'])
 

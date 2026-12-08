@@ -816,9 +816,9 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
         im = src(spec['src'])
         if spec.get('region'):
             im = im.crop(tuple(spec['region']))
-        w = cfg.get('bg_width', 1280)
+        w = spec.get('width', cfg.get('bg_width', 1280))
         im = im.resize((w, int(round(im.size[1] * w / im.size[0]))), Image.LANCZOS)
-        data = encode_webp(im, cfg.get('bg_quality', q), alpha=False)
+        data = encode_webp(im, spec.get('quality', cfg.get('bg_quality', q)), alpha=False)
         fn = 'bg_%s.webp' % key
         with open(os.path.join(out_dir, fn), 'wb') as f:
             f.write(data)

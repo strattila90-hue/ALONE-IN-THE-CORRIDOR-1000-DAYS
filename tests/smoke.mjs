@@ -67,6 +67,27 @@ async function run(browser, prof) {
     });
     return { ok: r.w > 0 && r.avg > 4 && r.art, info: `${r.w}x${r.h}, átlagfény ${r.avg.toFixed(1)}, #title-art megvan: ${r.art}` };
   });
+  await step('v20 bevezető: első indításkor elindul, képet rajzol, a KIHAGYÁS bezárja', async () => {
+    await page.waitForFunction(() => window.__c1k.Intro.on, null, { timeout: 4000 });
+    await sleep(900);
+    const r = await S(() => {
+      const c = document.getElementById('intro-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let sum = 0, n = 0; for (let i = 0; i < d.length; i += 400) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
+      return { avg: sum / n / 3, cap: document.querySelector('#intro-cap .ic-main').textContent };
+    });
+    await shot('1b_intro');
+    await page.click('#btn-intro-skip');
+    const st = await S(() => ({ on: window.__c1k.Intro.on, seen: localStorage.getItem('c1k_intro_v20'), vis: getComputedStyle(document.getElementById('intro-screen')).display }));
+    return { ok: r.avg > 4 && !st.on && st.seen === '1' && st.vis === 'none', info: `átlagfény ${r.avg.toFixed(1)}, felirat "${r.cap}", bezárva: ${!st.on}` };
+  });
+  await step('v20 főmenü: nagy csempék (≥ 48 px), INTRÓ és APK csempe', async () => {
+    const r = await S(() => {
+      const t = [...document.querySelectorAll('#mv-main .tile')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().height);
+      const apk = document.getElementById('btn-apk');
+      return { n: t.length, min: Math.min(...t), apk: apk && /\.apk$/.test(apk.href), intro: !!document.getElementById('btn-intro') };
+    });
+    return { ok: r.n >= 6 && r.min >= 48 && r.apk && r.intro, info: `${r.n} csempe, legkisebb ${r.min.toFixed(0)} px` };
+  });
   await step('játék indítása (#btn-start)', async () => {
     await page.click('#btn-start');
     await page.waitForFunction(() => window.__c1k && window.__c1k.state.running, null, { timeout: 8000 });
