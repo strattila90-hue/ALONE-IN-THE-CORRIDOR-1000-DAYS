@@ -115,7 +115,7 @@ def _index_keys():
     m = re.search(r'const ENEMY_TYPES = \{(.*?)\n      \};', src, re.S)
     enemies = re.findall(r'^\s*([a-z_]+): \{ name:', m.group(1), re.M)
     w = re.search(r'const WEAPONS = \[(.*?)\n      \];', src, re.S)
-    weapons = re.findall(r"\{ id: '([a-z0-9_]+)'", w.group(1))
+    weapons = re.findall(r"\{\s*id: '([a-z0-9_]+)'", w.group(1))
     return enemies, weapons
 
 
@@ -156,7 +156,7 @@ def test_build_all_covers_game(built):
     assert sorted(manifest['traps']) == ['acid', 'fence', 'mine', 'spike']
     assert _rect_ok(manifest['wreck']['intact']['frames']['main'][0], manifest)
     assert sorted(manifest['bg']) == ['far_machines', 'ground', 'midground', 'water']
-    assert len(manifest['decor']) == 35
+    assert len(manifest['decor']) == sum(d['expect'] for d in asset_config.DECOR.values()) == 36
     assert len(atlases) == len(manifest['atlases'])
 
 

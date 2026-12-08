@@ -13,7 +13,7 @@ import re
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, 'assets', 'concept')
@@ -338,10 +338,6 @@ def split_sheet(img, min_area=2500, merge_dist=6):
     return frames
 
 
-def split_sheet_boxes(img, min_area=2500, merge_dist=6):
-    return [b for b, _ in components(img.convert('RGBA'), min_area, merge_dist)]
-
-
 def trim(img):
     """Átlátszó szél levágása; visszaadja (kép, (x0, y0))."""
     bb = img.getchannel('A').getbbox()
@@ -440,6 +436,24 @@ def cut(src_img, spec):
         rgba = apply_erase(rgba, _shift(spec['erase'], -x0, -y0))
     if spec.get('fill'):
         rgba = apply_erase(rgba, _shift(spec['fill'], -x0, -y0), fill=True)
+    if spec.get('decolor'):
+        # világos, szürkés-bézs törmelék (kövek) törlése a megadott sávokban
+        arr = np.array(rgba)
+        c = arr[..., :3].astype(np.float32)
+        mx, mn = c.max(axis=2), c.min(axis=2)
+        stone = (mx > spec.get('decolor_lum', 95)) & ((mx - mn) / np.maximum(mx, 1) < spec.get('decolor_sat', 0.26))
+        zone = erase_mask(rgba.size, _shift(spec['decolor'], -x0, -y0))
+        arr[stone & zone] = 0
+        rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('erase_fire'):
+        # tűz/robbanás (narancs-sárga, telített) pixelek törlése a megadott sávokban, a környező
+        # sötét füsttel/kővel együtt (2 px)
+        arr = np.array(rgba)
+        c = arr[..., :3].astype(np.int16)
+        hot = (c[..., 0] > 140) & (c[..., 0] - c[..., 2] > 80) & (c[..., 1] > 50)
+        zone = erase_mask(rgba.size, _shift(spec['erase_fire'], -x0, -y0))
+        arr[dilate(hot & zone, 3) & zone] = 0
+        rgba = Image.fromarray(arr, 'RGBA')
     if spec.get('clip'):
         # kézi körvonal: ami kívül esik, átlátszó (1 px puhítással)
         arr = np.array(rgba)
@@ -447,6 +461,15 @@ def cut(src_img, spec):
         a = arr[..., 3].astype(np.float32) * m
         a = np.minimum(a, _box3(a))
         arr[..., 3] = a.astype(np.uint8)
+        rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('thin_zone'):
+        # a megadott sávban a vékony (2r px-nél keskenyebb) darabok törlése, pl. gallyak a láb körül
+        r = spec.get('thin_r', 2)
+        arr = np.array(rgba)
+        mask = arr[..., 3] > 0
+        opened = dilate(~dilate(~mask, r), r + 1) & mask
+        zone = erase_mask(rgba.size, _shift(spec['thin_zone'], -x0, -y0))
+        arr[zone & ~opened] = 0
         rgba = Image.fromarray(arr, 'RGBA')
     if spec.get('open'):
         # vékony nyúlványok (címkék vezetővonalai, villámszálak) leválasztása: erózió → fő
@@ -476,6 +499,11 @@ def cut(src_img, spec):
                     m |= cm
             arr[~m] = 0
             rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('unflip'):
+        # feliratok, amelyek a tükrözés után is olvashatók maradjanak: előre tükrözzük őket
+        for b in _shift(spec['unflip'], -x0, -y0):
+            box = tuple(int(v) for v in b)
+            rgba.paste(rgba.crop(box).transpose(Image.FLIP_LEFT_RIGHT), box[:2])
     if spec.get('flip'):
         # tükrözés (pl. balra néző torony); pontot ilyen elemhez nem adunk meg
         rgba = rgba.transpose(Image.FLIP_LEFT_RIGHT)
@@ -499,7 +527,7 @@ def sheet_frames(src_img, spec):
     """Animációs lap kockái: [(kép, (ox, oy))], ahol (ox, oy) a kocka bal felső sarka a forrásban.
     Alapból split_sheet szerint; `cells` megadásakor minden (min_area feletti) komponens ahhoz a
     durva cellához kerül, amelyben a súlypontja van (a cellák átfedhetnek, az első nyer)."""
-    rgba, (x0, y0) = cut(src_img, dict(spec, keep=None))
+    rgba, (x0, y0) = cut(src_img, dict(spec, keep=None, flip=False))
     arr = np.asarray(rgba)
     if spec.get('clips'):
         # összeérő kockák: kemény vágás téglalappal vagy sokszöggel, majd a fő komponens(csoport)
@@ -649,6 +677,8 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
             fr = sheet_frames(src(spec['src']), spec)
             if spec.get('expect') and len(fr) != spec['expect']:
                 raise ValueError('%s: %d kocka, várt %d' % (key, len(fr), spec['expect']))
+            if spec.get('flip'):      # minden szörny balra (a roncs felé) néz
+                fr = [(im.transpose(Image.FLIP_LEFT_RIGHT), off) for im, off in fr]
             order = [i for a in spec['anims'].values() for i in a]
             imgs, info = normalize_ex([fr[i][0] for i in order], h, ref=spec.get('ref', 'median'))
             refs = [put(im) for im in imgs]
@@ -731,7 +761,7 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
             spec.setdefault('keep', 'largest')
             im, off = cut(src(spec['src']), spec)
             hh = spec.get('height', height) * scale
-            imgs1, info1 = normalize_ex([im], hh, anchors=[spec['anchor'] - off[0]] if spec.get('anchor') else None)
+            imgs1, info1 = normalize_ex([im], hh)
             fi = dict(info1['frames'][0])
             fi['x0'] += off[0]
             fi['y0'] += off[1]
@@ -831,10 +861,22 @@ def _checker(w, h, s=12):
 def write_preview(previews, path, width=2400):
     """Kontaktlap: minden kimenet szürke-kék sakktáblán, a pontok (talp, váll, fogás,
     torkolat) piros kereszttel, a fegyvermaszk sárga sokszöggel."""
-    rows = []
+    # az egyképes elemek (báb, fegyver, torony, ...) csoportonként egy sorba
+    merged = []
     for item in previews:
         title, imgs, pts = item[0], item[1], item[2]
-        extra = item[3] if len(item) > 3 else {}
+        extra = dict(item[3]) if len(item) > 3 else {}
+        if len(imgs) == 1 and not title.startswith('bg'):
+            grp = title.split(' ')[0] + (' (báb)' if 'báb' in title else '')
+            if merged and merged[-1][0] == grp and 'tile_pts' in merged[-1][3]:
+                merged[-1][1].append(imgs[0])
+                merged[-1][3]['tile_pts'].append(pts)
+                continue
+            merged.append((grp, [imgs[0]], [], {'tile_pts': [pts]}))
+        else:
+            merged.append((title, list(imgs), pts, extra))
+    rows = []
+    for title, imgs, pts, extra in merged:
         maxh = 300 if not title.startswith('bg') else 220
         tiles = []
         for k, im in enumerate(imgs):
@@ -843,8 +885,9 @@ def write_preview(previews, path, width=2400):
             r = im.convert('RGBA').resize((max(1, int(im.size[0] * s)), max(1, int(im.size[1] * s))))
             t.paste(r, (0, 0), r)
             d = ImageDraw.Draw(t)
-            if len(imgs) == 1 or title.startswith('monster') or title.startswith('hero'):
-                for p in pts:
+            tp = extra['tile_pts'][k] if 'tile_pts' in extra else pts
+            if 'tile_pts' in extra or title.startswith('monster') or title.startswith('hero'):
+                for p in tp:
                     x, y = p[0] * s, p[1] * s
                     d.line([x - 6, y, x + 6, y], fill=(255, 40, 40), width=2)
                     d.line([x, y - 6, x, y + 6], fill=(255, 40, 40), width=2)
@@ -878,6 +921,8 @@ def write_preview(previews, path, width=2400):
         for x, t in line:
             sheet.paste(t, (x, y))
         y += lh + 2
+    # a repóba kerül: fele méret (ellenőrzéshez elég)
+    sheet = sheet.resize((sheet.size[0] // 2, sheet.size[1] // 2), Image.LANCZOS)
     sheet.save(path, optimize=True)
 
 
