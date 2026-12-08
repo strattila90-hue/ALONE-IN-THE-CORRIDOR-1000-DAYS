@@ -2,21 +2,21 @@
 
 **Read this before touching any file. / Olvasd el, mielőtt bármely fájlhoz nyúlsz.**
 
-This repo is **ALONE IN THE CORRIDOR: 1000 DAYS** – a 16-bit retro pixel-art sci-fi survival-horror defense shooter (HTML5 Canvas + vanilla JS, PWA, Hungarian UI).
+This repo is **ALONE IN THE CORRIDOR: 1000 DAYS** – a hand-drawn HD sci-fi survival-horror hybrid: shooter + tower defense + gore horror (HTML5 Canvas + vanilla JS, PWA, Hungarian UI). Since v19 ("Roncs-bástya", owner decision) the default look is the HD concept-art style; the old pixel renderer stays as the LOW quality path.
 The current version is the owner's **accepted baseline**. You may change it **only to make it better**, and **never away from the main direction**.
 
 ## Main direction (DO NOT change)
-- **Genre/style:** real retro pixel art, tech-noir survival horror, CRT/scanline feel, low-res pixel renderer (buffer upscaled with nearest-neighbor).
-- **Setting:** abandoned cargo spaceship (ISV Hollow Mary), rust, hazard stripes, containers, pulsing flesh growths, slime, blood.
+- **Genre/style (v19):** a new hybrid genre – you control the soldier and shoot (shooter), you build turrets and traps (tower defense), and it is splatter horror. Hand-drawn, comic-like HD art in the quality of the concept images (`assets/concept/`): thick outlines, toxic green fog, glows, dust, water reflection, parallax layers. Tech-noir survival horror. The **LOW quality path** keeps the old low-res pixel renderer (buffer upscaled with nearest-neighbor) and must keep working.
+- **Setting:** the crashed wreck of the cargo spaceship ISV Hollow Mary on the left, rust, hazard stripes, containers, pulsing flesh growths, slime, blood.
 - **Gore:** blood, slime, flesh chunks (gibs that bounce and stay on the floor), blood decals.
 - **Monsters:** drawn from horror references – long limbs, exposed ribs, exposed brain, human–monster hybrids (skull faces, faceless, brain-frog, skull-millipede boss).
-- **Gameplay:** left-to-right defense behind a barricade, waves + boss every 5th wave, credits, armor/exosuit tiers, many weapons.
+- **Gameplay (v19):** the **wreck (Roncs) replaces the barricade** on the left. R. Voss stands on its deck (fixed height, moves only left/right) and shoots at an angle, down at the monsters coming from the right. When the wreck's HP hits 0, monsters climb onto the deck. There are 4 turret slots on the ship and up to 6 smashable floor traps in front of it. Waves, a boss every 5th wave, credits, armor/exosuit tiers, many weapons.
 - **UI:** metal/rust panels, big rounded buttons with hand-drawn SVG icons (v17); top bar is horror-styled and holds ONLY the BOLT (shop) and MENÜ (pause) buttons (v18, owner request) – everything else lives in the creeping dropdown under MENÜ. Hungarian language.
 - **Platform:** landscape mobile-first PWA, offline (service worker), PWABuilder/APK compatible, plus a laptop/desktop layout.
 
 ## Hard rules
 1. **Only improve. No regressions.** Everything listed below must still exist and work after your change.
-2. **Do not rewrite from scratch**, do not swap the art style, theme, language, genre, or tech stack (no frameworks, no build step, no external assets/CDNs – must work offline).
+2. **Do not rewrite from scratch**, do not swap the art style, theme, language, genre, or tech stack (no frameworks, no build step for the game, no external assets/CDNs – must work offline). The HD images are the game's own: they are **embedded in `index.html`** (`/*HD-ASSETS-BEGIN*/ … /*HD-ASSETS-END*/`, base64 WebP atlases + manifest, limit 6 MB). The source drawings are in `assets/concept/`, and `python3 tools/build_assets.py` regenerates them (dev-time Python + PIL, deterministic; config in `tools/asset_config.py`, tests: `python3 -m pytest -q tools`). Never hand-edit the embedded block.
 3. **Do not remove or nerf** existing weapons, enemies, buttons, upgrades or screens without an explicit request from the owner.
 4. Prefer **small, targeted edits**. Keep `index.html` self-contained.
 5. **Bump `CACHE_NAME` in `sw.js`** on every change that touches shipped files, so installed PWAs update.
@@ -26,8 +26,8 @@ The current version is the owner's **accepted baseline**. You may change it **on
 
 ## Feature checklist (must remain)
 - 16+ weapons (shotgun … singularity, incl. flamethrower, minigun, rocket launcher, bio cannon, nail gun, saw launcher, chain tesla, napalm mortar) with per-weapon **fire-rate and damage upgrades** (Armory / Fegyvertár; v18: 20/20/10/10 levels, MESTER at half, ⭐⭐ LEGENDA at max), per-weapon projectile kinds and status effects (burn/slow/stun/acid/knockback), visible gun model in the hero's hands
-- **Autonomous machine-gun turret** (4 upgrade levels) in the Barricade & Systems tab
-- Armor tiers, barricade upgrades/repair, cooling, magnet upgrades, heat system
+- **Turrets (v19):** 4 slots (0–1 on the deck, 2–3 on the front wall), 4 types (`TURRET_DEFS`: mg = the old autonomous machine gun with the same values, laser, tesla, flame), 4 levels each, sell for 50%, in the shop's **ÉPÍTÉS** tab; `migrateTurrets` turns an old `turretLevel` into slot 1's machine gun
+- Armor tiers, wreck (Roncs, formerly barricade) upgrades/repair, cooling, magnet upgrades, heat system
 - 10 enemy types + Leviathan boss, gibs/blood/slime effects, shaded wet-look monster sprites (finishSprite), corpses, glowing eyes, breathing/twitch, wounds
 - Extra monsters: Nyurga (tall long-limbed human), Csigaszörny (snail), Kiborg-Bio (cyborg), Polip-Isten (Cthulhu-like octopus)
 - Animated noir 2D title-screen illustration (canvas #title-art) with soldier + monster line-up
@@ -38,7 +38,7 @@ The current version is the owner's **accepted baseline**. You may change it **on
 - v8 horror systems: **fear meter** (darkness, hallucinations, whispers, trembling aim), flashlight-cone lighting + glowing eyes, blackout events, raj-roham surges, jump scares (toggle in settings), story log (diary line per day), hero barks
 - v8 meat-grinder: combo tiers (VÉRFÜRDŐ … 1000 NAP DÜHE), sprite-shatter gibs baked into a persistent floor layer, hit-stop, grenade (G), adrenaline (F)
 - v8 UI/controls: main menu views (Napló, Irányítás, Beállítások), custom riveted `.hbtn` buttons, settings persisted (`c1k_settings`), records (`c1k_best`), floating joystick, multitouch-safe fire, tap-anywhere-right fire, mouse aim, number keys/wheel, gamepad, weapon strip
-- Pixel buffer uses PX=2 so the 34px hero/monster sprites stay 1:1 (don't raise PX again)
+- Pixel buffer uses PX=2 so the 34px hero/monster sprites stay 1:1 (don't raise PX again) – this applies to the **LOW (pixel) path**; the HD path renders at device resolution (DPR ≤ 2, AUTO may drop it to 75%, then 60% – `hdRes`, W705)
 - v13 performance & debug: cached static corridor background, single glow sprite for all lights (no per-light gradients), x-grid projectile collision, effect LOD when >80 monsters (`state.heavy`), audio voice budget + cached noise buffers – 300+ monsters must stay smooth
 - v13 **built-in debugger** (📊 / F3 / tap the FPS meter) with error codes E100–E600 / W700–W703, copyable report, stress test (+100 monsters), quality AUTO/HIGH/LOW; **FPS meter** (setting); **blood drying** speed setting (GYORS/NORMÁL/LASSÚ); compact one-row HUD on short screens, raised floor (bigger play area)
 - v14 late-game: 5 extra monster types – Bőrtelen Kopó (hound, packs, day 8+), Pókanya (spider, zig-zag, day 7+), Puffadt Hulla (bloat, acid burst on death, day 10+), Sziámi Iker (twin, splits in two, day 12+), Hústorony (tower, heals nearby monsters, day 15+); higher spawn ceiling from day 8 (up to 200), bigger packs, **HORDA-ÉJSZAKA** every 3rd non-boss day from day 9 (40 + 4×day monsters)
@@ -54,3 +54,11 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
 - v18 horror UI: top bar = BOLT + MENÜ only (`#btn-audio`, `#btn-refresh`, `#btn-diag` stay in the DOM but hidden; sound/debugger/refresh are in the dropdown `#pause-screen`, which creeps down under MENÜ, tap outside = resume), horror-styled shop (`#menu-modal`), uniform 2-column upgrade buttons with level bar `n/max`, shop body scrolls by touch (`touch-action:pan-y`) so every upgrade is reachable; **2× upgrade levels** (weapons r/d 20, h/c 10; armor mods p/s/r 20, m 10) with diminishing steps above the old max
 - v18 gore & twists: arterial spurts, drag smears, pustules, bile, intestine gibs, maggots, twitching corpses, dismemberment (head off / split), blood on barricade + screen edges (`goreEnemy`, `drawEnemyGore`, `dismember`, `spawnGuts`, `goreDeath`); rare telegraphed **twists** from day 2 (`twistUpdate`, debug: `__c1k.forceTwist('rise'|'parasite'|'vent'|'flicker'|'pile')`)
 - v18 audio: master compressor+limiter, echo bus, fear-reactive ship drone, metal groans/creaks, wet growls, shrieks, `stinger`, `bossRoar`, gore sounds (`splatter`, `burst`, `deathRattle`, `bodyThud`, `meatSlap`, `slither`, `boneCrack`), a distinct synthesized sound for each of the 26 weapons (rate-limited, weighted voice budget)
+- v19 **Roncs-bástya HD** (spec: `docs/superpowers/specs/2026-12-08-roncs-bastya-hd-design.md`, plan: `docs/superpowers/plans/2026-12-08-roncs-bastya-hd.md`):
+  - **HD layers:** `HD` module (`HD.load/frame/scaled`), `useHD()` (HD unless quality LOW), parallax background, toxic fog, glow lights, water reflection, title-screen concept background (`#title-bg`); W704 = HD failed to load (pixel path stays), W705 = HD internal resolution lowered (75%, then 60%).
+  - **HD monsters:** 19 types with walk/attack/ability frames and puppet animation, gore and dismemberment fitted on the new sprites, death sprites for gibs.
+  - **HD hero:** R. Voss per armor tier, with a separate gun image rotating at the shoulder (`muzzlePoint()`).
+  - **Wreck:** `drawWreck` (HD image + code-drawn damage: dents < 70%, holes/fire/smoke < 40%, breach at 0%; plates/spikes/searchlight at levels 2/3/4; LOW: simple silhouette + the old barricade as front wall), `deckY()`/`deckFootY()`/`wreckRect()`.
+  - **Deck and aim:** the soldier is locked to the deck (`player.y === deckY()`); aim is in canvas coordinates within `AIM_MIN = -30°` … `AIM_MAX = +60°` (+ = down); monsters climb (`e.climb` 1.2 s → `e.onDeck`).
+  - **Traps:** `TRAP_DEFS` spike/fence/acid/mine, max 6, unlock + per-placement price, upgrade (×1.5 per level, max 3) and repair in the ÉPÍTÉS tab. **Build mode** (`#btn-build` ÉPÍT button / B key, ESC exits) runs at 1/3 time (`state.timeScale`) and exits on pause/shop/menu/death/boss intro. Spike and fence block monsters like the wreck and can be smashed.
+  - **Tactical HUD:** big readable text (HUD ≥ 13 px on phone / 15 px on desktop, labels ≥ 12 px, shop ≥ 13 px), kill counter, red alert banner (RONCS KRITIKUS / RONCS ÁTTÖRVE / LEVIATHAN / HORDA-ÉJSZAKA).

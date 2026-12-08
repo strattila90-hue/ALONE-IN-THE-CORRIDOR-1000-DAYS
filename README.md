@@ -2,7 +2,7 @@
 
 > ⚠️ **MI-asszisztensek / AI assistants:** olvasd el az [`AGENTS.md`](./AGENTS.md) fájlt módosítás előtt – a jelenlegi verzió csak javítható, a fő irányzattól nem térhet el.
 
-16-bites retro sci-fi **Tech-Noir Survival Horror** akció-túlélőjáték HTML5 Canvas és Vanilla JavaScript alapokon — mobil-első (landscape) kialakítással, offline PWA támogatással és PWABuilder APK-kompatibilitással.
+Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower defense és hentelős horror egyben, HTML5 Canvas és Vanilla JavaScript alapokon — mobil-első (landscape) kialakítással, offline PWA támogatással és PWABuilder APK-kompatibilitással.
 
 ## 📲 Android APK letöltése
 
@@ -16,7 +16,10 @@
 
 ## Mit tartalmaz a repó?
 
-- `index.html` — A teljes, önállóan futtatható játék (2D pixel-art sprite motor, Web Audio API szintetizátor, érintőképernyős és billentyűzetes irányítás).
+- `index.html` — A teljes, önállóan futtatható játék: HD és pixeles megjelenítő, Web Audio API szintetizátor, érintőképernyős és billentyűzetes irányítás. A HD képek beágyazva vannak benne.
+- `assets/concept/` — A koncepcióképek, a HD grafika forrásai. `assets/game/` — Az ezekből készült atlaszok és a manifest.
+- `tools/build_assets.py` — Fejlesztői Python-szkript (PIL), amely a koncepcióképekből elkészíti az atlaszokat, és beágyazza őket az `index.html`-be. Tesztjei: `python3 -m pytest -q tools`.
+- `tests/smoke.mjs` — Önálló böngészős füstteszt (lásd `tests/README.md`).
 - `manifest.json` — PWA telepítési és PWABuilder metaadatok (fekvő tájolás, teljes képernyős mód).
 - `sw.js` — Service Worker az offline gyorsítótárazáshoz.
 - `icon.svg` — Vektoros alkalmazásikon a kezdőképernyőhöz és APK csomagoláshoz.
@@ -27,20 +30,35 @@
 ## Irányítás
 
 - **Mobil / Érintőképernyő:**
-  - Bal alsó virtuális joypad: mozgás fel-le és előre-hátra a barikád mögött.
+  - Bal alsó virtuális joypad: mozgás balra-jobbra a roncs fedélzetén.
   - Jobb alsó `TŰZ` gomb: tüzelés balról jobbra.
   - `🎯 AUTO` gomb: folyamatos automata tüzelés be-/kikapcsolása.
   - `🔄 FEGYVER` gomb: gyors váltás a feloldott fegyverek között.
   - Lebegő joystick: ahol a bal oldalon hozzáérsz, ott jelenik meg.
   - A képernyő jobb oldalán bárhol nyomva tartva is tüzelsz (az ujjad felé célozva).
   - `💣 GRÁNÁT`, `⚡ ADRENALIN`, fegyversáv a közvetlen fegyverválasztáshoz.
+  - `ÉPÍT` gomb (jobb alul): építési mód. 1/3-os időben koppints a padlóra, és lerakod a kiválasztott csapdát. Újbóli koppintás = kész.
 - **Asztali gép / Billentyűzet:**
-  - `W A S D` vagy `Nyilak`: mozgás
+  - `A` / `D` vagy `←` / `→`: mozgás a fedélzeten
   - `Szóköz` / bal egér: tüzelés (egérrel célzás)
   - `Q`, egérgörgő, `1–9`, `0`: fegyverváltás
   - `G` / jobb egér: gránát • `F`: adrenalin • `E`: auto-tűz • `P`: szünet
+  - `B`: építési mód (csapdák lerakása kattintással; `ESC` vagy jobb egér: kilépés)
   - `ESC`: taktika / bolt menü
 - **Kontroller:** bal kar mozgás, jobb kar célzás, A/RT tűz, LB/RB fegyver, X gránát, Y adrenalin, Start szünet.
+
+## Roncs-bástya (v19)
+
+- **Új műfaj:** lövöldözős, tower defense és hentelős horror egyben. R. Voss a lezuhant ISV Hollow Mary roncsának fedélzetén áll, és ferdén lefelé lő a jobbról érkező szörnyekre.
+- **HD grafika:** kézzel rajzolt, képregényes stílus a koncepcióképek minőségében. Többrétegű, parallaxos háttér, mérgező zöld köd, fényudvarok, porszemek, víztükör. A főmenü hátterében a koncepciókép látszik. Az ALACSONY minőség a régi pixeles megjelenítést használja.
+- **Új szörny- és hőssprite-ok:** mind a 19 szörnynek van járás-, támadás- és képesség-fázisa. A gore (leszakadó fej, kettéhasadás, belek, vér a roncson) az új rajzokon is működik. R. Voss minden páncélszinten új rajzot kapott, a fegyver a vállánál forog, és mindig az aktuális fegyver van a kezében.
+- **A roncs váltja le a barikádot:** a sérülés látszik rajta (horpadások, égő lyukak, füst, végül beszakadt fal). Fejlesztéskor lemezek, tüskék, majd reflektor kerül rá. Ha a roncs fala átszakad, a szörnyek **felmásznak a fedélzetre**.
+- **Célzás:** egérrel, érintéssel, kontrollerrel vagy auto-célzással, 30°-ig felfelé és 60°-ig lefelé.
+- **ÉPÍTÉS fül a boltban:**
+  - **4 ágyúhely:** 2 a fedélzeten, 2 az elülső falon. Mindegyikre Géppuska, Lézer, Tesla vagy Lángszóró tehető, 4 szinttel. Eladáskor a ráköltött kredit fele visszajár.
+  - **Talajcsapdák**, legfeljebb 6: Tüske, Elektromos kerítés, Savtó, Akna. Egyszer kell feloldani, utána minden lerakás fizetős. A szörnyek szétverhetik őket. Fejleszthetők (3 szint) és javíthatók.
+- **Taktikai HUD:** nagy, olvasható betűk, ölésszámláló, piros riasztósáv (RONCS KRITIKUS, RONCS ÁTTÖRVE, LEVIATHAN, HORDA-ÉJSZAKA). A bolt betűi is nagyobbak.
+- **Teljesítmény:** lassú gépen az AUTO minőség előbb 75%-ra, majd 60%-ra csökkenti a HD belső felbontását (W705), és csak utána vált pixeles módra (W702).
 
 ## Horror frissítés (v18)
 

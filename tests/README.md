@@ -19,6 +19,12 @@ statikus szervert egy szabad porton, nem módosít semmit a repóban.
 - bolt nyitás/zárás (`#btn-open-shop`, `#btn-back-game`, ESC), szünet/folytatás (`#btn-pause`, `#btn-resume`, P)
 - hibakereső (F3), stresszteszt (`#dg-stress`), FPS mérés, E100–E600 kódok hiánya a naplóban
 - felső HUD gombok: legalább 40x40 px, nem fedik egymást, nem lógnak ki
+- v19 HD: a HD képek betöltése (`HD.ready`), a főmenü háttere, a víztükör, a betűméretek (HUD, bolt), a riasztósáv, a HUD átfedése
+- v19 roncs: a katona a fedélzeten marad (W/S nem mozdít, D jobbra visz), a célzás határai, a felmászó szörny, átméretezés után a fedélzet és a roncs helye (csak asztali profilon)
+- v19 tornyok: régi `turretLevel` migrációja, vásárlás és fejlesztés pontos ára, mind a 4 toronytípus sebez, az ÉPÍTÉS fül 4 helykártyája
+- v19 csapdák: lerakás pontos ára, a 6-os limit, tiltott helyek, a kerítés megállítja és a szörny üti, az akna robban, az építési mód kilép szünetre, az ÉPÍT gomb mérete és helye
+- minden szörny HD képkockával, darabolás, a torkolat helye, mind a 26 fegyver lövése, a 8 páncélszint, a késleltetett HD-betöltés (indítás a HD előtt, majd váltás)
+- asztali stressz-FPS HD módban legalább 50. Ezen a headless gépen ez határeset, az eredmény 50 körül ingadozik.
 
 A játék állapotát az oldal `?debug` paraméterrel elérhető `window.__c1k` objektumából olvassa.
 

@@ -1497,7 +1497,7 @@ canvas#gameCanvas{cursor:crosshair}
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v18.1';
+      const GAME_VERSION = 'v19';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -1568,7 +1568,7 @@ canvas#gameCanvas{cursor:crosshair}
           W702: 'Automatikus minőségcsökkentés bekapcsolt',
           W703: 'Effekt-limit elérve (részecskék ritkítva)',
           W704: 'HD grafika nem töltődött be (pixeles mód marad)',
-          W705: 'Lassú megjelenítés: a HD belső felbontása 75%-ra csökkent'
+          W705: 'Lassú megjelenítés: a HD belső felbontása csökkent (75%, majd 60%)'
         },
         log: [], fps: 0, fpsMin: 0, ms: 0, tU: 0, tR: 0, lowS: 0, open: false,
         report(code, msg) {
@@ -3327,7 +3327,7 @@ canvas#gameCanvas{cursor:crosshair}
       let PX = 3, CW = 1280, CH = 720, Z = 1;
       let uiScale = 1;
       let lowQ = false, lagTicks = 0, skipLag = 2; // v10: automatikus minőségcsökkentés lag esetén
-      let hdRes = 1; // v19: a HD puffer belső felbontása (AUTO lag esetén előbb 0,75, csak utána a pixeles út)
+      let hdRes = 1; // v19: a HD puffer belső felbontása (AUTO lag esetén előbb 0,75, majd 0,6, csak utána a pixeles út)
       let hdMode = false, overlayDirty = true; // HD renderút: eszközfelbontású, élsimított puffer (a resizeCanvas állítja)
       try { const sv = parseFloat(localStorage.getItem('c1k_ui')); uiScale = sv > 0 ? sv : (window.matchMedia('(hover:hover) and (pointer:fine)').matches ? 0.85 : 1); } catch (_) {}
       function applyUi() { document.getElementById('game-root').style.setProperty('--ui', uiScale); }
@@ -7596,7 +7596,7 @@ canvas#gameCanvas{cursor:crosshair}
             if (!lowQ && settings.quality === 'auto') {
               lagTicks = state.fps < 50 ? lagTicks + 1 : Math.max(0, lagTicks - 1);
               if (lagTicks >= 4) {
-                if (hdMode && hdRes > 0.75) { hdRes = 0.75; lagTicks = 0; resizeCanvas(); skipLag = 30; Dbg.report('W705', state.fps + ' FPS mellett'); } // előbb a HD belső felbontása csökken
+                if (hdMode && hdRes > 0.6) { hdRes = hdRes > 0.75 ? 0.75 : 0.6; lagTicks = 0; resizeCanvas(); skipLag = 30; Dbg.report('W705', Math.round(hdRes * 100) + '%, ' + state.fps + ' FPS mellett'); } // előbb a HD belső felbontása csökken (75%, majd 60%)
                 else { lowQ = true; resizeCanvas(); skipLag = 30; Dbg.report('W702', state.fps + ' FPS mellett'); }
               }
             }

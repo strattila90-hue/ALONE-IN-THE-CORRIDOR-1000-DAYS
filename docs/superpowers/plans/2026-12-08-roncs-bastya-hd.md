@@ -343,17 +343,27 @@
 **Files:**
 - Modify: `sw.js` (`CACHE_NAME`), `index.html` (`GAME_VERSION = 'v19'`), `AGENTS.md`, `README.md`, `tests/README.md`
 
-- [ ] **Step 1: `AGENTS.md`**
+- [x] **Step 1: `AGENTS.md`**
   - A „Main direction” rész átírása a spec 1. és 7. pontja szerint: HD kézzel rajzolt stílus, roncs-bástya, hibrid műfaj.
   - A PX-szabály kiegészítése: a LOW úton marad.
   - A „no external assets” mellé: a képek beágyazva vannak, forrásuk az `assets/concept/`, és a `tools/build_assets.py` készíti őket.
   - Új checklist-pontok: v19 roncs, tornyok, csapdák, HD rétegek, nagy betűs HUD.
-- [ ] **Step 2: `README.md`**
+- [x] **Step 2: `README.md`**
   - „v19 – Roncs-bástya” szakasz magyarul.
   - Az irányítás frissítése: fedélzeti mozgás, ÉPÍT/B, csapdák.
-- [ ] **Step 3: Teljes ellenőrzés**
+- [x] **Step 3: Teljes ellenőrzés**
   - `python3 -m pytest -q tools`
   - `node tests/smoke.mjs` → `ÖSSZESÍTÉS: PASS`
   - `node --check` a kinyert szkripten
   - Képernyőkép telefonos és asztali nézetben; nézd meg, egyeznek-e a koncepcióval.
-- [ ] **Step 4: Commit és push** az ágra: `v19: roncs-bástya HD – dokumentáció és verzió`.
+- [x] **Step 4: Commit és push** az ágra: `v19: roncs-bástya HD – dokumentáció és verzió`.
+
+  **Megvalósítva:**
+  - `GAME_VERSION = 'v19'`, `CACHE_NAME` v28. Az `AGENTS.md`, a `README.md` és a `tests/README.md` frissült.
+  - Ellenőrzés:
+    - `python3 -m pytest -q tools`: 9 passed.
+    - `node --check`: OK.
+    - `node tests/smoke.mjs`: kétszer egymás után `ÖSSZESÍTÉS: PASS`.
+    - Telefonos és asztali képernyőkép tornyokkal, csapdákkal és szörnyekkel.
+  - **Kiegészítés:** az AUTO minőség új lépcsője 60%-os HD belső felbontás (75% után, a pixeles út előtt). A profilozás szerint a fej nélküli asztali stresszben a képkockaidő 84%-a natív raszterezés, a JS elhanyagolható. Ezért ezen a gépen az „asztali stressz-FPS ≥ 50” lépés 50 körül ingadozott, és a 75%-os lépcső után néha pixeles módra váltott. A 60%-os lépcső a lassú telefonokon is tovább tartja a HD kinézetet.
+
