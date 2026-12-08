@@ -142,6 +142,33 @@ async function run(browser, prof) {
     const off = await S(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none');
     return { ok: r.vis && /RONCS/.test(r.t) && off, info: `"${r.t}", eltűnik javítás után: ${off}` };
   });
+  await step('fedélzet: W/S nem mozdít függőlegesen (player.y === deckY), D jobbra visz', async () => {
+    const y0 = await S(() => ({ y: window.__c1k.state.player.y, d: window.__c1k.deckY(), x: window.__c1k.state.player.x }));
+    await page.keyboard.down('KeyW'); await sleep(500); await page.keyboard.up('KeyW');
+    const yW = await S(() => window.__c1k.state.player.y);
+    await page.keyboard.down('KeyS'); await sleep(500); await page.keyboard.up('KeyS');
+    const yS = await S(() => window.__c1k.state.player.y);
+    await S(() => { window.__c1k.state.player.x = 60; });
+    await page.keyboard.down('KeyD'); await sleep(400); await page.keyboard.up('KeyD');
+    const r = await S(() => ({ x: window.__c1k.state.player.x, d: window.__c1k.deckY() }));
+    return { ok: y0.y === y0.d && yW === r.d && yS === r.d && r.x > 60, info: `deckY ${r.d}, y: ${y0.y} / W ${yW} / S ${yS}, x 60->${Math.round(r.x)}` };
+  });
+  await step('célzás határ: egér jobb felül / jobb alul -> AIM_MIN..AIM_MAX, alul < 0,5 rad', async () => {
+    const vp = prof.opts.viewport, lim = await S(() => [window.__c1k.AIM_MIN, window.__c1k.AIM_MAX]);
+    const aimAt = async (x, y) => { await page.mouse.move(x, y); await sleep(250); await page.mouse.move(x - 1, y); await sleep(250); return S(() => window.__c1k.state.aimAngle); };
+    const up = await aimAt(vp.width - 5, 5), down = await aimAt(vp.width - 5, vp.height - 5);
+    const inR = a => a >= lim[0] - 1e-6 && a <= lim[1] + 1e-6;
+    return { ok: inR(up) && inR(down) && down < 0.5 && down > up, info: `fent ${up.toFixed(2)}, lent ${down.toFixed(2)} rad, határ [${lim[0].toFixed(2)}, ${lim[1].toFixed(2)}]` };
+  });
+  await step('felmászás: áttört roncsnál a falhoz érő swarmer 2 s alatt a fedélzetre kerül', async () => {
+    const hp0 = await S(() => window.__c1k.state.barricadeHp);
+    await S(() => { const c = window.__c1k, s = c.state; s.barricadeHp = 0; const e = c.spawnEnemy('swarmer'); e.x = c.getBarricadeX() + 30; e.hp = e.maxHp = 1e7; e.y = c.floorBotY() - 40; window.__climb = e; });
+    await sleep(2000);
+    const r = await S(() => { const c = window.__c1k, e = window.__climb; return { on: !!e.onDeck, foot: Math.round(e.y + e.foot), deck: c.deckFootY(), y: Math.round(e.y), dy: c.deckY() }; });
+    await shot('2d_climb');
+    await page.evaluate(hp => { const s = window.__c1k.state; s.barricadeHp = hp; const e = window.__climb; if (e) e.hp = 0; s.enemies = s.enemies.filter(x => x !== e); }, hp0);
+    return { ok: r.on && Math.abs(r.foot - r.deck) <= 2 && r.y <= r.deck, info: `fedélzeten: ${r.on}, talp ${r.foot} (fedélzet ${r.deck}), y ${r.y}, deckY ${r.dy}` };
+  });
   await step('hud átfedés: a panelek nem fedik egymást, a gombokat és a TŰZ gombot', async () => {
     const r = await S(() => {
       const vis = el => { const c = getComputedStyle(el), b = el.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && b.width > 0 && b.height > 0; };
@@ -337,6 +364,17 @@ async function run(browser, prof) {
     await S(() => window.__c1k.setQuality('auto'));
     const errs = errors.slice(e0);
     return { ok: errs.length === 0, info: r + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('átméretezés: 844x390 -> 1366x768 után player.y === deckY, a roncs alja === floorBotY', async () => {
+    if (touch) return; // mobil emulációban a Playwright nem méretez ablakot; az asztali profil mindkét méretet lefedi
+    const vp = prof.opts.viewport, out = [];
+    for (const v of [{ width: 844, height: 390 }, { width: 1366, height: 768 }]) {
+      await page.setViewportSize(v); await sleep(600);
+      out.push(await S(() => { const c = window.__c1k; return { y: c.state.player.y, d: c.deckY(), wb: c.wreckRect().bottom, fb: c.floorBotY(), h: c.state.height }; }));
+    }
+    await page.setViewportSize(vp); await sleep(400);
+    const ok = out.every(o => o.y === o.d && o.wb === o.fb) && out[0].d !== out[1].d;
+    return { ok, info: out.map(o => `h${o.h}: y ${o.y}/deck ${o.d}, roncs alja ${o.wb}/${o.fb}`).join('; ') };
   });
   rec('nincs konzol/oldal hiba', errors.length === 0, errors.slice(0, 3).join(' | ').slice(0, 300));
   await ctx.close();

@@ -221,7 +221,7 @@
   - **Felmászás:** ha `barricadeHp <= 0`, a falat elérő szörny `e.climb = 1.2` állapotba kerül. A 1,2 s alatt az `y` értéke lineárisan `deckY()`-ra változik, az `x` a fal élére (`getBarricadeX()`) kerül. Ezután a meglévő játékos-támadó logika fut. A felmászott szörny a fedélzeten balra mozog a katona felé.
   - A bolt szövegeiben a „Barikád” szó helyére „Roncs” kerül (`hud-bar-txt` címke, a bolt kártyái, a `'⚠ A BARIKÁD ÁTSZAKADT!'` → `'⚠ A RONCS ÁTSZAKADT!'`).
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `fedélzet`: 0,5 s nyomva tartott W, majd 0,5 s S után a `player.y === deckY()`; D-re az `x` nő.
   - `célzás határ`: egeret a jobb felső, majd a jobb alsó sarokba visz → az `aimAngle` mindkét esetben `[AIM_MIN, AIM_MAX]`-ban van, és alsó sarokban 0,5 rad-nál kisebb.
   - `átméretezés`: `page.setViewportSize` 844×390 → 1366×768 → `player.y === deckY()`, és a víz sávjának teteje `floorBotY()`.
@@ -229,10 +229,19 @@
   - `riasztás szöveg`: a sáv szövegében `RONCS` szerepel (a 3. task tesztje továbbra is PASS).
   
   A `__c1k` objektumba bekerül a `deckY`, `AIM_MIN`, `AIM_MAX`.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.** A LOW (pixeles) úton a roncs egyszerűsített kódos téglalap-sziluett. Itt is működik a fedélzet és a mászás, mert ezek a logika részei.
-- [ ] **Step 4: Futtasd** → PASS, a régi tesztek is. Képernyőkép ép és kritikus roncsról.
-- [ ] **Step 5: Commit:** `feat: roncs-bástya, fedélzeti katona, ferde célzás, felmászó szörnyek`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.** A LOW (pixeles) úton a roncs egyszerűsített kódos téglalap-sziluett. Itt is működik a fedélzet és a mászás, mert ezek a logika részei.
+- [x] **Step 4: Futtasd** → PASS, a régi tesztek is. Képernyőkép ép és kritikus roncsról.
+- [x] **Step 5: Commit:** `feat: roncs-bástya, fedélzeti katona, ferde célzás, felmászó szörnyek`.
+
+  **Megvalósítva, eltérésekkel:**
+  - A célzás határa vászon-koordinátában van megadva (+ = lefelé): `AIM_MIN = -30°`, `AIM_MAX = +60°`. A terv -60°/+15° értékei matematikai irányt (+ = fel) feltételeztek. Vászon-koordinátában a katona a fedélzetről nem tudott volna a fal tövében álló szörnyekre lőni. A teszt feltételei (a tartományban marad, a jobb alsó saroknál < 0,5 rad) változatlanok.
+  - A fedélzet felülete `deckFootY() = deckY() + 32`: itt van a hős és a felmászott szörny talpa. A mászó teszt ezért a talpat ellenőrzi (`e.y + e.foot === deckFootY()` ±2), és azt, hogy `e.y <= deckFootY()`.
+  - A roncs statikus része (kép, lemezek, horpadások, lyukak, rés, tüskék) egy levágott, gyorsítótárazott vásznon van. Képkockánként csak egy `drawImage` és az élő effektek futnak, így az asztali stressz-FPS 50 fölött marad.
+  - A lidérc a falnál akkor is felmászik, ha a roncs ép, mert eddig is átment a barikádon. A felmászott szörny a fedélzeten balra halad.
+  - A nem pénz jellegű tárgyak mágnesénél a függőleges távolság 0,35-ös súllyal számít, hogy a fedélzetről is elérhetők legyenek.
+  - A súgóban: „A / D, ← →: mozgás a fedélzeten”.
+  - Az átméretezési teszt csak az asztali profilon fut, mert mobil emulációban a Playwright nem méretez ablakot. Ez a profil mindkét méretet lefedi.
 
 ### Task 7: Hajótornyok (4 ágyúhely) és ÉPÍTÉS fül
 
