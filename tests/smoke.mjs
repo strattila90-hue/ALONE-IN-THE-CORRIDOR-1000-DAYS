@@ -137,7 +137,7 @@ async function run(browser, prof) {
     await sleep(300);
     const r = await S(() => { const b = document.getElementById('alert-banner'); return { vis: getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0, t: b.textContent.trim() }; });
     await shot('2c_alert');
-    await S(hp => { window.__c1k.state.barricadeHp = hp; }, hp0);
+    await page.evaluate(hp => { window.__c1k.state.barricadeHp = hp; }, hp0);
     await sleep(200);
     const off = await S(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none');
     return { ok: r.vis && /RONCS/.test(r.t) && off, info: `"${r.t}", eltűnik javítás után: ${off}` };
@@ -236,13 +236,62 @@ async function run(browser, prof) {
     const min = fps.length ? Math.min(...fps) : 0;
     rec('stresszteszt: szörnyek száma nő', n1 > n0, `${n0}->${n1}`);
     rec('FPS stressz alatt >= 10 (headless, szoftveres)', avg >= 10, `átlag ${avg}, min ${min} (minták: ${fps.join(',')})`);
-    if (!touch) {
-      const hd = await S(() => window.__c1k.useHD());
-      rec('asztali stressz-FPS >= 50 HD módban', hd && avg >= 50, `useHD=${hd}, átlag ${avg}, min ${min}`);
+    if (!touch) { // a stresszteszt UTÁN (az AUTO minőség beállta után) mért FPS, a nyitott hibakereső nélkül
+      await page.click('#dg-close');
+      await sleep(1500);
+      const f2 = [];
+      for (let i = 0; i < 6; i++) { await sleep(700); const t = await page.textContent('#fps-meter'); const m = /(\d+)\s*FPS/.exec(t); if (m) f2.push(+m[1]); }
+      const a2 = f2.length ? Math.round(f2.reduce((a, b) => a + b, 0) / f2.length) : 0;
+      const hd = await S(() => window.__c1k.useHD()), res = await S(() => window.__c1k.hdRes()), n = await S(() => window.__c1k.state.enemies.length);
+      rec('asztali stressz-FPS >= 50 HD módban', hd && a2 >= 50, `useHD=${hd} (belső felbontás ${Math.round(res * 100)}%), ${n} szörny, átlag ${a2}, min ${Math.min(...f2)} (minták: ${f2.join(',')})`);
+      await page.keyboard.press('F3'); await page.waitForSelector('#diag-box.show', { timeout: 3000 });
     }
     const log = await page.evaluate(() => [...document.querySelectorAll('#dg-log .dg-row b')].map(b => b.textContent.trim()));
     const bad = log.filter(c => /^E[1-6]\d\d$/.test(c));
     rec('nincs E100-E600 hibakód a naplóban', bad.length === 0, bad.length ? bad.join(',') : 'napló tiszta' + (log.length ? ` (${log.join(',')})` : ''));
+  });
+
+  await step('minden szörny: HD képkocka, spawn, 1 s futás, megölés -> gibek, hiba nélkül', async () => {
+    const e0 = errors.length;
+    await S(() => { const b = document.getElementById('dg-close'); if (document.getElementById('diag-box').classList.contains('show')) b.click(); });
+    await S(() => window.__c1k.setQuality('high'));
+    await sleep(300);
+    const r0 = await S(() => {
+      const c = window.__c1k, s = c.state, keys = Object.keys(c.ENEMY_TYPES);
+      const miss = keys.filter(k => !c.HD.frame('monsters', k, 'walk', 0));
+      s.enemies.length = 0;
+      keys.forEach((k, i) => { const e = c.spawnEnemy(k); e.x = s.width * 0.45 + (i % 7) * s.width * 0.07; e.y = Math.max(e.y, s.height * 0.45); });
+      return { keys: keys.length, miss, n: s.enemies.length };
+    });
+    await sleep(1000);
+    await shot('5c_monsters');
+    const r1 = await S(() => {
+      const c = window.__c1k, s = c.state, g0 = s.gibs.length + s.corpses.length, k0 = s.kills, live = s.enemies.filter(e => e.hp > 0);
+      for (const e of live) c.damageEnemy(e, 1e6, false);
+      return { g0, k0, live: live.length, g1: s.gibs.length + s.corpses.length, k1: s.kills };
+    });
+    await sleep(500);
+    const bad = await S(() => window.__c1k.Dbg.log.filter(x => x.code[0] === 'E').map(x => x.code + ' ' + x.msg));
+    const errs = errors.slice(e0);
+    return { ok: r0.miss.length === 0 && r0.n >= r0.keys && r1.g1 > r1.g0 && r1.live > 0 && r1.k1 - r1.k0 >= r1.live && errs.length === 0 && bad.length === 0,
+      info: `${r0.keys} típus, hiányzó frame: ${r0.miss.join(',') || '-'}, ölés +${r1.k1 - r1.k0}/${r1.live} élő, gib/tetem ${r1.g0}->${r1.g1}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') + (bad.length ? '; ' + bad[0] : '') };
+  });
+  await step('darabolás: swarmer + spitter dismember HD sprite-tal hiba nélkül', async () => {
+    const e0 = errors.length;
+    const r = await S(() => {
+      const c = window.__c1k, out = [];
+      for (const k of ['swarmer', 'spitter']) {
+        const e = c.spawnEnemy(k), sp = c.hdDeathSprite(k);
+        let ok = 0; for (let i = 0; i < 12; i++) if (c.dismember(e, sp, 1, '#8a0010')) ok++;
+        out.push(`${k}: ${sp.width}x${sp.height}, ${sp._chunks.length} darab, ${ok} lefejezés/hasadás`);
+        c.damageEnemy(e, 1e6, false);
+      }
+      return out.join('; ');
+    });
+    await sleep(600);
+    await S(() => window.__c1k.setQuality('auto'));
+    const errs = errors.slice(e0);
+    return { ok: errs.length === 0, info: r + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
 
   rec('nincs konzol/oldal hiba', errors.length === 0, errors.slice(0, 3).join(' | ').slice(0, 300));

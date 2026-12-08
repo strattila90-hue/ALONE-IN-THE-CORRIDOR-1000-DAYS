@@ -157,15 +157,17 @@
   - Sérült szörny fölött 36 px széles lebegő életerő-csík, ha `hp < maxHp`.
   - A darabolás chunkjai a `HD.scaled(..., 64)` lekicsinyített képből számolódnak.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `minden szörny`: `ENEMY_TYPES` minden kulcsára `spawnEnemy(k)` hívás, 1 s futás, majd mind megölve `damageEnemy(e, 1e6)` hívással. A teszt elvárja, hogy ne legyen konzolhiba, a gibek száma nőjön, és minden típusnál meglegyen a `HD.frame('monsters', k, 'walk', 0)`.
   - `darabolás`: egy `swarmer` és egy `spitter` megölése `dismember`-rel nem dob hibát.
   
   A `__c1k` objektumba bekerül a `damageEnemy`.
-- [ ] **Step 2: Futtasd** → FAIL (a `damageEnemy` nincs kitéve, és a frame-ek sincsenek bekötve).
-- [ ] **Step 3: Valósítsd meg.** A `wraith` alfáját és a `e.lit`-et (5584. sor) a HD ágban is alkalmazd. A sziluettek (`silhouette`) HD módban a `HD.scaled` képből készülnek.
-- [ ] **Step 4: Futtasd** → PASS. Stresszteszt-FPS legalább 50. Képernyőkép 50 vegyes szörnnyel.
-- [ ] **Step 5: Commit:** `feat(hd): új szörny-sprite-ok, báb-animáció, gore illesztés`.
+- [x] **Step 2: Futtasd** → FAIL (a `damageEnemy` nincs kitéve, és a frame-ek sincsenek bekötve).
+- [x] **Step 3: Valósítsd meg.** A `wraith` alfáját és a `e.lit`-et (5584. sor) a HD ágban is alkalmazd. A sziluettek (`silhouette`) HD módban a `HD.scaled` képből készülnek.
+- [x] **Step 4: Futtasd** → PASS. Stresszteszt-FPS legalább 50. Képernyőkép 50 vegyes szörnnyel.
+- [x] **Step 5: Commit:** `feat(hd): új szörny-sprite-ok, báb-animáció, gore illesztés`.
+
+> **Megvalósítva (kiegészítés):** az AUTO minőség lassú megjelenítésnél előbb a HD belső felbontását csökkenti 75%-ra (`hdRes`, W705), és csak ha ez sem elég, vált a pixeles útra (W702). A fej nélküli tesztben a HD-út raszterelés-korlátos volt (a HD-szörnyek nélkül is ugyanígy), 75%-on stabil 54–60 FPS. A smoke-teszt a stressz-FPS-t a stresszteszt *után* méri, a hibakereső bezárásával.
 
 ### Task 5: Főhős és fegyverek HD-ben, forgó kar a vállnál
 

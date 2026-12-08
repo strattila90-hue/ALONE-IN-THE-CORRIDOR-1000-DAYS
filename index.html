@@ -1553,7 +1553,8 @@ canvas#gameCanvas{cursor:crosshair}
           W701: 'Akadás: hosszú képkocka (120 ms felett)',
           W702: 'Automatikus minőségcsökkentés bekapcsolt',
           W703: 'Effekt-limit elérve (részecskék ritkítva)',
-          W704: 'HD grafika nem töltődött be (pixeles mód marad)'
+          W704: 'HD grafika nem töltődött be (pixeles mód marad)',
+          W705: 'Lassú megjelenítés: a HD belső felbontása 75%-ra csökkent'
         },
         log: [], fps: 0, fpsMin: 0, ms: 0, tU: 0, tR: 0, lowS: 0, open: false,
         report(code, msg) {
@@ -3312,6 +3313,7 @@ canvas#gameCanvas{cursor:crosshair}
       let PX = 3, CW = 1280, CH = 720, Z = 1;
       let uiScale = 1;
       let lowQ = false, lagTicks = 0, skipLag = 2; // v10: automatikus minőségcsökkentés lag esetén
+      let hdRes = 1; // v19: a HD puffer belső felbontása (AUTO lag esetén előbb 0,75, csak utána a pixeles út)
       let hdMode = false, overlayDirty = true; // HD renderút: eszközfelbontású, élsimított puffer (a resizeCanvas állítja)
       try { const sv = parseFloat(localStorage.getItem('c1k_ui')); uiScale = sv > 0 ? sv : (window.matchMedia('(hover:hover) and (pointer:fine)').matches ? 0.85 : 1); } catch (_) {}
       function applyUi() { document.getElementById('game-root').style.setProperty('--ui', uiScale); }
@@ -3440,8 +3442,8 @@ canvas#gameCanvas{cursor:crosshair}
         document.getElementById('game-root').classList.toggle('lowq', lowQ);
         document.getElementById('game-root').classList.toggle('hd', hdMode);
         if (hdMode) { // HD: a puffer az eszköz felbontásán (DPR legfeljebb 2); a PX a logikában változatlan
-          const hdDpr = Math.min(2, window.devicePixelRatio || 1);
-          buf.width = Math.round(CW * hdDpr); buf.height = Math.round(CH * hdDpr); // pontosan a kijelző képpontjai: a böngészőnek nem kell átméreteznie
+          const hdDpr = Math.min(2, window.devicePixelRatio || 1) * hdRes;
+          buf.width = Math.round(CW * hdDpr); buf.height = Math.round(CH * hdDpr); // teljes felbontáson pontosan a kijelző képpontjai; lassú gépen 75%, élsimítva nagyítva
           HD.scale = buf.width / state.width;
           bctx.imageSmoothingEnabled = true;
         } else {
@@ -4318,7 +4320,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.waveKills++;
         state.score += Math.round(enemy.xp * 10 * comboMult());
         registerKill(enemy);
-        const sp = getEnemySprite(enemy.typeKey, enemy.animFrame);
+        const sp = enemyDeathSprite(enemy); // v19: HD módban a kézzel rajzolt kép darabolódik
         const blood = bloodOf(enemy);
         const big = enemy.isBoss || enemy.radius >= 24;
         AudioEngine.playSplat(overkill || big);
@@ -4389,6 +4391,7 @@ canvas#gameCanvas{cursor:crosshair}
       function spawnEnemyProjectile(enemy) {
         const type = enemy.spitType;
         if (!type) return;
+        enemy._atkT = state.time; // v19: köpés-animáció a HD rajzon
         AudioEngine.playSpit(type);
         if (type === 'acid') goreVomit(enemy, 6); // v18: epés hányás a köpéssel
         const dx = (state.player.x + 10) - enemy.x;
@@ -4494,7 +4497,7 @@ canvas#gameCanvas{cursor:crosshair}
             m = e.beh === 'stalk' ? 0.45 : (e.beh === 'freeze' ? 0 : 2.8);
             break;
           case 'lurker':
-            if (!e.sprint && e.x < state.width * 0.72) { e.sprint = true; AudioEngine.playScream(); state.fear = Math.min(100, state.fear + 6); }
+            if (!e.sprint && e.x < state.width * 0.72) { e.sprint = true; e._ablT = state.time; AudioEngine.playScream(); state.fear = Math.min(100, state.fear + 6); }
             m = e.sprint ? 1.75 : 0.55; break;
           case 'wraith': e.lit = inFlashlight(e.x, e.y - e.hh * 0.3); m = e.lit ? 0.3 : 1.6; e.vy = Math.cos(state.time * 4 + e.seed) * 40; break;
           case 'brute':
@@ -4515,7 +4518,7 @@ canvas#gameCanvas{cursor:crosshair}
           case 'tower':
             e.healCd = (e.healCd == null ? 2 : e.healCd) - dt;
             if (e.healCd <= 0 && e.x < state.width - 10 && e.stun <= 0) {
-              e.healCd = 4.5;
+              e.healCd = 4.5; e._ablT = state.time;
               state.rings.push({ x: e.x, y: e.y - e.hh * 0.3, r: 10, max: 170, life: 0.55, maxLife: 0.55, color: '#7fe3a2' });
               for (const o of state.enemies) if (o !== e && o.hp > 0 && !o.isBoss && Math.hypot(o.x - e.x, o.y - e.y) < 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.15); }
               if (Math.random() < 0.5) AudioEngine.playMonsterGrowl();
@@ -4839,7 +4842,7 @@ canvas#gameCanvas{cursor:crosshair}
           if (e.typeKey === 'wraith') {
             e.phaseTimer -= dt;
             if (e.phaseTimer <= 0 && e.x > barX + 60 && !e.lit) {
-              e.phaseTimer = 2.6;
+              e.phaseTimer = 2.6; e._ablT = state.time;
               spawnParticles(e.x, e.y, 10, '#c084fc', 30, 120, 0.3, 3, { glow: true });
               e.x -= 56; e.y = clampEnemyY(e, e.y + (Math.random() - 0.5) * 60);
             }
@@ -4848,14 +4851,14 @@ canvas#gameCanvas{cursor:crosshair}
             e.screamCd -= dt;
             if (e.screamCd <= 0 && e.stun <= 0) {
               e.screamCd = 7 + Math.random() * 3;
-              AudioEngine.playScream();
+              AudioEngine.playScream(); e._ablT = state.time;
               state.fear = Math.min(100, state.fear + 10);
               state.rings.push({ x: e.x, y: e.y - e.hh * 0.5, r: 10, max: 240, life: 0.5, maxLife: 0.5, color: '#f472b6' });
               for (const o of state.enemies) if (o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 240) o.buff = 3;
             }
           }
           if (e.isBoss && !e.enraged && e.hp < e.maxHp * 0.5) {
-            e.enraged = true;
+            e.enraged = true; e._ablT = state.time;
             showWaveBanner('☠ A LEVIATHAN FELDÜHÖDÖTT!');
             AudioEngine.bossRoar(); triggerShake(8, 0.5);
             for (let k = 0; k < 5; k++) { const l = spawnEnemy(k < 3 ? 'larva' : 'swarmer'); l.x = e.x + 20; l.y = clampEnemyY(l, e.y + (k - 2) * 26); }
@@ -4874,6 +4877,7 @@ canvas#gameCanvas{cursor:crosshair}
           e.x = Math.min(e.x, state.width + 160);
 
           const stopAtBar = barActive && e.typeKey !== 'wraith' && (e.x - e.hw) <= barX + 12;
+          e.atBar = stopAtBar; // v19: a HD rajz támadó-animációja
           if (stopAtBar) {
             e.x = barX + 12 + e.hw;
             if (e.stun <= 0) {
@@ -6028,8 +6032,157 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.restore();
       }
 
+      // ===================== v19: szörnyek HD-ben (kézzel rajzolt képkockák + báb-animáció) =====================
+      // A képek balra néznek (a roncs felé); a Kiborg-Bio rajza jobbra, ezért tükrözzük.
+      const HD_MON_FLIP = { cyborg: true };
+      // Világító szemek a HD rajzon: [x, y] a képkocka arányában (a tükrözés előtti képen)
+      const HD_MON_EYES = {
+        spitter: [[0.35, 0.47]], lurker: [[0.27, 0.13]], cyborg: [[0.6, 0.12]], carrier: [[0.39, 0.28]], snail: [[0.39, 0.53]],
+        screamer: [[0.55, 0.17]], wraith: [[0.45, 0.25]], hound: [[0.1, 0.38]], spider: [[0.4, 0.68], [0.43, 0.66]], kraken: [[0.47, 0.2], [0.53, 0.2]],
+        boss: [[0.12, 0.42]], tower: [[0.45, 0.5], [0.52, 0.3]], swarmer: [[0.22, 0.38]], brute: [[0.15, 0.35]], larva: [[0.27, 0.36]],
+        bomber: [[0.1, 0.4]], twin: [[0.07, 0.18], [0.25, 0.35]], bloat: [[0.25, 0.25]], stalker: [[0.12, 0.32]]
+      };
+      // Báb-animáció az egyképes típusokhoz: a amplitúdó (px), f frekvencia (rad/s)
+      const HD_PUPPET = { swarmer: { a: 3, f: 11 }, brute: { a: 2, f: 5 }, larva: { a: 1.5, f: 7 }, bomber: { a: 1.5, f: 6, wing: true }, twin: { a: 2.2, f: 6 }, bloat: { a: 1.4, f: 2.6 }, stalker: { a: 2.6, f: 9 } };
+      const HD_BANDS = [[0, 0.38], [0.38, 0.7], [0.7, 1]]; // fej, törzs, lábak
+      function hdMon(k) { return HD.ready && HD_DATA.m.monsters[k] || null; }
+      // Melyik animáció szól: képesség > támadás > járás
+      function enemyAnimHD(e, M) {
+        const fr = M.frames;
+        let anim = 'walk';
+        if (fr.ability && (state.time - (e._ablT == null ? -9 : e._ablT) < 0.7 || e.charging > 0 || e.vomT > 0)) anim = 'ability';
+        else if (fr.attack && (e.atBar || state.time - (e._atkT == null ? -9 : e._atkT) < 0.5)) anim = 'attack';
+        const n = fr[anim].length;
+        const i = anim === 'walk' ? Math.floor(e.animTimer) % n : Math.floor((state.time + e.seed) * 7) % n;
+        return [anim, i];
+      }
+      // Báb-póz: {sx, sy, rot, bands:[[y0, y1, dx, dy]]}. Mozgás nélkül (bénulás) áll.
+      const _pose = { sx: 1, sy: 1, rot: 0, bands: [[0, 0.38, 0, 0], [0.38, 0.7, 0, 0], [0.7, 1, 0, 0]] };
+      function puppetPose(e, t) {
+        const P = HD_PUPPET[e.typeKey], o = _pose;
+        o.sx = 1; o.sy = 1; o.rot = 0;
+        const run = e.stun > 0 ? 0 : 1, ph = t * P.f + e.seed, a = P.a * run;
+        const step = Math.sin(ph), lift = Math.abs(Math.cos(ph));
+        o.bands[0][2] = Math.sin(ph + 1.1) * a * 0.6; o.bands[0][3] = -lift * a * 0.5;
+        o.bands[1][2] = step * a * 0.25; o.bands[1][3] = -lift * a * 0.35;
+        o.bands[2][2] = -step * a; o.bands[2][3] = 0;
+        if (P.wing) o.bands[0][3] += Math.sin(t * 188) * 2 * run; // légyszárny-rezgés (~30 Hz)
+        if (e.typeKey === 'brute' && e.charging > 0) o.rot = -0.18;
+        if (e.typeKey === 'bloat') { const inf = e.vomT > 0 ? Math.min(1, e.vomT / 0.35) : 0.25 + 0.25 * Math.sin(t * 2 + e.seed); o.sx = o.sy = 1 + 0.18 * inf; }
+        if (e.typeKey === 'stalker' && e.beh === 'lunge') o.rot = -0.12;
+        return o;
+      }
+      // A test kirajzolása a talppontra eltolt, transzformált kontextusba (bábnál 3 sávban)
+      function hdBody(img, fx, fy, W, H, pose) {
+        if (!pose) { ctx.drawImage(img, -fx, -fy, W, H); return; }
+        const ih = img.height;
+        for (const b of pose.bands) {
+          const sy = Math.floor(b[0] * ih), sh = Math.min(ih - sy, Math.ceil((b[1] - b[0]) * ih) + 1);
+          if (sh > 0) ctx.drawImage(img, 0, sy, img.width, sh, -fx + b[2], -fy + sy * H / ih + b[3], W, sh * H / ih);
+        }
+      }
+      function drawEnemyHD(e, sp) {
+        const M = hdMon(e.typeKey); if (!M) return false;
+        const [anim, fi] = enemyAnimHD(e, M);
+        const S = HD.scale, H = e.hh * 2.2;
+        const img = HD.scaled('monsters', e.typeKey, anim, fi, H * S); if (!img) return false;
+        const k = H / M.h, W = img.width / S, flip = HD_MON_FLIP[e.typeKey] ? -1 : 1;
+        const fx = M.foot[0] * k, fy = M.foot[1] * k;
+        const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
+        const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.025;
+        const tw = Math.sin(state.time * 31 + e.seed * 7) > 0.97 ? (e.seed % 2 > 1 ? -2 : 2) : 0;
+        const footX = e.x + tw, footY = e.y + e.foot + bob;
+        const shw = Math.max(sp.width * 0.32, W * 0.3);
+        if (state.heavy) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(e.x - shw * 0.8, e.y + e.foot - 2, shw * 1.6, 4); }
+        else ctx.drawImage(shadowSprite, e.x - shw, e.y + e.foot - 5, shw * 2, 10);
+        let alpha = Math.min(1, e.age * 2.5);
+        if (e.typeKey === 'wraith') alpha *= e.lit ? 0.95 : 0.5 + 0.2 * Math.sin(state.time * 9 + e.seed);
+        const pose = M.puppet && !state.heavy ? puppetPose(e, state.time) : null;
+        const lean = state.heavy || e.stun > 0 || e.isBoss ? 0 : 0.05 + 0.03 * Math.sin(e.animTimer * Math.PI * 0.5 + e.seed);
+        const sx = pose ? pose.sx : 1, sy = (pose ? pose.sy : 1) * br;
+        ctx.save();
+        ctx.translate(footX, footY);
+        if (lean) ctx.transform(1, 0, lean, 1, 0, 0); // előredőlés a menetirányba (a talp körül)
+        if (pose && pose.rot) ctx.rotate(pose.rot);
+        ctx.scale(flip * sx, sy);
+        ctx.globalAlpha = alpha;
+        hdBody(img, fx, fy, W, H, pose);
+        if (state.heavy) {
+          const ov = e.hitFlash > 0 ? '#ffffff' : e.burn > 0 ? '#ff7a1a' : e.stun > 0 ? '#c7d2fe' : e.slow > 0 ? '#9be7ff' : e.acid > 0 ? '#a3e635' : e.enraged ? '#ff0011' : null;
+          if (ov) { ctx.globalAlpha = ov === '#ffffff' ? 0.85 : alpha * 0.4; ctx.drawImage(silhouette(img, ov), -fx, -fy, W, H); }
+        } else {
+          const ovl = (col, a) => { ctx.globalAlpha = a; hdBody(silhouette(img, col), fx, fy, W, H, pose); };
+          if (e.burn > 0) ovl('#ff7a1a', alpha * (0.3 + 0.2 * Math.sin(state.time * 20)));
+          if (e.acid > 0) ovl('#a3e635', alpha * 0.28);
+          if (e.slow > 0) ovl('#9be7ff', alpha * 0.4);
+          if (e.stun > 0) ovl('#c7d2fe', alpha * (Math.sin(state.time * 40) > 0 ? 0.6 : 0.2));
+          if (e.buff > 0) ovl('#f472b6', alpha * 0.22);
+          if (e.enraged) ovl('#ff0011', 0.18 + 0.15 * Math.sin(state.time * 10));
+          if (e.hitFlash > 0) ovl('#ffffff', 0.85);
+          ctx.globalAlpha = 1;
+          const lo = HD.scaled('monsters', e.typeKey, anim, fi, H); // logikai felbontás a gore-rétegnek (gennyhólyag, belek, epe)
+          if (lo) drawEnemyGore(e, lo, -fx, -fy);
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+        // világító szemek (a fényréteg és a nyáladzás ezt használja)
+        if (e.typeKey === 'wraith' && !e.lit) e._eyes = null;
+        else {
+          const EY = HD_MON_EYES[e.typeKey] || [], q0 = sp.eyes && sp.eyes[0], col = q0 ? q0[2] : '#ff2a2a', sz = q0 ? q0[3] : 1;
+          const E = e._eyes || (e._eyes = []); E.length = EY.length;
+          for (let i = 0; i < EY.length; i++) {
+            const o = E[i] || (E[i] = [0, 0, '', 0]);
+            const lx = (EY[i][0] * M.w * k - fx) * flip * sx, ly = (EY[i][1] * M.h * k - fy) * sy;
+            o[0] = footX + lx + lean * ly; o[1] = footY + ly; o[2] = col; o[3] = sz;
+          }
+        }
+        if (!e.isBoss && e.hp < e.maxHp) { // lebegő életerő-csík a feje fölött
+          const bw = 36, ratio = Math.max(0, e.hp / e.maxHp), by = footY - H * sy - 9;
+          ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(e.x - bw / 2 - 1, by - 1, bw + 2, 6);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(e.x - bw / 2, by, bw * ratio, 4);
+        }
+        return true;
+      }
+      // HD halál-sprite: a régi sprite geometriájával (talp a kép alján, középen), hogy a darabolás, a tetem és a
+      // lefejezés változatlan logikával működjön. Típusonként egyszer készül (CPU-vásznon, a menüben előmelegítve).
+      const hdDeathCache = new Map();
+      function hdDeathSprite(typeKey) {
+        if (hdDeathCache.has(typeKey)) return hdDeathCache.get(typeKey);
+        const M = hdMon(typeKey); if (!M) return null;
+        const old = getEnemySprite(typeKey, 0), oldH = old.height, H = old.height * 0.42 * 2.2, k = H / M.h;
+        const src = HD.scaled('monsters', typeKey, 'walk', 0, H); if (!src) return null;
+        const flip = !!HD_MON_FLIP[typeKey], fx = (flip ? M.w - M.foot[0] : M.foot[0]) * k;
+        const half = Math.ceil(Math.max(fx, src.width - fx)) + 1;
+        const cv = document.createElement('canvas'); cv.width = half * 2; cv.height = Math.ceil(oldH);
+        const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true;
+        if (flip) { x.translate(cv.width, 0); x.scale(-1, 1); }
+        x.drawImage(src, half - fx, cv.height - H, src.width, H);
+        cv.eyes = old.eyes || [];
+        spriteChunks(cv); // a húscafatok előre (CPU), halálkor nincs visszaolvasás
+        hdDeathCache.set(typeKey, cv);
+        return cv;
+      }
+      // A menüben, apránként: a járás-képkockák a kijelző méretére és a halál-sprite-ok (az első harcban nincs akadás)
+      function prewarmHdMonsters() {
+        if (!HD.ready) return;
+        const jobs = [];
+        for (const t of Object.keys(ENEMY_TYPES)) {
+          jobs.push(() => hdDeathSprite(t));
+          const M = hdMon(t); if (!M) continue;
+          for (const an in M.frames) for (let i = 0; i < M.frames[an].length; i++) jobs.push(() => {
+            if (!hdMode) return;
+            const im = HD.scaled('monsters', t, an, i, getEnemySprite(t, 0).height * 0.42 * 2.2 * HD.scale);
+            if (im) silhouette(im, '#ffffff'); // találat-villanás: harc közben ne kelljen új vásznat létrehozni
+          });
+        }
+        const step = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 8) jobs.shift()(); if (jobs.length) setTimeout(step, 40); };
+        setTimeout(step, 600);
+      }
+      function enemyDeathSprite(e) { return (useHD() && hdDeathSprite(e.typeKey)) || getEnemySprite(e.typeKey, e.animFrame); }
+
       function drawEnemy(e) {
         const sp = getEnemySprite(e.typeKey, e.animFrame);
+        if (useHD() && drawEnemyHD(e, sp)) return;
         const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
         const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.035;
         const tw = Math.sin(state.time * 31 + e.seed * 7) > 0.97 ? (e.seed % 2 > 1 ? -3 : 3) : 0;
@@ -6885,7 +7038,10 @@ canvas#gameCanvas{cursor:crosshair}
             if (Dbg.lowS >= 3) { Dbg.report('W700', state.fps + ' FPS, szörny: ' + state.enemies.length + ', részecske: ' + state.particles.length); Dbg.lowS = -20; }
             if (!lowQ && settings.quality === 'auto') {
               lagTicks = state.fps < 50 ? lagTicks + 1 : Math.max(0, lagTicks - 1);
-              if (lagTicks >= 4) { lowQ = true; resizeCanvas(); skipLag = 30; Dbg.report('W702', state.fps + ' FPS mellett'); }
+              if (lagTicks >= 4) {
+                if (hdMode && hdRes > 0.75) { hdRes = 0.75; lagTicks = 0; resizeCanvas(); skipLag = 30; Dbg.report('W705', state.fps + ' FPS mellett'); } // előbb a HD belső felbontása csökken
+                else { lowQ = true; resizeCanvas(); skipLag = 30; Dbg.report('W702', state.fps + ' FPS mellett'); }
+              }
             }
           }
           fpsAccum = 0;
@@ -6933,7 +7089,8 @@ canvas#gameCanvas{cursor:crosshair}
       }
       function applyQuality() {
         if (settings.quality === 'low') lowQ = true;
-        else lowQ = false; // MAGAS: mindig HD; AUTO: újra HD-vel indul, 50 FPS alatt vált a pixeles útra
+        else lowQ = false; // MAGAS: mindig HD; AUTO: újra HD-vel indul, 50 FPS alatt előbb 75%-os HD-felbontás, utána a pixeles út
+        hdRes = 1;
         lagTicks = 0; resizeCanvas();
       }
       if (fpsEl) fpsEl.addEventListener('click', () => setDebugOpen(!Dbg.open));
@@ -6961,7 +7118,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
@@ -6970,7 +7127,7 @@ canvas#gameCanvas{cursor:crosshair}
         setTimeout(step, 300);
       })();
       if (settings.quality === 'low') lowQ = true;
-      HD.load().then(drawTitleBg); // a kész képek után a render() magától HD-re vált (addig a régi sprite-ok rajzolódnak)
+      HD.load().then(drawTitleBg).then(prewarmHdMonsters); // a kész képek után a render() magától HD-re vált (addig a régi sprite-ok rajzolódnak)
       document.querySelectorAll('.ver').forEach(el => { el.textContent = GAME_VERSION; });
       resizeCanvas();
       initMenus();
