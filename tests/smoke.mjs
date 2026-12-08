@@ -206,6 +206,36 @@ async function run(browser, prof) {
     return { ok, info: `ölés ${before.k}->${after.k}, pont ${before.sc}->${after.sc}, kredit(összes) ${before.c}->${after.c}, lövedék max ${maxProj}` };
   });
 
+  await step('régi mentés: turretLevel 3, slots nélkül -> slots[0] = Géppuska 3. szint', async () => {
+    const r = await S(() => { const o = window.__c1k.migrateTurrets({ turretLevel: 3 }); return { t: o.slots[0].type, l: o.slots[0].lvl, n: o.slots.length, rest: o.slots.slice(1).every(x => !x.type) }; });
+    return { ok: r.t === 'mg' && r.l === 3 && r.n === 4 && r.rest, info: `slots[0] = ${r.t} ${r.l}, ${r.n} hely` };
+  });
+  await step('torony vásárlás: tesla az 1. helyre + fejlesztés -> 2. szint, pontosan 320 + 520 Cr', async () => {
+    const r = await S(() => { const c = window.__c1k, s = c.state; c.sellSlot(1); s.coins = 5000; const a = c.buySlot(1, 'tesla'), b = c.upgradeSlot(1); return { a, b, lvl: s.slots[1].lvl, spent: 5000 - s.coins }; });
+    return { ok: r.a && r.b && r.lvl === 2 && r.spent === 840, info: `vásárlás ${r.a}, fejlesztés ${r.b}, szint ${r.lvl}, költés ${r.spent} Cr` };
+  });
+  await step('torony lő: 4 típus a 4 helyen, 5 swarmer HP-ja 3 s alatt csökken', async () => {
+    const before = await S(() => { const c = window.__c1k, s = c.state; for (let i = 0; i < 4; i++) c.sellSlot(i); s.coins = 99999; ['mg', 'laser', 'tesla', 'flame'].forEach((t, i) => c.buySlot(i, t)); s.autoFire = false;
+      for (const e of s.enemies) e.hp = 0; window.__tw = []; for (let i = 0; i < 5; i++) { const e = c.spawnEnemy('swarmer'); e.x = c.getBarricadeX() + 60 + i * 40; e.hp = e.maxHp = 5000; e.speed = 0; window.__tw.push(e); }
+      return window.__tw.reduce((a, e) => a + e.hp, 0); });
+    await sleep(3000);
+    const r = await S(() => ({ hp: window.__tw.reduce((a, e) => a + Math.max(0, e.hp), 0), types: window.__c1k.state.slots.map(x => x.type).join(',') }));
+    await shot('4b_turrets');
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of window.__tw) e.hp = 0; for (let i = 0; i < 4; i++) c.sellSlot(i); s.autoFire = true; });
+    return { ok: r.hp < before - 1, info: `HP ${before} -> ${Math.round(r.hp)}, helyek: ${r.types}` };
+  });
+  await step('bolt fül: #tab-build kattintásra 4 helykártya', async () => {
+    await page.click('#btn-open-shop');
+    await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
+    await page.click('#tab-build');
+    await sleep(200);
+    const n = await S(() => document.querySelectorAll('#modal-items .slot-card').length);
+    await shot('4c_build');
+    await page.click('.tab-btn[data-tab="weapons"]');
+    await page.click('#btn-back-game');
+    await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active'), null, { timeout: 3000 });
+    return { ok: n === 4, info: `${n} helykártya` };
+  });
   await step('bolt megnyitás/zárás (#btn-open-shop / #btn-back-game)', async () => {
     await page.click('#btn-open-shop');
     await page.waitForSelector('#menu-modal.active', { timeout: 3000 });

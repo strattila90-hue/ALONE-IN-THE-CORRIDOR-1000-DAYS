@@ -268,17 +268,23 @@
   - **Új bolt-fül:** `ÉPÍTÉS` (ikon: `i-wrench`, új SVG szimbólum). Tartalma: a 4 hely kártyája típusválasztóval, fejlesztéssel és eladással. A csapdakártyák a 8. taskban kerülnek ide.
   - A mostani „Autonóm Gépfegyver-torony” kártya kikerül a „Barikád és rendszerek” fülről, és erre a fülre kerül át.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `régi mentés`: a `localStorage`-ba v18-as mentés kerül (`turretLevel: 3`, `slots` nélkül), ezt betölti → `slots[0]` értéke `{type: 'mg', lvl: 3}`.
   - `torony vásárlás`: `coins = 5000`, majd `buySlot(1, 'tesla')` és `upgradeSlot(1)` → `lvl 2`, és a kredit pontosan `320 + 520`-szal csökken.
   - `torony lő`: 4 típus a 4 helyen, 5 `swarmer` → 3 s alatt a szörnyek összes HP-ja csökken, nincs hiba.
   - `bolt fül`: a `#tab-build` gomb létezik, kattintásra 4 helykártya jelenik meg.
   
   A `__c1k` objektumba bekerül a `buySlot`, `upgradeSlot`, `TURRET_DEFS`.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.** A HD rajz a `turret_*` képekből készül, a cső vagy a fej az elforgatott felső 40%. A LOW úton egyszerűsített kódos torony jelenik meg. A lövések a meglévő `state.projectiles`, `chain` és `flame` lövedéktípusokat használják.
-- [ ] **Step 4: Futtasd** → PASS.
-- [ ] **Step 5: Commit:** `feat: 4 ágyúhely, 4 toronytípus, ÉPÍTÉS fül, mentésmigráció`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.** A HD rajz a `turret_*` képekből készül, a cső vagy a fej az elforgatott felső 40%. A LOW úton egyszerűsített kódos torony jelenik meg. A lövések a meglévő `state.projectiles`, `chain` és `flame` lövedéktípusokat használják.
+- [x] **Step 4: Futtasd** → PASS.
+- [x] **Step 5: Commit:** `feat: 4 ágyúhely, 4 toronytípus, ÉPÍTÉS fül, mentésmigráció`.
+
+  **Megvalósítva, eltérésekkel:**
+  - A v18-ban nincs futásmentés, csak a beállítások (`c1k_settings`) és a rekordok (`c1k_best`) mentődnek. Ezért a migráció a `migrateTurrets(st)` függvény. Ha egy állapotban `turretLevel > 0` van, de nincs `slots`, a függvény ugyanazon a szinten Géppuskát tesz az 1. helyre. Az `updateTurrets` és az ÉPÍTÉS fül is meghívja. A „régi mentés” teszt közvetlenül egy v18-alakú objektumon ellenőrzi (`{turretLevel: 3}`). Új mentési rendszer nem készült, mert az hatókörön kívül esik.
+  - A helyek mérete: a fedélzeten 44, a falon 40 logikai képpont. A kép a `turretVis()` szerint legfeljebb -0,35…+0,45 rad-ot dől, hogy a felső 40% ne torzuljon; a lövés iránya a valódi célzási szög.
+  - Minden tornyon színes állapotjelző lámpa és szintjelző pöttyök vannak. Az üres helyen egy felcsavarozott talplemez látszik.
+  - A bolt jelvénye ("!") jelez, ha van megfizethető telepítés vagy fejlesztés.
 
 ### Task 8: Talajcsapdák építése
 

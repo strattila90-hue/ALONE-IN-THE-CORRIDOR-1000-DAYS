@@ -1209,6 +1209,7 @@ canvas#gameCanvas{cursor:crosshair}
     <symbol id="i-phone" viewBox="0 0 48 48"><rect x="11" y="3" width="26" height="42" rx="5" fill="#475569"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke-width="7"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke="#4ade80" stroke-width="3.5"/></symbol>
     <symbol id="i-zin" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M20 12v16M12 20h16" fill="none" stroke-width="4"/></symbol>
     <symbol id="i-zout" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M12 20h16" fill="none" stroke-width="4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 48 48"><path d="M30 4a12 12 0 0 0-11 16L5 34a5 5 0 0 0 7 7l14-14a12 12 0 0 0 16-11l-7 4-6-2-2-6z" fill="#cbd5e1"/><circle cx="10" cy="37" r="2.5" fill="#475569"/></symbol>
     <symbol id="i-warn" viewBox="0 0 48 48"><path d="M24 4L2 43h44z" fill="#e11d2a" stroke="#120a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 4L2 43h44z" fill="none" stroke="#fca5a5" stroke-width="1" transform="translate(0 2) scale(1 .96)" opacity=".5"/><path d="M24 16v14" stroke="#fef2f2" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="37" r="3" fill="#fef2f2"/></symbol>
     <symbol id="i-kills" viewBox="0 0 48 48"><path d="M8 6c3 10 2 24-2 36M19 4c3 12 2 26-1 40M30 5c3 11 3 24 0 38M41 7c2 10 1 22-3 33" fill="none" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/><path d="M8 6c3 10 2 24-2 36M19 4c3 12 2 26-1 40M30 5c3 11 3 24 0 38M41 7c2 10 1 22-3 33" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M3 30l42-14" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/></symbol>
     <symbol id="i-burst" viewBox="0 0 48 48"><path d="M24 2l5 12 12-5-4 13 10 6-12 3 3 13-11-8-8 10-1-13-13-1 10-8-8-11 13 3z" fill="#f97316"/><circle cx="24" cy="25" r="6.5" fill="#fde047"/></symbol>
@@ -1358,6 +1359,7 @@ canvas#gameCanvas{cursor:crosshair}
           <button class="tab-btn active" data-tab="weapons" type="button" title="Fegyvertár"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-gun"/></svg></span>FEGYVER</button>
           <button class="tab-btn" data-tab="armor" type="button" title="Páncélzat &amp; exosuit"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>PÁNCÉL</button>
           <button class="tab-btn" data-tab="barricade" type="button" title="Roncs &amp; rendszerek"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-barr"/></svg></span>BÁZIS</button>
+          <button class="tab-btn" data-tab="build" id="tab-build" type="button" title="Építés: ágyúhelyek és csapdák"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg></span>ÉPÍTÉS</button>
         </div>
 
         <div class="modal-body" id="modal-items"></div>
@@ -3376,7 +3378,7 @@ canvas#gameCanvas{cursor:crosshair}
         decals: [],
         gibs: [],
         corpses: [],
-        wUp: {}, turretLevel: 0, turretY: 300, turretCd: 0, turretFlash: 0,
+        wUp: {}, turretLevel: 0, turretY: 300, turretCd: 0, turretFlash: 0, slots: null,
         rainDrops: []
       };
 
@@ -3519,7 +3521,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.decals = [];
         state.gibs = [];
         state.corpses = [];
-        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55;
+        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots();
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
@@ -3550,6 +3552,121 @@ canvas#gameCanvas{cursor:crosshair}
       function wreckRect() { return { x0: 0, x1: getBarricadeX() + 20, top: deckY() + 14, bottom: floorBotY() }; }
       // Célzás vászon-koordinátában (+ = lefelé): a fedélzetről 60°-ig le a padlóra, 30°-ig fel a padló hátsó sávjára
       const AIM_MIN = -Math.PI * 30 / 180, AIM_MAX = Math.PI * 60 / 180;
+
+      // ===================== v19: HAJÓTORNYOK – 4 ágyúhely (0–1 fedélzet, 2–3 elülső fal), 4 toronytípus =====================
+      // cost(lvl): a mostani szintről a következőre (0 = telepítés); dmg/cd(L): az L. szinten (1–4)
+      const TURRET_DEFS = {
+        mg: { name: 'Géppuska', ico: 'gun', color: '#9ff0d6', range: Infinity, fx: null, desc: 'Gyors automata géppuska: a legközelebbi szörnyet sorozza.',
+          cost: l => 140 + 130 * l, dmg: L => 8 + 5 * L, cd: L => Math.max(0.07, 0.36 - 0.06 * L),
+          fire(x, y, a, L) { state.projectiles.push({ kind: 'bullet', x, y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, damage: this.dmg(L), splash: 0, pierceLeft: 1, color: this.color, rot: 0, hitIds: new Set(), life: 2, maxLife: 2, knock: 10 }); AudioEngine.playTone(520, 140, 0.05, 'square', 0.04); } },
+        laser: { name: 'Lézer', ico: 'target', color: '#f87171', range: Infinity, fx: null, pierce: 99, desc: 'Átható lézersugár: a vonalában minden szörnyet éget.',
+          cost: l => 260 + 180 * l, dmg: L => 30 + 15 * L, cd: L => 0.9 - 0.1 * L,
+          fire(x, y, a, L) {
+            const endX = state.width + 40, ca = Math.cos(a), sa = Math.sin(a);
+            state.projectiles.push({ kind: 'beam', x, y, endX, endY: y + Math.tan(a) * (endX - x), color: this.color, life: 0.16, maxLife: 0.16 });
+            for (const e of state.enemies) { if (e.hp <= 0 || e.x < x) continue; if (Math.abs(-sa * (e.x - x) + ca * (e.y - y)) <= e.hw + 8) damageEnemy(e, this.dmg(L), false, { vx: 1 }); }
+            AudioEngine.playTone(1400, 500, 0.09, 'sawtooth', 0.03);
+          } },
+        tesla: { name: 'Tesla', ico: 'bolt', color: '#7dd3fc', range: 520, fx: 'stun', desc: 'Láncvillám: 3 + szint célpontra ugrik, és megbénítja őket.',
+          cost: l => 320 + 200 * l, dmg: L => 24 + 12 * L, cd: L => 1.1 - 0.1 * L,
+          fire(x, y, a, L) { doChain({ damage: this.dmg(L), chain: 3 + L, color: this.color }, x, y, a); AudioEngine.playWeapon('chain_tesla'); } },
+        flame: { name: 'Lángszóró', ico: 'fire', color: '#fb923c', range: 240, fx: 'burn', desc: 'Rövid hatótávú lángnyelv: a fal előtt tolongó szörnyeket felgyújtja.',
+          cost: l => 220 + 160 * l, dmg: L => 6 + 3 * L, cd: () => 0.08,
+          fire(x, y, a, L) {
+            for (let k = 0; k < 2; k++) { const an = a + (Math.random() - 0.5) * 0.25, sp = 330 + Math.random() * 60, life = this.range / sp; state.projectiles.push({ kind: 'flame', x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, damage: this.dmg(L), splash: 0, pierceLeft: 3, color: this.color, rot: Math.random() * 6, hitIds: new Set(), life, maxLife: life, fx: 'burn', knock: 0, wid: 'flamethrower' }); }
+            AudioEngine.playWeapon('flamethrower');
+          } }
+      };
+      const TURRET_TYPES = ['mg', 'laser', 'tesla', 'flame'];
+      function emptySlots() { return [0, 1, 2, 3].map(() => ({ type: null, lvl: 0, spent: 0, cd: 0, flash: 0, ang: 0.15 })); }
+      // Régi (v18) állapot: egyetlen géppuska-torony turretLevel szinten → az 1. hely Géppuskája ugyanazon a szinten
+      function migrateTurrets(st) {
+        if (!Array.isArray(st.slots)) {
+          st.slots = emptySlots();
+          const L = Math.min(4, st.turretLevel | 0);
+          if (L > 0) { let spent = 0; for (let l = 0; l < L; l++) spent += TURRET_DEFS.mg.cost(l); Object.assign(st.slots[0], { type: 'mg', lvl: L, spent }); }
+        }
+        return st;
+      }
+      // A hely talppontja (logikai px): a fedélzet hátsó sávja, ill. az elülső fal felülete
+      function slotPos(i) {
+        const barX = getBarricadeX(), top = deckFootY(), bot = floorBotY() + 8;
+        if (i === 0) return { x: barX - 62, y: top - 10, wall: false, h: 44 };
+        if (i === 1) return { x: Math.max(80, barX * 0.4), y: top - 10, wall: false, h: 44 };
+        return { x: barX - 8, y: top + (bot - top) * (i === 2 ? 0.4 : 0.74), wall: true, h: 40 };
+      }
+      function turretVis(sl) { return clamp(sl.ang * 0.6, -0.35, 0.45); } // a kép ennyire dől; a lövés iránya a valódi szög
+      function turretMuzzle(i, sl) {
+        const P = slotPos(i), M = HD.ready && HD_DATA.m.turrets[sl.type], a = turretVis(sl);
+        const lx = M ? (M.w - M.foot[0]) * P.h / M.h - 3 : 20, ly = -P.h * 0.18, px = P.x, py = P.y - P.h * 0.6;
+        return { x: px + Math.cos(a) * lx - Math.sin(a) * ly, y: py + Math.sin(a) * lx + Math.cos(a) * ly };
+      }
+      function buySlot(i, type) {
+        const sl = state.slots[i], D = TURRET_DEFS[type]; if (!sl || sl.type || !D) return false;
+        const c = D.cost(0); if (state.coins < c) return false;
+        state.coins -= c; Object.assign(sl, { type, lvl: 1, spent: c, cd: 0.3, flash: 0, ang: 0.15 }); return true;
+      }
+      function upgradeSlot(i) {
+        const sl = state.slots[i]; if (!sl || !sl.type || sl.lvl >= 4) return false;
+        const c = TURRET_DEFS[sl.type].cost(sl.lvl); if (state.coins < c) return false;
+        state.coins -= c; sl.lvl++; sl.spent += c; return true;
+      }
+      function sellSlot(i) {
+        const sl = state.slots[i]; if (!sl || !sl.type) return 0;
+        const back = Math.floor(sl.spent * 0.5); state.coins += back; Object.assign(sl, { type: null, lvl: 0, spent: 0, cd: 0, flash: 0 }); return back;
+      }
+      function updateTurrets(dt) {
+        migrateTurrets(state);
+        for (let i = 0; i < 4; i++) {
+          const sl = state.slots[i]; if (!sl.type) continue;
+          const D = TURRET_DEFS[sl.type], P = slotPos(i), px = P.x, py = P.y - P.h * 0.6;
+          sl.cd -= dt; if (sl.flash > 0) sl.flash -= dt;
+          let tgt = null, bd = 1e9;
+          for (const e of state.enemies) {
+            if (e.hp <= 0 || e.x < px + 14 || e.x > state.width + 10 || e.x >= bd) continue;
+            if (D.range < 1e6 && Math.hypot(e.x - px, e.y - py) > D.range) continue;
+            bd = e.x; tgt = e;
+          }
+          const want = tgt ? clamp(Math.atan2(tgt.y - py, tgt.x - px), -0.9, 1.25) : 0.15;
+          sl.ang += (want - sl.ang) * Math.min(1, dt * 10);
+          if (!tgt || sl.cd > 0) continue;
+          sl.cd = D.cd(sl.lvl); sl.flash = 0.06;
+          const m = turretMuzzle(i, sl);
+          D.fire(m.x, m.y, sl.ang, sl.lvl);
+          addLight(m.x, m.y, 50, 0.05);
+        }
+      }
+      function drawTurrets(hd) {
+        const S = HD.scale; if (!state.slots) return;
+        for (let i = 0; i < 4; i++) {
+          const sl = state.slots[i], P = slotPos(i);
+          if (!sl || !sl.type) { // üres hely: felcsavarozott talplemez
+            ctx.fillStyle = 'rgba(20,14,10,.7)'; ctx.fillRect(P.x - 9, P.y - 4, 18, 5);
+            ctx.fillStyle = '#8a7a5a'; ctx.fillRect(P.x - 7, P.y - 3, 2, 2); ctx.fillRect(P.x + 5, P.y - 3, 2, 2);
+            continue;
+          }
+          const D = TURRET_DEFS[sl.type], M = hd && HD.ready && HD_DATA.m.turrets[sl.type], a = turretVis(sl), TH = P.h, py = P.y - TH * 0.6;
+          const img = M && HD.scaled('turrets', sl.type, 'main', 0, TH * S);
+          if (img) { // az alsó 60% áll, a felső 40% (cső/fej) a talppont fölött forog
+            const k = TH / M.h, W = M.w * k, fx = M.foot[0] * k, ih = img.height;
+            ctx.drawImage(img, 0, Math.round(ih * 0.4), img.width, ih - Math.round(ih * 0.4), P.x - fx, py, W, TH * 0.6);
+            ctx.save(); ctx.translate(P.x, py); ctx.rotate(a);
+            ctx.drawImage(img, 0, 0, img.width, Math.round(ih * 0.4), -fx, -TH * 0.4, W, TH * 0.4);
+            ctx.restore();
+          } else { // LOW: egyszerű kódos torony
+            ctx.fillStyle = '#14100c'; ctx.fillRect(P.x - 11, py - 2, 22, TH * 0.6 + 2);
+            ctx.fillStyle = '#5a4a38'; ctx.fillRect(P.x - 9, py, 18, TH * 0.6 - 2);
+            ctx.save(); ctx.translate(P.x, py); ctx.rotate(a);
+            ctx.fillStyle = '#14100c'; ctx.fillRect(-7, -9, 14, 10); ctx.fillStyle = '#7a8088'; ctx.fillRect(-6, -8, 12, 8);
+            ctx.fillStyle = D.color; ctx.fillRect(4, -6, 16, 4); ctx.restore();
+          }
+          if (sl.flash > 0) { const m = turretMuzzle(i, sl); ctx.fillStyle = sl.type === 'mg' ? '#ffe14a' : D.color; ctx.beginPath(); ctx.arc(m.x, m.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+          const on = 0.6 + 0.4 * Math.sin(state.time * 4 + i); // állapotjelző lámpa a talpon
+          ctx.fillStyle = '#000'; ctx.fillRect(P.x - 3, py + TH * 0.15 - 3, 6, 6); ctx.fillStyle = D.color; ctx.globalAlpha = on; ctx.fillRect(P.x - 2, py + TH * 0.15 - 2, 4, 4); ctx.globalAlpha = 1;
+          if (hd && !state.heavy) { hdGlow(P.x, py + TH * 0.15, 14, D.color, 0.35 * on); ctx.globalAlpha = 1; }
+          for (let l = 0; l < sl.lvl; l++) { ctx.fillStyle = '#000'; ctx.fillRect(P.x - 9 + l * 5, P.y + 1, 4, 3); ctx.fillStyle = D.color; ctx.fillRect(P.x - 8.5 + l * 5, P.y + 1.5, 3, 2); }
+        }
+      }
 
       // Napló – megbízhatatlan narrátor: a hős fokozatosan szétcsúszó elméje (pszichológiai horror).
       const STORY = [
@@ -4717,23 +4834,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.aimAngle += (aimT - state.aimAngle) * Math.min(1, dt * 14);
         if (state.autoFire || state.firingManual || state.mouseFire || state.keys.has('Space') || gp.fire) fireWeapon();
 
-        if (state.turretLevel > 0) {
-          const tx = getBarricadeX() - 30;
-          state.turretCd -= dt;
-          if (state.turretFlash > 0) state.turretFlash -= dt;
-          let tgt = null, bd = 1e9;
-          for (const e of state.enemies) { if (e.hp > 0 && e.x > tx + 30 && e.x < state.width + 10 && e.x < bd) { bd = e.x; tgt = e; } }
-          const wantY = tgt ? tgt.y : (ft + fb) / 2;
-          state.turretY += Math.max(-260 * dt, Math.min(260 * dt, wantY - state.turretY));
-          if (tgt && state.turretCd <= 0) {
-            const ang = Math.atan2(tgt.y - state.turretY, tgt.x - (tx + 22));
-            state.projectiles.push({ kind: 'bullet', x: tx + 22, y: state.turretY, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, damage: 8 + state.turretLevel * 5, splash: 0, pierceLeft: 1, color: '#9ff0d6', rot: 0, hitIds: new Set(), life: 2, maxLife: 2, knock: 10 });
-            state.turretCd = Math.max(0.07, 0.36 - 0.06 * state.turretLevel);
-            state.turretFlash = 0.05;
-            addLight(tx + 26, state.turretY, 50, 0.05);
-            AudioEngine.playTone(520, 140, 0.05, 'square', 0.04);
-          }
-        }
+        updateTurrets(dt); // v19: 4 ágyúhely
 
         directorUpdate(dt);
         twistUpdate(dt); // v18: váratlan fordulatok
@@ -5632,15 +5733,7 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(g.x - s / 2, gy - s / 2, s / 2, s / 3);
         }
         drawWorms();
-        if (state.turretLevel > 0) {
-          const tx = getBarricadeX() - 30, ty = state.turretY;
-          ctx.fillStyle = '#2b2018'; ctx.fillRect(tx - 2, floorTop, 4, floorBottom - floorTop);
-          ctx.fillStyle = '#14100c'; ctx.fillRect(tx - 11, ty - 10, 22, 20);
-          ctx.fillStyle = '#6b5238'; ctx.fillRect(tx - 9, ty - 8, 18, 16);
-          ctx.fillStyle = '#9ff0d6'; ctx.fillRect(tx - 3, ty - 3, 6, 6);
-          ctx.fillStyle = '#8a8f94'; ctx.fillRect(tx + 6, ty - 2, 16 + state.turretLevel * 2, 4);
-          if (state.turretFlash > 0) { ctx.fillStyle = '#ffe14a'; ctx.fillRect(tx + 22 + state.turretLevel * 2, ty - 4, 9, 8); }
-        }
+        drawTurrets(hd); // v19
         for (const hl of state.hallu) {
           const sp = silhouette(getEnemySprite(hl.type, 0), '#020004');
           ctx.globalAlpha = Math.min(0.85, hl.life * 2) * (Math.random() < 0.15 ? 0.3 : 1);
@@ -6543,7 +6636,7 @@ canvas#gameCanvas{cursor:crosshair}
         if (nextArmor && state.coins >= nextArmor.cost) return true;
         const barCost = 110 + (state.barricadeLevel - 1) * 95;
         if (state.barricadeLevel < 4 && state.coins >= barCost) return true;
-        if (state.turretLevel < 4 && state.coins >= 140 + state.turretLevel * 130) return true;
+        for (const sl of state.slots || []) if (sl.type ? sl.lvl < 4 && state.coins >= TURRET_DEFS[sl.type].cost(sl.lvl) : state.coins >= TURRET_DEFS.mg.cost(0)) return true;
         return false;
       }
 
@@ -6639,6 +6732,35 @@ canvas#gameCanvas{cursor:crosshair}
       function closeMenu() {
         menuModal.classList.remove('active');
         state.paused = false;
+      }
+
+      // v19: ÉPÍTÉS fül – 4 ágyúhely kártyája: típusválasztás, fejlesztés, eladás
+      function renderBuildTab(container) {
+        migrateTurrets(state);
+        const refresh = () => { AudioEngine.playBuy(); updateHud(); renderModalTab(); };
+        const mkBtn = (ico, label, sub, cost, disabled, onClick, max) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'up-btn' + (max ? ' max' : '');
+          b.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-${ico}"/></svg></span><span class="ul">${label}</span><span class="ulv">${sub}</span><span class="uc">${cost}</span>`;
+          b.disabled = disabled; b.addEventListener('click', onClick); return b;
+        };
+        state.slots.forEach((sl, i) => {
+          const card = document.createElement('div'); card.className = 'shop-item slot-card' + (sl.type ? ' owned' : '');
+          const where = i < 2 ? `FEDÉLZET ${i + 1}. HELY` : `ELÜLSŐ FAL ${i - 1}. HELY`;
+          const D = sl.type && TURRET_DEFS[sl.type];
+          card.innerHTML = `<div><div class="item-name">${where} — ${D ? `${D.name.toUpperCase()} (SZINT ${sl.lvl}/4)` : 'ÜRES'}</div>
+            <div class="item-desc">${D ? D.desc : 'Válassz tornyot erre a helyre. Az eladás a ráköltött kredit felét adja vissza.'}</div>
+            ${D ? `<div class="item-stats">Sebzés: ${D.dmg(sl.lvl)} • Tűz: ${(1 / D.cd(sl.lvl)).toFixed(1)}/s${D.range < 1e6 ? ' • Hatótáv: ' + D.range + ' px' : ''}${sl.type === 'tesla' ? ' • Lánc: ' + (3 + sl.lvl) : ''}</div>` : ''}</div>`;
+          const row = document.createElement('div'); row.className = 'up-grid';
+          if (!D) for (const t of TURRET_TYPES) {
+            const T = TURRET_DEFS[t], c = T.cost(0);
+            row.appendChild(mkBtn(T.ico, T.name.toUpperCase(), `Sebzés ${T.dmg(1)}`, c + ' Cr', state.coins < c, () => { if (buySlot(i, t)) refresh(); }));
+          } else {
+            const maxed = sl.lvl >= 4, c = maxed ? 0 : D.cost(sl.lvl);
+            row.appendChild(mkBtn('star', 'FEJLESZTÉS', `${sl.lvl}/4 → ${maxed ? 'MAX' : sl.lvl + 1}`, maxed ? 'MAX' : c + ' Cr', maxed || state.coins < c, () => { if (upgradeSlot(i)) refresh(); }, maxed));
+            row.appendChild(mkBtn('coin', 'ELADÁS', '50% vissza', '+' + Math.floor(sl.spent * 0.5) + ' Cr', false, () => { sellSlot(i); refresh(); }));
+          }
+          card.appendChild(row); container.appendChild(card);
+        });
       }
 
       function renderModalTab() {
@@ -6767,25 +6889,14 @@ canvas#gameCanvas{cursor:crosshair}
             card.querySelector('.item-actions').appendChild(btn);
             container.appendChild(card);
           }
+        } else if (activeTab === 'build') {
+          renderBuildTab(container);
         } else if (activeTab === 'barricade') {
           const barUpgradeCost = 110 + (state.barricadeLevel - 1) * 95;
           const repairCost = 35;
           const coolCost = 95 + state.coolingLevel * 80;
           const magCost = 85 + state.magnetLevel * 75;
-          const tCost = 140 + state.turretLevel * 130;
           const cards = [
-            {
-              title: `🤖 Autonóm Gépfegyver-torony (SZINT ${state.turretLevel}/4)`,
-              desc: 'Sínen futó automata lövegtorony a roncs mögött: magától célozza és lövi a legközelebbi szörnyet. Magasabb szinten gyorsabb és erősebb.',
-              stats: `Tűzgyorsaság: ${state.turretLevel ? (1 / Math.max(0.07, 0.36 - 0.06 * state.turretLevel)).toFixed(1) : 0}/s • Sebzés: ${state.turretLevel ? 8 + state.turretLevel * 5 : 0}`,
-              btnText: state.turretLevel >= 4 ? 'MAX SZINT' : `${state.turretLevel ? 'FEJLESZTÉS' : 'TELEPÍTÉS'} (${tCost} Cr)`,
-              disabled: state.turretLevel >= 4 || state.coins < tCost,
-              onClick: () => {
-                if (state.turretLevel >= 4 || state.coins < tCost) return;
-                state.coins -= tCost; state.turretLevel++;
-                AudioEngine.playBuy(); updateHud(); renderModalTab();
-              }
-            },
             {
               title: `🚧 Roncs Fal (SZINT ${state.barricadeLevel}/4)`,
               desc: 'Fizikai akadály és plazma-védővonal. Magasabb szinten elektromos ívvel sebzi a falat támadó szörnyeket.',
@@ -7385,7 +7496,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
