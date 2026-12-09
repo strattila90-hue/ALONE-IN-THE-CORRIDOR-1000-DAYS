@@ -4438,7 +4438,7 @@ canvas#gameCanvas{cursor:crosshair}
           rem -= absorbed;
           spawnParticles(state.player.x, state.player.y, 6, '#38bdf8', 40, 150, 0.25, 3, { glow: true });
         }
-        state.heroHitT = state.time;
+        if (amount >= 4) state.heroHitT = state.time; // T5: rándulás csak érezhető ütésre (a sav-/tűz-sebzés tickjei nem)
         if (rem > 0) {
           state.hp = Math.max(0, state.hp - rem);
           state.player.invulnTimer = 0.42;
@@ -6053,8 +6053,8 @@ canvas#gameCanvas{cursor:crosshair}
       const HERO_OUT = '#120d08';
       // kar: ujj/páncél szín, fény, árnyék, kéz (kesztyű); w: vastagság-szorzó
       const HERO_ARMC = [
-        { c: '#66633f', hi: '#8f8a5e', sh: '#45422b', hand: '#c08a66', w: 1 },
-        { c: '#5a6162', hi: '#7f898b', sh: '#3b4142', hand: '#c08a66', w: 1 },
+        { c: '#55523a', hi: '#75714f', sh: '#393725', hand: '#b98463', w: 1 },
+        { c: '#4c5456', hi: '#6c777a', sh: '#323839', hand: '#b98463', w: 1 },
         { c: '#3d3f37', hi: '#6c6e62', sh: '#25261f', hand: '#2b2c27', w: 1.3 },
         { c: '#3b3c3f', hi: '#686b6f', sh: '#202123', hand: '#28292b', w: 1.5 },
         { c: '#d4a01a', hi: '#f4d24c', sh: '#6e4f0a', hand: '#2b2720', w: 1.5 },
@@ -6064,6 +6064,7 @@ canvas#gameCanvas{cursor:crosshair}
       ];
       const HERO_WALK_HAND = [[210, 162], [200, 142], [220, 142], [215, 155]]; // 0–1. páncél: az elöl lévő kéz a járás-kockákon (forráskép px)
       const HERO_VISOR = [[196, 73], [196, 73], [125, 30], [118, 38], [130, 28], [85, 22], [192, 45], [166, 30]]; // a vizor a forrásképen (fejlámpa)
+      const HERO_VISOR01 = { walk: [[205, 58]], hit: [[52, 112]], fear: [[150, 108]], grenade: [[200, 72], [188, 70], [205, 70]], adren: [[199, 42]], death: [[40, 118], [208, 118], [228, 212]] }; // 0–1. páncél: fázisonként
       const heroCache = new Map();
       function heroMeta(t) { const H = HD_DATA && HD_DATA.m && HD_DATA.m.hero; return H ? H['t' + Math.min(7, Math.max(0, t | 0))] || null : null; }
       function heroK(t, M) { return M.puppet ? HERO_FH * HERO_TK[t] / M.h : HERO_FH / 252; } // logikai px / forrás px
@@ -6107,6 +6108,18 @@ canvas#gameCanvas{cursor:crosshair}
           left = next;
         }
         for (const p of left) d[p * 4 + 3] = 0;
+        // a maszk szélén maradt apró, leszakadt foltok (a puska széle) eltávolítása: csak a test legnagyobb összefüggő része marad
+        const lab = new Int32Array(N), sizes = [0], stack = [];
+        for (let p0 = 0; p0 < N; p0++) {
+          if (lab[p0] || d[p0 * 4 + 3] < 40) continue;
+          const id = sizes.length; let n = 0; lab[p0] = id; stack.push(p0);
+          while (stack.length) {
+            const p = stack.pop(), px = p % W; n++;
+            for (const q of [px > 0 ? p - 1 : -1, px < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < N && !lab[q] && d[q * 4 + 3] >= 40) { lab[q] = id; stack.push(q); }
+          }
+          sizes.push(n);
+        }
+        for (let p = 0; p < N; p++) if (lab[p] && sizes[lab[p]] < 60) d[p * 4 + 3] = 0;
         for (let p = 0; p < N; p++) if (st[p] === 2) {
           const px = p % W, o = q => q < 0 || q >= N || d[q * 4 + 3] < 120;
           if (o(p + 1) || o(p + W) || o(p - W) || (px < W - 2 && o(p + 2))) { d[p * 4] = 18; d[p * 4 + 1] = 13; d[p * 4 + 2] = 8; }
@@ -6242,7 +6255,7 @@ canvas#gameCanvas{cursor:crosshair}
         return { x: g.sx + mx * c - my * s, y: g.sy + mx * s + my * c };
       }
       function heroLamp() { // a vizor helye (fejlámpa)
-        const g = heroGeo(state.player.x, state.player.y), v = HERO_VISOR[g.t], M = g.M;
+        const g = heroGeo(state.player.x, state.player.y), M = g.M, va = !M.puppet && HERO_VISOR01[g.a.anim], v = va ? va[Math.min(va.length - 1, g.a.i)] : HERO_VISOR[g.t];
         let lx = (v[0] - M.foot[0]) * g.k, ly = (v[1] - M.foot[1]) * g.k;
         if (g.pose) { lx = (lx + g.pose.up) * g.pose.sx; ly *= g.pose.sy; const c = Math.cos(g.pose.rot), s = Math.sin(g.pose.rot); return { x: g.fx + lx * c - ly * s, y: g.fy + lx * s + ly * c }; }
         return { x: g.fx + lx, y: g.fy + ly * g.by };
@@ -6269,11 +6282,15 @@ canvas#gameCanvas{cursor:crosshair}
         const c = ctx; c.lineCap = 'round'; c.lineJoin = 'round';
         c.strokeStyle = HERO_OUT; for (const q of segs) { c.lineWidth = q[4] + 2.4; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }
         c.strokeStyle = C.tex || C.c; for (const q of segs) { c.lineWidth = q[4]; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }
-        for (const q of segs) { // árnyék az alsó, fény a felső oldalon
+        c.lineCap = 'butt'; if (C.tex) c.globalAlpha *= 0.55; const ga = c.globalAlpha;
+        for (const q of segs) { // árnyék az alsó, fény a felső oldalon (a végükön nem lóg ki: a csuklóknál nincs kereszt)
           const dx = q[2] - q[0], dy = q[3] - q[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, o = q[4] * 0.27;
+          if (d < q[4] * 0.6) continue;
           c.lineWidth = q[4] * 0.34; c.strokeStyle = C.sh; c.beginPath(); c.moveTo(q[0] + nx * o, q[1] + ny * o); c.lineTo(q[2] + nx * o, q[3] + ny * o); c.stroke();
           c.lineWidth = q[4] * 0.24; c.strokeStyle = C.hi; c.beginPath(); c.moveTo(q[0] - nx * o, q[1] - ny * o); c.lineTo(q[2] - nx * o, q[3] - ny * o); c.stroke();
         }
+        if (C.tex) c.globalAlpha = ga / 0.55;
+        c.lineCap = 'round';
       }
       function heroRR(x, y, w, h, r) { const c = ctx; c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
       // Ököl a markolaton: lekerekített, körvonalas folt, alul árnyékkal (nem kör alakú „labda”)
@@ -6316,7 +6333,7 @@ canvas#gameCanvas{cursor:crosshair}
         heroWarm(t);
         const pl = state.player, a = heroAnim(), g = heroGeo(pl.x, pl.y, a), aim = heroAimA();
         const flash = state.muzzleFlash > 0 ? 1 : 0, blink = pl.invulnTimer > 0 && Math.sin(state.time * 60) > 0;
-        const hit = a.anim === 'hit' ? 1 - a.p : 0, adr = state.adrenTime > 0 ? 0.25 + 0.15 * Math.sin(state.time * 14) : 0;
+        const hit = a.anim === 'hit' ? 1 - a.p : 0, adr = state.adrenTime > 0 && !(a.anim === 'adren' && !M.puppet) ? 0.25 + 0.15 * Math.sin(state.time * 14) : 0; // a 0–1. páncél adrenalin-képe magában mutatja
         const figW = (M.puppet ? M.w * g.k * 0.45 : 26) * (a.anim === 'death' ? 1.6 : 1);
         ctx.drawImage(shadowSprite, g.fx - figW, g.fy - 5, figW * 2, 10);
         if (state.shield > 0) {
@@ -6324,10 +6341,10 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.strokeStyle = `rgba(56, 189, 248, ${0.3 + 0.2 * Math.sin(state.time * 6)})`; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.ellipse(g.fx + 2, g.fy - hh * 0.5, hh * 0.36, hh * 0.56, 0, 0, Math.PI * 2); ctx.stroke();
         }
-        if (blink) ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = blink ? 0.55 : 1;
         const base = ctx.globalAlpha;
         const over = img => { // találat (fehér) és adrenalin (vörös) felvillanás ugyanarra a képre
-          if (hit > 0) { ctx.globalAlpha = base * 0.7 * hit; draw(silhouette(img, '#ffffff')); }
+          if (hit > 0) { ctx.globalAlpha = base * 0.38 * hit; draw(silhouette(img, '#ffffff')); }
           if (adr > 0) { ctx.globalAlpha = base * adr; draw(silhouette(img, '#ff2233')); }
           ctx.globalAlpha = base;
         };
