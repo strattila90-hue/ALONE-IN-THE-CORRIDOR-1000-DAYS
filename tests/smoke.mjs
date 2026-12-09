@@ -322,6 +322,50 @@ async function run(browser, prof) {
     return { ok: tiers.every(Boolean) && errs.length === 0, info: `HD kép: ${tiers.map((b, i) => i + ':' + (b ? 'ok' : 'nincs')).join(' ')}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
 
+  await step('fedélzet: W/S nem mozdít függőlegesen, D-re jobbra lép', async () => {
+    await S(() => { const s = window.__c1k.state; s.player.x = 100; for (const e of s.enemies) e.hp = 0; });
+    await page.keyboard.down('KeyW'); await sleep(500); await page.keyboard.up('KeyW');
+    await page.keyboard.down('KeyS'); await sleep(500); await page.keyboard.up('KeyS');
+    const a = await S(() => ({ y: window.__c1k.state.player.y, d: window.__c1k.deckY(), x: window.__c1k.state.player.x }));
+    await page.keyboard.down('KeyD'); await sleep(400); await page.keyboard.up('KeyD');
+    const x2 = await S(() => window.__c1k.state.player.x);
+    return { ok: a.y === a.d && x2 > a.x + 5, info: `y=${a.y} deckY=${a.d}, x ${a.x.toFixed(0)}->${x2.toFixed(0)}` };
+  });
+  await step('célzás határ: jobb felső és jobb alsó sarok -> [AIM_MIN, AIM_MAX]', async () => {
+    const vp = page.viewportSize(), out = [];
+    for (const [x, y] of [[vp.width - 4, 4], [vp.width - 4, vp.height - 4]]) {
+      await page.mouse.move(x - 40, y + (y < 10 ? 20 : -20)); await page.mouse.move(x, y); await sleep(450);
+      out.push(await S(() => { const c = window.__c1k; c.state.mouse.t = c.state.time; return { a: c.state.aimAngle, lo: c.AIM_MIN, hi: c.AIM_MAX }; }));
+    }
+    const ok = out.every(o => o.a >= o.lo - 1e-6 && o.a <= o.hi + 1e-6) && out[1].a < 0.5;
+    return { ok, info: out.map(o => o.a.toFixed(2)).join(' / ') + ` (határ ${out[0].lo.toFixed(2)}…${out[0].hi.toFixed(2)})` };
+  });
+  if (!prof.opts.isMobile) await step('átméretezés: 844x390 -> 1366x768, katona a fedélzeten, víz a floorBotY()-nál', async () => { // mobil-emulációban a nézet nem méretezhető át
+    const vp0 = page.viewportSize();
+    await page.setViewportSize({ width: 844, height: 390 }); await sleep(400);
+    await page.setViewportSize({ width: 1366, height: 768 }); await sleep(600);
+    const r = await S(() => { const c = window.__c1k; return { y: c.state.player.y, d: c.deckY(), wy: c.state.waterY, fb: c.floorBotY(), hd: c.useHD() }; });
+    await shot('5g_resize');
+    await page.setViewportSize(vp0); await sleep(400);
+    return { ok: r.y === r.d && (!r.hd || r.wy === r.fb), info: `y=${r.y} deckY=${r.d}, víz ${r.wy} / floorBotY ${r.fb}` };
+  });
+  await step('felmászás: áttört roncsnál a szörny 2 s alatt a fedélzetre ér', async () => {
+    const e0 = errors.length;
+    await S(() => { const c = window.__c1k, s = c.state; s.barricadeHp = Math.round(s.barricadeMaxHp * 0.25); });
+    await sleep(300); await shot('5h_wreck_crit');
+    const id = await S(() => {
+      const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+      s.barricadeHp = 0; s.player.x = 60; s.player.invulnTimer = 99;
+      const e = c.spawnEnemy('swarmer'); e.x = c.wreckRect().x1 + e.hw + 2; e.y = s.height * 0.7; e.maxHp = e.hp = 1e6; e._probe = 1; return true;
+    });
+    await sleep(1000); await shot('5i_climb');
+    await sleep(1000);
+    const r = await S(() => { const c = window.__c1k, s = c.state, e = s.enemies.find(q => q._probe); const o = e ? { y: e.y, d: c.deckY(), deck: !!e.onDeck } : null; if (e) e.hp = 0; s.player.invulnTimer = 0; s.barricadeHp = s.barricadeMaxHp; return o; });
+    const errs = errors.slice(e0);
+    void id;
+    return { ok: !!r && r.y <= r.d + 2 && errs.length === 0, info: r ? `y=${r.y.toFixed(1)} deckY=${r.d} fedélzeten=${r.deck}` : 'a szörny eltűnt' + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+
   await step('hibakereső (F3) + stresszteszt + FPS', async () => {
     await page.keyboard.press('F3');
     await page.waitForSelector('#diag-box.show', { timeout: 3000 });
