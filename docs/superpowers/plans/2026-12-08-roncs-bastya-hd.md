@@ -71,7 +71,7 @@
   - dekor: `decor_industrial` 15 elem, `decor_horror_swamp` 20 elem.
 - **Célmagasság (px):** `ENEMY_RADIUS × 7`, ami szörnyenként 70–364 px (a boss 52 → 364). Főhős 220, fegyver 90, torony 200, csapda 140, roncs 560.
 
-- [ ] **Step 1: Írd meg a teszteket** (`tools/test_build_assets.py`):
+- [x] **Step 1: Írd meg a teszteket** (`tools/test_build_assets.py`):
   - `test_remove_background_black`: 200×100 fekete kép, közepén 50×50 piros négyzet → a sarok alfa 0, a közép alfa 255.
   - `test_remove_background_checker`: 16 px-es sakktábla-háttér zöld körrel → a kör alfa 255, a sakktábla alfa 0.
   - `test_remove_background_keeps_dark_outline_inside`: fekete háttér, rajta egy fekete körvonalas fehér kör, amely nem érinti a szélt → a körvonal alfa 255.
@@ -80,10 +80,10 @@
   - `test_normalize_common_foot`: eltérő magasságú kockák → mind ugyanolyan magas, és az alsó nem átlátszó sor mind ugyanott van.
   - `test_build_all_covers_game`: a valós konfigurációval a manifestben megvan mind a 19 `ENEMY_TYPES`-kulcs, mind a 26 fegyver-id, 8 páncél, 4 torony, 4 csapda, a roncs és a 4 háttér. A kulcslistákat a teszt az `index.html`-ből regexszel olvassa ki.
   - `test_embed_size_limit`: a beágyazott adat legfeljebb 6 000 000 bájt.
-- [ ] **Step 2: Futtasd**, mind elbukik: `cd tools && python3 -m pytest -q`.
-- [ ] **Step 3: Valósítsd meg** a fenti függvényeket és a konfigurációt. A vágódobozokat a 97 koncepcióképen mérd ki. A `assets/game/_preview.png` kontaktlapot (minden kimenet szürke-kék sakktáblán) a szkript generálja: ezen ellenőrizd, hogy nem maradt felirat vagy háttérmaradék, és nem hiányzik testrész.
-- [ ] **Step 4: Futtasd újra:** `python3 -m pytest -q` → minden teszt PASS. `python3 tools/build_assets.py` lefut. Nézd meg a `_preview.png`-t, és javítsd a konfigurációt, amíg tiszta nem lesz.
-- [ ] **Step 5: Commit:** `feat(assets): koncepcióképek kivágása és beágyazása`. A commit tartalmazza a `tools/`, az `assets/game/` és az `index.html` változását, valamint a `CACHE_NAME` emelését.
+- [x] **Step 2: Futtasd**, mind elbukik: `cd tools && python3 -m pytest -q`.
+- [x] **Step 3: Valósítsd meg** a fenti függvényeket és a konfigurációt. A vágódobozokat a 97 koncepcióképen mérd ki. A `assets/game/_preview.png` kontaktlapot (minden kimenet szürke-kék sakktáblán) a szkript generálja: ezen ellenőrizd, hogy nem maradt felirat vagy háttérmaradék, és nem hiányzik testrész.
+- [x] **Step 4: Futtasd újra:** `python3 -m pytest -q` → minden teszt PASS. `python3 tools/build_assets.py` lefut. Nézd meg a `_preview.png`-t, és javítsd a konfigurációt, amíg tiszta nem lesz.
+- [x] **Step 5: Commit:** `feat(assets): koncepcióképek kivágása és beágyazása`. A commit tartalmazza a `tools/`, az `assets/game/` és az `index.html` változását, valamint a `CACHE_NAME` emelését.
 
 ### Task 2: HD betöltő és HD renderút (háttér, köd, fények, por, víztükör)
 
@@ -107,17 +107,17 @@
 - **HD módban** a puffer az eszköz felbontásán (DPR legfeljebb 2) rajzol, élsimítással. A `PX` a játék logikájában nem változik: a HD ág saját transzformációt használ.
 - **A beállítások `quality` értékei:** `AUTO`, `HIGH` és `LOW`. A LOW a régi pixeles út, HD nélkül. Az AUTO legalább 50 FPS-nél HD, alatta LOW.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet** (mindkét nézetben):
+- [x] **Step 1: Bővítsd a smoke-tesztet** (mindkét nézetben):
   - `hd betöltve`: `__c1k.HD.ready === true` legfeljebb 6 s-on belül, és a `HD.frame('monsters','spitter','walk',0)` nem null;
   - `hd korai start`: START azonnal, a `HD.ready` előtt, hiba nélkül, a szörnyek a régi sprite-tal jelennek meg;
   - `low mód`: a quality `low`-ra állítva 3 s játék alatt nincs konzolhiba, és a `useHD()` hamis;
   - `víztükör`: HD módban a képernyő alsó 8%-ának átlagos zöld csatornája nagyobb, mint a vörös.
   
   A `__c1k` objektumba bekerül a `HD` és a `useHD`.
-- [ ] **Step 2: Futtasd:** `node tests/smoke.mjs` → az új sorok FAIL-t adnak.
-- [ ] **Step 3: Valósítsd meg** a fenti interfészt. A köd 3 előre generált, ismételhető textúra (512×256, zajból), `screen` keveréssel, 6–14 px/s sebességgel, `state.heavy` esetén 1 réteg. A fények a meglévő fényudvar-sprite-tal készülnek (`addLight`), a vizor és a szemek is kapnak fényt. Por: 40 részecske, `state.heavy` esetén 12.
-- [ ] **Step 4: Futtasd újra:** `node tests/smoke.mjs` → `ÖSSZESÍTÉS: PASS`, az asztali stressz-FPS legalább 50. Készíts képernyőképet (`SHOT_DIR`), és nézd meg.
-- [ ] **Step 5: Commit:** `feat(hd): HD renderút, parallax háttér, köd, fények, víztükör`.
+- [x] **Step 2: Futtasd:** `node tests/smoke.mjs` → az új sorok FAIL-t adnak.
+- [x] **Step 3: Valósítsd meg** a fenti interfészt. A köd 3 előre generált, ismételhető textúra (512×256, zajból), `screen` keveréssel, 6–14 px/s sebességgel, `state.heavy` esetén 1 réteg. A fények a meglévő fényudvar-sprite-tal készülnek (`addLight`), a vizor és a szemek is kapnak fényt. Por: 40 részecske, `state.heavy` esetén 12.
+- [x] **Step 4: Futtasd újra:** `node tests/smoke.mjs` → `ÖSSZESÍTÉS: PASS`, az asztali stressz-FPS legalább 50. Készíts képernyőképet (`SHOT_DIR`), és nézd meg.
+- [x] **Step 5: Commit:** `feat(hd): HD renderút, parallax háttér, köd, fények, víztükör`.
 
 ### Task 3: Taktikai HUD és bolt, nagy betűkkel
 
@@ -131,14 +131,14 @@
 - **Főmenü:** a `bg_full_concept` a címképernyő háttere (spec 8.2), a `#title-art` animált rajza fölött, 35%-os sötétítéssel. A `#title-art` megmarad.
 - A smoke-teszthez: `főmenü háttér` ellenőrzés → a `#start-screen` háttérképe vagy canvas-a nem üres, ha `HD.ready`.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `betűméret`: mindkét nézetben a `#hud *` és a nyitott `#menu-modal *` látható szövegelemeinek legkisebb `getComputedStyle().fontSize` értéke legalább 13 px telefonon és legalább 15 px asztalon. A `.lbl`/`.hud-label` osztályú címkéknél a küszöb 12 px.
   - `riasztás`: `state.barricadeHp = 1` → az `#alert-banner` látható, és a szövege tartalmazza a `RONCS` szót.
   - `hud átfedés`: a HUD-panelek nem fedik egymást és a TŰZ gombot. A meglévő gombátfedés-ellenőrzés kiterjesztése.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.** A panelek háttere `rgba(8,12,10,.72)`, 1 px `#5f7a3a` szegély, 2 px levágott sarok (`clip-path`). Az értékek betűtípusa monospace, a meglévő betűcsalád. A rövid képernyős (`max-height:500px`) CSS-szabályok 7–9 px-es betűit töröld, vagy emeld a küszöbre.
-- [ ] **Step 4: Futtasd** → PASS. Telefonos képernyőkép, és nézd meg.
-- [ ] **Step 5: Commit:** `feat(ui): taktikai HUD, riasztósáv, nagy betűs bolt`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.** A panelek háttere `rgba(8,12,10,.72)`, 1 px `#5f7a3a` szegély, 2 px levágott sarok (`clip-path`). Az értékek betűtípusa monospace, a meglévő betűcsalád. A rövid képernyős (`max-height:500px`) CSS-szabályok 7–9 px-es betűit töröld, vagy emeld a küszöbre.
+- [x] **Step 4: Futtasd** → PASS. Telefonos képernyőkép, és nézd meg.
+- [x] **Step 5: Commit:** `feat(ui): taktikai HUD, riasztósáv, nagy betűs bolt`.
 
 ### Task 4: Szörnyek HD sprite-tal és báb-animációval, gore-illesztéssel
 

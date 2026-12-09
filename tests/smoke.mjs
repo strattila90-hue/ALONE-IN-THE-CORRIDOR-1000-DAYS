@@ -32,6 +32,20 @@ const profiles = [
   { name: 'asztali', opts: { viewport: { width: 1366, height: 768 } } },
 ];
 const results = []; // {profile, name, ok, info}
+// v19: látható szöveges elemek tényleges betűmérete (a CSS zoom és transform is beleszámít). Címke = kisebb küszöb.
+const LABEL_SEL = '.hud-label, .lbl, .hb-cap, .badge-alert, .wslot .k, .ico-pad .pn, .ico-pad .ps, #menu-modal .item-stats, #menu-modal .item-stats *, #menu-modal .sbar, #menu-modal .sbar *, #menu-modal .wtags span, #menu-modal .cine-tag, #menu-modal .up-btn, #menu-modal .up-btn *';
+function fontProbe([scope, labelSel]) {
+  const out = [];
+  for (const el of document.querySelectorAll(scope)) {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+    let k = el.currentCSSZoom || 1; // halmozott CSS zoom
+    for (let p = el; p && p.nodeType === 1; p = p.parentElement) { const t = getComputedStyle(p).transform; if (t && t !== 'none') { const m = new DOMMatrix(t); k *= Math.hypot(m.a, m.b); } }
+    out.push({ fs: +(parseFloat(cs.fontSize) * k).toFixed(1), lbl: el.matches(labelSel), t: (el.id ? '#' + el.id : el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 18) + '"' });
+  }
+  return out;
+}
 const benign = /service.?worker|sw\.js|ServiceWorker/i;
 
 async function run(browser, prof) {
@@ -57,6 +71,16 @@ async function run(browser, prof) {
     await page.waitForFunction(() => window.__c1k && window.__c1k.HD && window.__c1k.HD.ready === true, null, { timeout: 6000 });
     const fr = await S(() => window.__c1k.HD.frame('monsters', 'spitter', 'walk', 0));
     return { ok: Array.isArray(fr) && fr.length === 5, info: `${Date.now() - t0} ms, frame ${JSON.stringify(fr)}` };
+  });
+  await step('főmenü háttér: a koncepciókép kirajzolva (HD.ready)', async () => {
+    await page.waitForFunction(() => document.getElementById('menu-bg') && document.getElementById('menu-bg').classList.contains('on'), null, { timeout: 4000 });
+    const r = await S(() => {
+      const c = document.getElementById('menu-bg'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let sum = 0, n = 0; for (let i = 0; i < d.length; i += 64) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
+      const rc = c.getBoundingClientRect();
+      return { avg: sum / n / 3, w: rc.width, h: rc.height };
+    });
+    return { ok: r.avg > 12 && r.w >= 300, info: `átlag fényerő ${r.avg.toFixed(1)}, méret ${r.w.toFixed(0)}x${r.h.toFixed(0)}` };
   });
   await step('játék indítása (#btn-start)', async () => {
     await page.click('#btn-start');
@@ -103,6 +127,43 @@ async function run(browser, prof) {
     return { ok: r.n > 0 && r.probs.length === 0, info: `${r.n} gomb` + (r.probs.length ? '; ' + r.probs.join(', ') : '') };
   });
 
+  const minBody = touch ? 13 : 15, minLbl = 12;
+  const judgeFonts = list => {
+    const bad = list.filter(x => x.fs < (x.lbl ? minLbl : minBody) - 0.05);
+    const min = list.length ? Math.min(...list.map(x => x.fs)) : 0;
+    return { bad, min };
+  };
+  await step(`betűméret HUD: szöveg >= ${touch ? 13 : 15} px, címke >= 12 px`, async () => {
+    const list = await page.evaluate(fontProbe, ['#hud-top *, #hud-vitals *, #bottom-bar *, #left-action-pad *, #alert-banner *', LABEL_SEL]);
+    const { bad, min } = judgeFonts(list);
+    return { ok: list.length >= 8 && bad.length === 0, info: `${list.length} elem, legkisebb ${min} px` + (bad.length ? '; kicsi: ' + bad.slice(0, 5).map(b => b.fs + 'px ' + b.t).join(', ') : '') };
+  });
+  await step('hud átfedés: panelek, gombok, fegyversáv nem fedik egymást', async () => {
+    const r = await S(() => {
+      const vis = el => { const c = getComputedStyle(el), r = el.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
+      const pick = sel => [...document.querySelectorAll(sel)].filter(vis).map(el => { const r = el.getBoundingClientRect(); return { id: el.id || el.className.split(' ')[0], x: r.left, y: r.top, w: r.width, h: r.height }; });
+      const bs = pick('#hud-top .hud-panel, #hud-top button, #hud-vitals, #left-action-pad .pad-btn, #btn-fire, #bottom-bar .wslot, #bottom-bar .ab-pill, #desktop-hint, #ver-tag');
+      const vw = innerWidth, vh = innerHeight, probs = [];
+      for (const b of bs) if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > vw + 0.5 || b.y + b.h > vh + 0.5) probs.push(b.id + ' kilóg');
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+        const a = bs[i], c = bs[j];
+        if (a.x < c.x + c.w - 0.5 && c.x < a.x + a.w - 0.5 && a.y < c.y + c.h - 0.5 && c.y < a.y + a.h - 0.5) probs.push(`${a.id} átfed ${c.id}`);
+      }
+      return { n: bs.length, probs };
+    });
+    return { ok: r.n >= 6 && r.probs.length === 0, info: `${r.n} elem` + (r.probs.length ? '; ' + r.probs.slice(0, 6).join(', ') : '') };
+  });
+  await step('riasztás: roncs 30% alatt -> RONCS sáv látszik', async () => {
+    const hp0 = await S(() => { const s = window.__c1k.state, h = s.barricadeHp; s.barricadeHp = 1; return h; });
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('alert-banner')).display !== 'none', null, { timeout: 2000 }).catch(() => {});
+    const r = await S(() => { const el = document.getElementById('alert-banner'); return { vis: getComputedStyle(el).display !== 'none', t: el.textContent.trim(), emoji: /[\u2600-\u27bf\u{1F300}-\u{1FAFF}]/u.test(el.textContent), svg: !!el.querySelector('svg') }; });
+    await shot('3c_alert');
+    await S(h => { window.__c1k.state.barricadeHp = h; }, hp0);
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none', null, { timeout: 2000 }).catch(() => {});
+    const off = await S(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none');
+    return { ok: r.vis && /RONCS/.test(r.t) && r.svg && !r.emoji && off, info: `látszik=${r.vis}, szöveg "${r.t}", svg=${r.svg}, visszaállás után rejtve=${off}` };
+  });
+
   await step('tüzelés: ölés/kredit/pontszám nő vagy szörny HP csökken', async () => {
     const before = await S(() => { const s = window.__c1k.state; return { k: s.kills, c: s.totalEarned, sc: s.score, hp: s.enemies.reduce((a, e) => a + e.hp, 0), proj: 0 }; });
     let maxProj = 0;
@@ -129,6 +190,13 @@ async function run(browser, prof) {
     await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
     const paused = await S(() => window.__c1k.state.paused);
     await shot('4_shop');
+    // v19: betűméret a bolt minden fülén
+    const tabs = await page.$$('#menu-modal .tab-btn');
+    let all = [];
+    for (let i = 0; i < tabs.length; i++) { await tabs[i].click(); await sleep(150); all = all.concat(await page.evaluate(fontProbe, ['#menu-modal *', LABEL_SEL])); if (i === tabs.length - 1) await shot('4b_shop_last'); }
+    if (tabs.length) await tabs[0].click();
+    const fj = judgeFonts(all);
+    rec(`betűméret bolt (${tabs.length} fül): szöveg >= ${minBody} px, címke >= 12 px`, all.length >= 10 && fj.bad.length === 0, `${all.length} elem, legkisebb ${fj.min} px` + (fj.bad.length ? '; kicsi: ' + fj.bad.slice(0, 5).map(b => b.fs + 'px ' + b.t).join(', ') : ''));
     await page.click('#btn-back-game');
     await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active') && !window.__c1k.state.paused, null, { timeout: 3000 });
     // ESC is
