@@ -130,3 +130,4 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - casings (`state.casings`: brass / shotgun shell / spent energy cell) fly out, spin, bounce three times on the floor and stay for a few seconds (cap 44, 14 when heavy).
     - `impactFx(p, e)` on projectile hits: blood spray in the shot direction plus a spark for bullets, nails, harpoons and saws; a color ring with sparks and steam for plasma and pulse; a green splash for bio.
   - Smoke: the "1000 ajtó" step checks that road monsters appear and block the exit, then kills them; new step "fegyver-látvány (v22.8)".
+- v22.9 (owner request): both refresh buttons show the installed version under their label (`#btn-refresh3` main-menu tile: "VERZIÓ v22.9"; `#btn-refresh2` in the MENÜ dropdown: `.rf` two-line label). Both use `.ver` elements filled from `GAME_VERSION`, so after a refresh the owner sees at once whether the new version arrived.

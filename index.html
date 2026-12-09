@@ -1247,6 +1247,9 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
 .v20-tiles .tile .ic{font-size:clamp(28px,4.2vh,40px) !important;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 60%,transparent))}
 .v20-tiles .tile .tl{white-space:nowrap;font:400 clamp(13px,1.35vw,17px)/1.05 "Audiowide",sans-serif;letter-spacing:.06em}
 .v20-tiles .tile .ts{font:600 11px/1 "Oxanium",sans-serif;letter-spacing:.16em;color:var(--ac);opacity:.9}
+.ts.rv b,.rf small b{text-transform:none;font:400 1.15em/1 "Audiowide",sans-serif;letter-spacing:.06em;color:#b7f7c4}
+.rf{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1}
+.rf small{font:600 11px/1 "Oxanium",sans-serif;letter-spacing:.14em;opacity:.85}
 .v20-tiles .tile:hover,.v20-tiles .tile:focus-visible{border-color:var(--ac) !important;box-shadow:0 5px 0 #000,0 0 22px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 2px 0 rgba(255,255,255,.2) !important}
 .v20-tiles .tile.primary{--ac:#ffd1d6;grid-column:1/-1;flex-direction:row;gap:14px !important;min-height:clamp(60px,14vh,96px);border-color:rgba(255,190,190,.45) !important;
   background:radial-gradient(circle at 25% 0%,rgba(255,255,255,.3),transparent 55%),linear-gradient(180deg,#f43f5e,#8f1029) !important}
@@ -1726,7 +1729,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             <button class="hbtn" data-pview="pv-settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>BEÁLLÍTÁSOK</button>
             <div class="dd-row"><button class="hbtn" id="btn-ui-minus" type="button" aria-label="Kisebb kezelőfelület"><svg class="ic" aria-hidden="true"><use href="#i-zout"/></svg>MÉRET</button><button class="hbtn" id="btn-ui-plus" type="button" aria-label="Nagyobb kezelőfelület"><svg class="ic" aria-hidden="true"><use href="#i-zin"/></svg>MÉRET</button></div>
             <button class="hbtn" id="btn-menu-diag" type="button"><svg class="ic" aria-hidden="true"><use href="#i-diag"/></svg>HIBAKERESŐ</button>
-            <button class="hbtn" id="btn-refresh2" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>FRISSÍTÉS</button>
+            <button class="hbtn" id="btn-refresh2" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="rf"><span>FRISSÍTÉS</span><small>VERZIÓ <b class="ver"></b></small></span></button>
             <button class="hbtn" id="btn-restart2" type="button"><svg class="ic" aria-hidden="true"><use href="#i-restart"/></svg>ÚJRAKEZDÉS</button>
             <button class="hbtn" id="btn-to-menu" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>FŐMENÜ</button>
           </div>
@@ -1761,7 +1764,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             <button class="hbtn tile" data-view="mv-settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span class="tl">BEÁLLÍTÁS</span><span class="ts">KÉP • HANG</span></button>
             <button class="hbtn tile" id="btn-intro" type="button"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="tl">INTRÓ</span><span class="ts">ÚJRA</span></button>
             <a class="hbtn tile" id="btn-apk" href="https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk" target="_blank" rel="noopener" download><svg class="ic" aria-hidden="true"><use href="#i-apk"/></svg><span class="tl">APK</span><span class="ts">LETÖLTÉS</span></a>
-            <button class="hbtn tile" id="btn-refresh3" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tl">FRISSÍTÉS</span><span class="ts">ÚJ VERZIÓ</span></button>
+            <button class="hbtn tile" id="btn-refresh3" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tl">FRISSÍTÉS</span><span class="ts rv">VERZIÓ <b class="ver"></b></span></button>
             <button class="hbtn tile" id="btn-install" type="button" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span class="tl">TELEPÍTÉS</span><span class="ts">PWA</span></button>
           </div>
         </div>
@@ -1844,7 +1847,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v22.8';
+      const GAME_VERSION = 'v22.9';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
