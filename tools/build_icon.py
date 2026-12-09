@@ -4,7 +4,7 @@
 Használat:  python3 tools/build_icon.py
 Kimenet:    icon-512.png, icon-192.png, icon-180.png, icon-maskable-512.png, icon.svg,
             android-wrapper/res/mipmap-*/ic_launcher.png
-Függőség:   Pillow, fontTools (+brotli) – csak fejlesztési időben.
+Függőség:   Pillow – csak fejlesztési időben (a betű: assets/fonts/hollowmary-display.ttf).
 Determinisztikus: nincs véletlen, a kimenet csak a forrásképektől függ.
 """
 import base64, io, math, os, tempfile
@@ -12,17 +12,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, 'assets', 'concept')
-FONT_WOFF2 = os.path.join(ROOT, 'assets', 'fonts', 'audiowide-latin-400-normal.woff2')
+FONT_TTF = os.path.join(ROOT, 'assets', 'fonts', 'hollowmary-display.ttf')  # v23: a játék saját betűje (tools/build_font.py)
 N = 1024  # munkaméret
 
 
 def load_font(size):
-    from fontTools.ttLib import TTFont
-    f = TTFont(FONT_WOFF2)
-    f.flavor = None
-    tmp = os.path.join(tempfile.gettempdir(), 'c1k_audiowide.ttf')
-    f.save(tmp)
-    return ImageFont.truetype(tmp, size)
+    return ImageFont.truetype(FONT_TTF, size)
 
 
 def bez(p0, p1, p2, p3, n=40):

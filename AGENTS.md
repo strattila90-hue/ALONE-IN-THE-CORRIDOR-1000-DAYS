@@ -63,7 +63,7 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Traps:** `TRAP_DEFS` spike/fence/acid/mine, max 6, unlock + per-placement price, upgrade (×1.5 per level, max 3) and repair in the ÉPÍTÉS tab. **Build mode** (`#btn-build` ÉPÍT button / B key, ESC exits) runs at 1/3 time (`state.timeScale`) and exits on pause/shop/menu/death/boss intro. Spike and fence block monsters like the wreck and can be smashed.
   - **Tactical HUD:** big readable text (HUD ≥ 13 px on phone / 15 px on desktop, labels ≥ 12 px, shop ≥ 13 px), kill counter, red alert banner (RONCS KRITIKUS / RONCS ÁTTÖRVE / LEVIATHAN / HORDA-ÉJSZAKA).
 - v20 (plan/status: `docs/superpowers/plans/2026-12-09-v20.md`):
-  - **Type:** embedded Audiowide (titles, numbers) + Oxanium (text) fonts (`tools/embed_fonts.py`, `assets/fonts/`), bigger letters/numbers; `GAME_VERSION = 'v20.1'` – raise the minor number (v20.2, …) on every fix, so the owner can see on the phone that the update arrived.
+  - **Type:** bigger letters/numbers (the v20 Audiowide + Oxanium fonts were replaced by the game's own fonts in v23, see below); `GAME_VERSION = 'v20.1'` – raise the minor number (v20.2, …) on every fix, so the owner can see on the phone that the update arrived.
   - **Icon & title:** new icon (owner choice, `tools/build_icon.py`: the game's shield shape with R. Voss's helmet, green visor and three bloody claw marks, title plate "ALONE IN THE / CORRIDOR / 1000 DAYS"; PNGs, maskable, SVG, Android mipmaps); main screen = `.v20-brand` (monitor frame around `#title-art`) + big tiles `.v20-tiles` (`#btn-start`, story, controls, settings, `#btn-intro`, `#btn-apk`, `#btn-refresh3`, `#btn-install`), tiles ≥ 48 px.
   - **Intro:** `#intro-screen` animation from concept backgrounds (`intro_*` in `tools/asset_config.py`), auto-plays once (`c1k_intro_v20`, setting `introAlways`), skip button, `?nointro` for tests.
   - **Shop:** weapons tab `wl-mode` (list + detail, one-tap buy/equip), quick upgrade (`cheapestUp`), **TÚLTÖLTÉS** after MESTER (`OVR_MAX = 50`, +4% damage per level). Existing prices/stats unchanged.
@@ -131,3 +131,16 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - `impactFx(p, e)` on projectile hits: blood spray in the shot direction plus a spark for bullets, nails, harpoons and saws; a color ring with sparks and steam for plasma and pulse; a green splash for bio.
   - Smoke: the "1000 ajtó" step checks that road monsters appear and block the exit, then kills them; new step "fegyver-látvány (v22.8)".
 - v22.9 (owner request): both refresh buttons show the installed version under their label (`#btn-refresh3` main-menu tile: "VERZIÓ v22.9"; `#btn-refresh2` in the MENÜ dropdown: `.rf` two-line label). Both use `.ver` elements filled from `GAME_VERSION`, so after a refresh the owner sees at once whether the new version arrived.
+- v23 **own type and pictograms** (owner request: "text, font and icons should be unique, our own"):
+  - **Fonts:** `python3 tools/build_font.py` draws two TrueType fonts from code, with no external font:
+    - `assets/fonts/hollowmary-display.ttf` = **HollowMary**: thick chamfered strokes, stencil gaps where a stroke runs into another, used for titles, buttons and numbers;
+    - `hollowmary-text.ttf` = **HollowMary Text**: thinner, slightly condensed, no stencil, used for descriptions.
+    - Built on a 6-unit cap grid. Lowercase letters are small caps. All Hungarian accents (áéíóöőúüű / ÁÉÍÓÖŐÚÜŰ), digits (slashed zero), punctuation, arrows and typographic quotes are included.
+    - The output is deterministic. `python3 tools/embed_fonts.py` embeds both as TTF data URLs between `/*FONTS-BEGIN*/ … /*FONTS-END*/`, one face per family covering `font-weight:100 900`, so there is no fake bold.
+    - CSS and canvas use `"HollowMary"` and `"HollowMary Text"`.
+    - Overlapping stroke contours are kept (no overlap removal), so **do not use `-webkit-text-stroke` or canvas `strokeText` with these fonts**, because the joints would show. Use `text-shadow` instead.
+  - **Pictograms in the font:** the `ICONS` table in `tools/build_font.py` defines 44 own pictograms at U+E000–U+E02B (skull, warning, biohazard, check, star, bolt, snowflake, heart, radiation, gem, dots, close, cycle, menu, chain, save, arrows, keyboard, timer, hand, wrench, clipboard, eye, blood drop, phone, gamepad, burst, target, trophy, film, shield, runner, trash, brick, battery, leg, flame, cart, barrier, magnet, sound, vibrate, screen).
+    - Every system emoji in `index.html` was replaced by its pictogram code point. The table lists which emoji each one replaces.
+    - **Never put emoji in UI text.** Add a pictogram to `ICONS`, rebuild, and use its code point. Buttons keep the SVG sprite icons (`#ico-sprite`).
+  - **App icon:** `tools/build_icon.py` sets the title plate in HollowMary (web icons + Android mipmaps). The APK shows the new launcher icon after the next APK build.
+  - Smoke step "saját betűk (v23)": both fonts load, and the visible UI text contains no emoji.

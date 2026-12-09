@@ -578,6 +578,17 @@ async function run(browser, prof) {
     const ok = r.res[0].fl === 'cone' && r.res[0].cas === 1 && r.res[0].kick > 0.2 && r.res[1].fl === 'ring' && r.res[1].cas === 0 && r.landed >= 1;
     return { ok, info: JSON.stringify(r) };
   });
+  await step('saját betűk (v23): HollowMary + HollowMary Text betöltve, a felületen nincs rendszer-emoji', async () => {
+    const r = await S(async () => {
+      await document.fonts.ready;
+      const ok1 = document.fonts.check('16px "HollowMary"'), ok2 = document.fonts.check('16px "HollowMary Text"');
+      const txt = document.body.innerText;
+      const emo = [...txt].filter(ch => /[\u2600-\u27BF\u2B00-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF]/.test(ch) || /\p{Extended_Pictographic}/u.test(ch));
+      const fam = getComputedStyle(document.body).fontFamily;
+      return { ok1, ok2, emo: [...new Set(emo)].join(''), fam };
+    });
+    return { ok: r.ok1 && r.ok2 && !r.emo && /HollowMary/.test(r.fam), info: JSON.stringify(r) };
+  });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;
