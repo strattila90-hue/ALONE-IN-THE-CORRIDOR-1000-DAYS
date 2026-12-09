@@ -312,16 +312,78 @@ async function run(browser, prof) {
     return { ok: errs.length === 0 && r.gs === 'function' && !r.out.some(s => /:/.test(s)), info: `${r.out.join('; ')} useHD=${r.hd} enemyGoreSprite=${r.gs}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
 
+  // T5: HD főhős, forgó kar, a lövedék a fegyver torkolatából indul
+  const fireOnce = (id) => S(`(() => {
+    const c = window.__c1k, s = c.state;
+    if (!s.unlockedWeapons.includes('${id}')) s.unlockedWeapons.push('${id}');
+    c.selectWeapon('${id}'); s.fireCooldown = 0; s.weaponHeat = 0; s.paused = false;
+    const n0 = s.projectiles.length; c.fireWeapon();
+    const p = s.projectiles[n0] || null, m = c.muzzlePoint();
+    return { p: p ? { kind: p.kind, x: p.x, y: p.y, sx: p.sx, sy: p.sy, pts: p.pts ? p.pts[0] : null } : null, m, cur: s.currentWeaponId };
+  })()`);
+  await step('torkolat: pulse_rifle lövedék kezdőpontja <= 12 px a muzzlePoint()-tól (HD)', async () => {
+    const e0 = errors.length;
+    await S(() => window.__c1k.setQuality('high'));
+    await page.waitForFunction(() => window.__c1k.useHD(), null, { timeout: 3000 }).catch(() => {});
+    await S(() => { const s = window.__c1k.state; s.enemies.length = 0; s.aimAngle = -0.4; s.padAim = -0.4; });
+    const r = await fireOnce('pulse_rifle');
+    await S(() => { window.__c1k.state.padAim = null; });
+    const d = r.p ? Math.hypot(r.p.x - r.m.x, r.p.y - r.m.y) : 1e9;
+    const sh = await S(() => window.__c1k.shoulderPoint());
+    const errs = errors.slice(e0);
+    return { ok: r.cur === 'pulse_rifle' && d <= 12 && Math.hypot(r.m.x - sh.x, r.m.y - sh.y) > 20 && errs.length === 0,
+      info: `fegyver ${r.cur}, lövedék (${r.p && r.p.x.toFixed(1)},${r.p && r.p.y.toFixed(1)}), torkolat (${r.m.x.toFixed(1)},${r.m.y.toFixed(1)}), váll (${sh.x.toFixed(1)},${sh.y.toFixed(1)}), eltérés ${d.toFixed(1)} px` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('minden fegyver: 26 kiválasztás + 1 lövés + drawPlayer, HD frame mindegyikre', async () => {
+    const e0 = errors.length;
+    const ids = await S(() => window.__c1k.WEAPONS.map(w => w.id));
+    const miss = [], bad = [];
+    for (const id of ids) {
+      const r = await fireOnce(id);
+      if (r.cur !== id) bad.push(id + ':nem választható');
+      const ok = await S(`(() => { const c = window.__c1k; return { fr: !!c.HD.frame('weapons', '${id}', 'main', 0), dp: c.drawPlayer() }; })()`);
+      if (!ok.fr) miss.push(id);
+      if (ok.dp !== 'hd') bad.push(id + ':rajz=' + ok.dp);
+    }
+    await sleep(150);
+    await shot('7a_weapons');
+    const errs = errors.slice(e0);
+    return { ok: ids.length === 26 && miss.length === 0 && bad.length === 0 && errs.length === 0,
+      info: `${ids.length} fegyver, hiányzó HD: ${miss.join(',') || '-'}, hibás: ${bad.join(',') || '-'}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('páncélok: armorTier 0–7 × minden hős-állapot -> drawPlayer() hiba nélkül, HD', async () => {
+    const e0 = errors.length;
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, t0 = s.armorTier, out = [], anims = new Set();
+      const setups = { idle: () => {}, fire: () => { s.heroFireT = s.time; }, walk: () => { s.player.moving = true; }, hit: () => { s.heroHitT = s.time; }, fear: () => { s.fear = 95; }, adren: () => { s.adrenTime = 7.9; }, grenade: () => { s.heroGrenT = s.time; } };
+      for (let t = 0; t <= 7; t++) {
+        s.armorTier = t;
+        for (const k of Object.keys(setups)) {
+          const save = { f: s.fear, a: s.adrenTime, m: s.player.moving, h: s.heroHitT, g: s.heroGrenT, fi: s.heroFireT };
+          s.heroFireT = s.heroHitT = s.heroGrenT = -99; s.fear = 0; s.adrenTime = 0; s.player.moving = false;
+          setups[k]();
+          try { const a = c.heroAnim(); anims.add(a.anim); const dp = c.drawPlayer(); if (dp !== 'hd') out.push(`t${t}/${k}:${dp}`); if (a.anim !== k) out.push(`t${t}/${k}:anim=${a.anim}`); }
+          catch (err) { out.push(`t${t}/${k}: ${err.message}`); }
+          Object.assign(s, { fear: save.f, adrenTime: save.a, heroHitT: save.h, heroGrenT: save.g, heroFireT: save.fi }); s.player.moving = save.m;
+        }
+      }
+      s.armorTier = t0;
+      return { out, anims: [...anims] };
+    });
+    const errs = errors.slice(e0);
+    return { ok: r.out.length === 0 && errs.length === 0, info: `állapotok: ${r.anims.join(',')}` + (r.out.length ? '; hibák: ' + r.out.slice(0, 6).join(' | ') : '') + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+
   await step('low mód: 3 s játék hiba nélkül, useHD() hamis', async () => {
     const e0 = errors.length;
     await S(() => window.__c1k.setQuality('low'));
     await sleep(3000);
-    const r = await S(() => ({ hd: window.__c1k.useHD(), run: window.__c1k.state.running, w: document.getElementById('gameBuf').width }));
+    const r = await S(() => ({ hd: window.__c1k.useHD(), run: window.__c1k.state.running, w: document.getElementById('gameBuf').width, dp: window.__c1k.drawPlayer ? window.__c1k.drawPlayer() : 'px' }));
     await shot('5b_low');
     await S(() => window.__c1k.setQuality('auto'));
     await page.waitForFunction(() => window.__c1k.useHD(), null, { timeout: 3000 }).catch(() => {});
     const errs = errors.slice(e0);
-    return { ok: !r.hd && r.run && errs.length === 0, info: `useHD=${r.hd}, puffer szél. ${r.w}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+    return { ok: !r.hd && r.run && r.dp === 'px' && errs.length === 0, info: `useHD=${r.hd}, puffer szél. ${r.w}, hős=${r.dp}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
 
   await step('hibakereső (F3) + stresszteszt + FPS', async () => {
