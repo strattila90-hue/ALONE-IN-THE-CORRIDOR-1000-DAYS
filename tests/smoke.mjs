@@ -506,7 +506,7 @@ async function run(browser, prof) {
     const errs = errors.slice(e0);
     return { ok: errs.length === 0, info: r + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
-  await step('1000 ajtó: napvég → ereszkedés → előrenyomulás → lezárás → felmászás → új nap', async () => {
+  await step('1000 ajtó: napvég → ereszkedés → előrenyomulás (raj) → LEZÁR nyomva → felmászás → új nap', async () => {
     const st = () => S(() => { const s = window.__c1k.state; return { ph: s.phase, w: s.wave, g: s.gate, seg: s.seg, n: s.segN, y: s.player.y, d: window.__c1k.deckY() }; });
     const until = async (cond, ms) => { const t0 = Date.now(); let o; while (Date.now() - t0 < ms) { o = await st(); if (cond(o)) return o; await sleep(150); } return o; };
     const a = await st();
@@ -514,10 +514,11 @@ async function run(browser, prof) {
     const adv = await until(o => o.ph === 'advance', 9000);
     await S(() => window.__c1k.state.keys.add('KeyD'));
     const seal = await until(o => o.ph === 'seal', 30000);
-    await S(() => window.__c1k.state.keys.delete('KeyD'));
-    const end = await until(o => o.ph === 'defend', 9000);
-    const ok = adv.ph === 'advance' && seal.ph === 'seal' && end.ph === 'defend' && end.w === a.w + 1 && end.g === a.g + 1 && end.y === end.d;
-    return { ok, info: `nap ${a.w}->${end.w}, ajtó ${a.g}->${end.g}, szakasz ${seal.seg + 1}/${seal.n}, végén ${end.ph}, y ${end.y}/deck ${end.d}` };
+    await S(() => { const s = window.__c1k.state; s.keys.delete('KeyD'); s.sealHold = true; }); // v21: LEZÁR nyomva tartva (≈6 s)
+    const btn = await S(() => { const b = document.getElementById('btn-seal'); return !!b && getComputedStyle(b).display !== 'none'; });
+    const end = await until(o => o.ph === 'defend', 16000);
+    const ok = adv.ph === 'advance' && seal.ph === 'seal' && btn && end.ph === 'defend' && end.w === a.w + 1 && end.g === a.g + 1 && end.y === end.d;
+    return { ok, info: `LEZÁR gomb ${btn}, nap ${a.w}->${end.w}, ajtó ${a.g}->${end.g}, szakasz ${seal.seg + 1}/${seal.n}, végén ${end.ph}, y ${end.y}/deck ${end.d}` };
   });
   await step('átméretezés: 844x390 -> 1366x768 után player.y === deckY, a roncs alja === floorBotY', async () => {
     if (touch) return; // mobil emulációban a Playwright nem méretez ablakot; az asztali profil mindkét méretet lefedi
