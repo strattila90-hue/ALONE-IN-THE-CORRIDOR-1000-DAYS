@@ -3455,6 +3455,7 @@ canvas#gameCanvas{cursor:crosshair}
           const hdDpr = Math.min(2, window.devicePixelRatio || 1);
           buf.width = Math.round(CW * hdDpr); buf.height = Math.round(CH * hdDpr); // pontosan a kijelző képpontjai: a böngészőnek nem kell átméreteznie
           HD.scale = buf.width / state.width;
+          monPrewarm(); // T4: szörnyképek az új méretben (apránként)
           bctx.imageSmoothingEnabled = true;
         } else {
           buf.width = Math.ceil(state.width / PX);
@@ -3822,9 +3823,9 @@ canvas#gameCanvas{cursor:crosshair}
       // Halál-változatok: lefejezés (repülő fej + nyaki vérszökőkút) vagy kettéhasadás, belek, vér a barikádon / a képernyő szélén
       function dismember(e, sp, dir, blood) {
         if (e.isBoss || Math.random() > (state.heavy ? 0.06 : 0.3)) return false;
-        const ft = floorTopY(), fb = floorBotY(), x0 = e.x - sp.width / 2, y0 = e.y - sp.height * 0.55;
+        const G = goreGeom(e, sp), k = G.k, ft = floorTopY(), fb = floorBotY(), x0 = G.x0, y0 = G.y0; // T4: HD-ban a lekicsinyített (64 px) képből, k-szoros méretben
         const gy = clamp(e.y + e.foot * 0.7, ft, fb + 6), W = sp.width, H = sp.height;
-        const mk = (sx, sy, sw, sh, vx, vz, ox = 0) => { const cy = y0 + sy + sh / 2; const g = { img: sp, sx, sy, sw, sh, x: x0 + sx + sw / 2 + ox, gy, z: Math.max(0, gy - cy), vz, vx, vg: (Math.random() - 0.5) * 40, b: 0, c: blood, s: Math.max(sw, sh) / 2 }; state.gibs.push(g); return g; };
+        const mk = (sx, sy, sw, sh, vx, vz, ox = 0) => { const cy = y0 + (sy + sh / 2) * k; const g = { img: sp, sx, sy, sw, sh, k, x: x0 + (sx + sw / 2) * k + ox, gy, z: Math.max(0, gy - cy), vz, vx, vg: (Math.random() - 0.5) * 40, b: 0, c: blood, s: Math.max(sw, sh) * k / 2 }; state.gibs.push(g); return g; };
         if (Math.random() < 0.55) { // LEFEJEZÉS
           const hT = Math.round(H * 0.38);
           mk(0, 0, W, hT, dir * (60 + Math.random() * 90) + 40, 330 + Math.random() * 160);
@@ -3975,7 +3976,7 @@ canvas#gameCanvas{cursor:crosshair}
         const fo = state.fountains;
         if (fo) for (let i = fo.length - 1; i >= 0; i--) {
           const f = fo[i]; f.t -= dt; if (f.t <= 0) { fo.splice(i, 1); continue; }
-          if (state.particles.length < pCap() * 0.8) { const g = f.g, nx = g.x, ny = g.gy - g.z - g.sh * 0.45; for (let k = 0; k < (state.heavy ? 1 : 2); k++) state.particles.push({ x: nx + (Math.random() - 0.5) * 4, y: ny, vx: (Math.random() - 0.5) * 70, vy: -(160 + Math.random() * 140) * f.t, life: 0.5, maxLife: 0.5, color: Math.random() < 0.6 ? f.c : '#c0182a', size: 2 + Math.random() * 2, gravity: 640 }); }
+          if (state.particles.length < pCap() * 0.8) { const g = f.g, nx = g.x, ny = g.gy - g.z - g.sh * (g.k || 1) * 0.45; for (let k = 0; k < (state.heavy ? 1 : 2); k++) state.particles.push({ x: nx + (Math.random() - 0.5) * 4, y: ny, vx: (Math.random() - 0.5) * 70, vy: -(160 + Math.random() * 140) * f.t, life: 0.5, maxLife: 0.5, color: Math.random() < 0.6 ? f.c : '#c0182a', size: 2 + Math.random() * 2, gravity: 640 }); }
         }
         const w = state.worms;
         if (w) {
@@ -4029,9 +4030,23 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.globalAlpha = 1;
       }
       // szörnyre rajzolt plusz-gore (sprite-koordinátákban; csak könnyű terhelésnél)
-      function drawEnemyGore(e, sp, dx, dy) {
-        const r = e.hp / e.maxHp, W = sp.width, H = sp.height;
+      function drawEnemyGore(e, sp, dx, dy, W = sp.width, H = sp.height) { // T4: HD-ban W, H a rajzolt (logikai) méret
+        const r = e.hp / e.maxHp;
         const np = PUS_TYPES[e.typeKey] || (r < 0.5 && !e.isBoss ? 1 : 0);
+        const dot = (x, y, rr, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.fill(); };
+        if (sp._hd) { // T4: HD – kerek, nedves gennyhólyagok és lengő belek a rajz méretében
+          const u = Math.max(1.2, H * 0.022);
+          for (let k = 0; k < np; k++) {
+            const px = dx + W * (0.3 + ((e.seed * (k + 3) * 7.31) % 1) * 0.4), py = dy + H * (0.3 + ((e.seed * (k + 1) * 3.7) % 1) * 0.35);
+            if ((e.pusPop || 0) & (1 << k)) { dot(px, py, u * 1.1, '#3a0610'); ctx.fillStyle = '#c0182a'; ctx.fillRect(px - u * 0.2, py + u, u * 0.45, u * 2.2); continue; }
+            const ps = u * (Math.sin(state.time * 4 + e.seed + k * 1.7) > 0.3 ? 1.25 : 1);
+            dot(px, py, ps * 1.3, 'rgba(42,26,8,.85)'); dot(px, py, ps, '#d8c84a'); dot(px - ps * 0.35, py - ps * 0.35, ps * 0.35, '#fff6c0');
+          }
+          if (r < 0.3 && !e.isBoss) {
+            const bx = dx + W * 0.42, by = dy + H * 0.52, len = H * 0.3;
+            for (let i = 0; i < len; i += u * 1.4) { const gx = bx + Math.sin(state.time * 6 + e.seed + i * 0.4) * (i * 0.25) + i * 0.15; dot(gx, by + i, u * 1.15, '#4a0a14'); dot(gx, by + i, u * 0.75, (i / u | 0) % 3 ? '#c46a78' : '#e89aa4'); }
+          }
+        } else
         for (let k = 0; k < np; k++) { // lüktető gennyhólyagok
           const px = Math.round(dx + W * (0.3 + ((e.seed * (k + 3) * 7.31) % 1) * 0.4)), py = Math.round(dy + H * (0.3 + ((e.seed * (k + 1) * 3.7) % 1) * 0.35));
           if ((e.pusPop || 0) & (1 << k)) { ctx.fillStyle = '#3a0610'; ctx.fillRect(px - 1, py - 1, 3, 3); ctx.fillStyle = '#c0182a'; ctx.fillRect(px, py + 2, 1, 2); continue; }
@@ -4039,7 +4054,7 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.fillStyle = '#2a1a08'; ctx.fillRect(px - 1, py - 1, s + 2, s + 2);
           ctx.fillStyle = '#d8c84a'; ctx.fillRect(px, py, s, s); ctx.fillStyle = '#fff6c0'; ctx.fillRect(px, py, 1, 1);
         }
-        if (r < 0.3 && !e.isBoss) { // kilógó, lengő belek
+        if (r < 0.3 && !e.isBoss && !sp._hd) { // kilógó, lengő belek
           const bx = dx + W * 0.42, by = dy + H * 0.52, len = Math.max(4, Math.round(H * 0.32));
           for (let i = 0; i < len; i += 2) { const sx = Math.round(bx + Math.sin(state.time * 6 + e.seed + i * 0.4) * (i * 0.25) + i * 0.15); ctx.fillStyle = '#4a0a14'; ctx.fillRect(sx - 1, Math.round(by + i), 4, 3); ctx.fillStyle = i % 4 ? '#c46a78' : '#e89aa4'; ctx.fillRect(sx, Math.round(by + i), 2, 2); }
         }
@@ -4315,12 +4330,12 @@ canvas#gameCanvas{cursor:crosshair}
       }
 
       function shatterSprite(e, sp, dir, power, blood) {
-        const ch = spriteChunks(sp), x0 = e.x - sp.width / 2, y0 = e.y - sp.height * 0.55;
+        const G = goreGeom(e, sp), k = G.k, ch = spriteChunks(sp), x0 = G.x0, y0 = G.y0;
         const ft = floorTopY(), fb = floorBotY();
         for (const [sx, sy, sw, sh] of ch) {
-          const cx = x0 + sx + sw / 2, cy = y0 + sy + sh / 2;
+          const cx = x0 + (sx + sw / 2) * k, cy = y0 + (sy + sh / 2) * k;
           const gy = clamp(e.y + e.foot * 0.7 + (Math.random() - 0.5) * 24, ft, fb + 6);
-          state.gibs.push({ img: sp, sx, sy, sw, sh, x: cx, gy, z: Math.max(0, gy - cy), vz: (60 + Math.random() * 240) * power, vx: (dir * (40 + Math.random() * 220) + (Math.random() - 0.5) * 170) * power, vg: (Math.random() - 0.5) * 70, b: 0, c: blood, s: Math.max(sw, sh) / 2 });
+          state.gibs.push({ img: sp, sx, sy, sw, sh, k, x: cx, gy, z: Math.max(0, gy - cy), vz: (60 + Math.random() * 240) * power, vx: (dir * (40 + Math.random() * 220) + (Math.random() - 0.5) * 170) * power, vg: (Math.random() - 0.5) * 70, b: 0, c: blood, s: Math.max(sw, sh) * k / 2 });
         }
         while (state.gibs.length > gibCap()) bakeGib(state.gibs.shift());
       }
@@ -4330,7 +4345,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.waveKills++;
         state.score += Math.round(enemy.xp * 10 * comboMult());
         registerKill(enemy);
-        const sp = getEnemySprite(enemy.typeKey, enemy.animFrame);
+        const sp = enemyGoreSprite(enemy); // T4: HD-ban a rajzolt kép (64 px magas), különben a pixeles sprite
         const blood = bloodOf(enemy);
         const big = enemy.isBoss || enemy.radius >= 24;
         AudioEngine.playSplat(overkill || big);
@@ -4341,7 +4356,7 @@ canvas#gameCanvas{cursor:crosshair}
           if (overkill && !enemy.isBoss) addFloatingText(enemy.x, enemy.y - enemy.hh - 16, 'SZÉTLOCCSANT!', '#fb7185', 0.9, 13);
         } else if (dismember(enemy, sp, dir, blood)) { // v18: lefejezés / kettéhasadás
         } else {
-          state.corpses.push({ sp, x: enemy.x, y: enemy.y, r: enemy.foot * 0.85, life: dryCfg().corpse, tk: enemy.typeKey });
+          state.corpses.push({ sp, k: sp._k || 1, x: enemy.x, y: enemy.y, r: enemy.foot * 0.85, life: dryCfg().corpse, tk: enemy.typeKey });
           if (state.corpses.length > 24) state.corpses.shift();
         }
         spawnGibs(enemy, enemy.isBoss ? 40 : (state.heavy ? (big ? 6 : 3) : (big ? 16 : 9)), blood, dir);
@@ -4506,7 +4521,7 @@ canvas#gameCanvas{cursor:crosshair}
             m = e.beh === 'stalk' ? 0.45 : (e.beh === 'freeze' ? 0 : 2.8);
             break;
           case 'lurker':
-            if (!e.sprint && e.x < state.width * 0.72) { e.sprint = true; AudioEngine.playScream(); state.fear = Math.min(100, state.fear + 6); }
+            if (!e.sprint && e.x < state.width * 0.72) { e.sprint = true; e.abT = 0.9; AudioEngine.playScream(); state.fear = Math.min(100, state.fear + 6); }
             m = e.sprint ? 1.75 : 0.55; break;
           case 'wraith': e.lit = inFlashlight(e.x, e.y - e.hh * 0.3); m = e.lit ? 0.3 : 1.6; e.vy = Math.cos(state.time * 4 + e.seed) * 40; break;
           case 'brute':
@@ -4520,14 +4535,14 @@ canvas#gameCanvas{cursor:crosshair}
           case 'hound': m = 0.85 + 0.55 * Math.abs(Math.sin(t * 6)); e.vy = Math.sin(t * 2.3) * 30; break;
           case 'spider': // cikcakk: hirtelen oldalazó ugrások
             e.behT -= dt;
-            if (e.behT <= 0) { e.behT = 0.45 + Math.random() * 0.4; e.zig = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 70); }
+            if (e.behT <= 0) { e.behT = 0.45 + Math.random() * 0.4; e.abT = 0.22; e.zig = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 70); }
             e.vy = e.zig || 0; m = 1; break;
           case 'bloat': m = 0.9 + 0.2 * Math.sin(t * 1.5); e.vy = Math.sin(t * 0.9) * 10; break;
           case 'twin': m = 0.75 + 0.5 * Math.abs(Math.sin(t * 3)); e.vy = Math.sin(t * 1.7) * 22; break;
           case 'tower':
             e.healCd = (e.healCd == null ? 2 : e.healCd) - dt;
             if (e.healCd <= 0 && e.x < state.width - 10 && e.stun <= 0) {
-              e.healCd = 4.5;
+              e.healCd = 4.5; e.abT = 0.8;
               state.rings.push({ x: e.x, y: e.y - e.hh * 0.3, r: 10, max: 170, life: 0.55, maxLife: 0.55, color: '#7fe3a2' });
               for (const o of state.enemies) if (o !== e && o.hp > 0 && !o.isBoss && Math.hypot(o.x - e.x, o.y - e.y) < 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.15); }
               if (Math.random() < 0.5) AudioEngine.playMonsterGrowl();
@@ -4847,11 +4862,13 @@ canvas#gameCanvas{cursor:crosshair}
           e.animTimer += dt * (e.speed / 22) * animK;
           e.animFrame = Math.floor(e.animTimer) % 4;
           let mult = enemyBehavior(e, dt, barX);
+          if (e.atkT > 0) e.atkT -= dt; // T4: csak a rajzhoz (támadó / képesség-póz ideje)
+          if (e.abT > 0) e.abT -= dt;
 
           if (e.typeKey === 'wraith') {
             e.phaseTimer -= dt;
             if (e.phaseTimer <= 0 && e.x > barX + 60 && !e.lit) {
-              e.phaseTimer = 2.6;
+              e.phaseTimer = 2.6; e.abT = 0.4;
               spawnParticles(e.x, e.y, 10, '#c084fc', 30, 120, 0.3, 3, { glow: true });
               e.x -= 56; e.y = clampEnemyY(e, e.y + (Math.random() - 0.5) * 60);
             }
@@ -4859,7 +4876,7 @@ canvas#gameCanvas{cursor:crosshair}
           if (e.typeKey === 'screamer' && e.x < state.width - 20) {
             e.screamCd -= dt;
             if (e.screamCd <= 0 && e.stun <= 0) {
-              e.screamCd = 7 + Math.random() * 3;
+              e.screamCd = 7 + Math.random() * 3; e.abT = 0.8;
               AudioEngine.playScream();
               state.fear = Math.min(100, state.fear + 10);
               state.rings.push({ x: e.x, y: e.y - e.hh * 0.5, r: 10, max: 240, life: 0.5, maxLife: 0.5, color: '#f472b6' });
@@ -4877,7 +4894,7 @@ canvas#gameCanvas{cursor:crosshair}
             e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1);
             if (e.attackCooldown <= 0) {
               e.attackCooldown = e.isBoss ? (e.enraged ? 0.9 : 1.55) : 2.35;
-              spawnEnemyProjectile(e);
+              spawnEnemyProjectile(e); e.atkT = 0.45;
             }
           }
           if (e.holdX && barActive && e.x <= e.holdX) mult = 0;
@@ -4886,6 +4903,7 @@ canvas#gameCanvas{cursor:crosshair}
           e.x = Math.min(e.x, state.width + 160);
 
           const stopAtBar = barActive && e.typeKey !== 'wraith' && (e.x - e.hw) <= barX + 12;
+          e.atBar = stopAtBar;
           if (stopAtBar) {
             e.x = barX + 12 + e.hw;
             if (e.stun <= 0) {
@@ -5020,9 +5038,10 @@ canvas#gameCanvas{cursor:crosshair}
       function bakeGib(g) {
         if (g.img) {
           dctx.globalAlpha = 0.55; dctx.fillStyle = g.c;
-          dctx.beginPath(); dctx.ellipse(g.x, g.gy + 2, g.sw * 0.6, g.sh * 0.22, 0, 0, Math.PI * 2); dctx.fill();
+          const k = g.k || 1, w = g.sw * k, h = g.sh * k;
+          dctx.beginPath(); dctx.ellipse(g.x, g.gy + 2, w * 0.6, h * 0.22, 0, 0, Math.PI * 2); dctx.fill();
           dctx.globalAlpha = 1;
-          dctx.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, Math.round(g.x - g.sw / 2), Math.round(g.gy - g.sh * 0.55), g.sw, Math.round(g.sh * 0.7));
+          dctx.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, Math.round(g.x - w / 2), Math.round(g.gy - h * 0.55), Math.round(w), Math.round(h * 0.7));
         } else {
           addDecal(g.x, g.gy, g.c === '#6f9a1f' ? '#3f6a10' : '#5a0e16', 6 + g.s);
           dctx.fillStyle = g.c; dctx.fillRect(g.x - g.s / 2, g.gy - g.s / 2, g.s, g.s * 0.7);
@@ -5599,20 +5618,24 @@ canvas#gameCanvas{cursor:crosshair}
         drawBarBlood(getBarricadeX()); drawVents();
 
         for (const cp of state.corpses) {
-          const ch = cp.sp.height * 0.24, tw = cp.tw > 0 ? ((Math.random() * 3) | 0) - 1 : 0; // v18: rángatózó tetem
+          const ck = cp.k || 1, cw = cp.sp.width * ck, ch = cp.sp.height * ck * 0.24, tw = cp.tw > 0 ? ((Math.random() * 3) | 0) - 1 : 0; // v18: rángatózó tetem
           if (tw) { ctx.save(); ctx.translate(tw, cp.rise > 0 ? -((Math.random() * 3) | 0) : 0); }
           ctx.globalAlpha = Math.min(0.85, cp.life / 3);
-          ctx.fillStyle = '#5a0e16'; ctx.fillRect(Math.round(cp.x - cp.sp.width * 0.62), Math.round(cp.y + cp.r - ch * 0.4), Math.round(cp.sp.width * 1.24), Math.round(ch * 0.9));
-          ctx.drawImage(cp.sp, Math.round(cp.x - cp.sp.width / 2), Math.round(cp.y + cp.r - ch), cp.sp.width, ch);
-          ctx.fillStyle = 'rgba(60,0,10,.55)'; ctx.fillRect(Math.round(cp.x - cp.sp.width / 2), Math.round(cp.y + cp.r - ch), cp.sp.width, ch);
+          if (ck !== 1) { ctx.fillStyle = '#4a0a12'; ctx.beginPath(); ctx.ellipse(cp.x, cp.y + cp.r - ch * 0.05, cw * 0.6, ch * 0.5, 0, 0, Math.PI * 2); ctx.fill(); } // HD: kerek vértócsa
+          else { ctx.fillStyle = '#5a0e16'; ctx.fillRect(Math.round(cp.x - cw * 0.62), Math.round(cp.y + cp.r - ch * 0.4), Math.round(cw * 1.24), Math.round(ch * 0.9)); }
+          ctx.drawImage(cp.sp, Math.round(cp.x - cw / 2), Math.round(cp.y + cp.r - ch), Math.round(cw), ch);
+          if (ck !== 1) { ctx.globalAlpha *= 0.55; ctx.drawImage(silhouette(cp.sp, '#3c000a'), Math.round(cp.x - cw / 2), Math.round(cp.y + cp.r - ch), Math.round(cw), ch); }
+          else { ctx.fillStyle = 'rgba(60,0,10,.55)'; ctx.fillRect(Math.round(cp.x - cw / 2), Math.round(cp.y + cp.r - ch), cw, ch); }
           if (tw) ctx.restore();
         }
         ctx.globalAlpha = 1;
         for (const g of state.gibs) {
           const gy = g.gy - g.z;
           if (g.img) {
-            ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(Math.round(g.x - g.sw * 0.4), Math.round(g.gy), Math.round(g.sw * 0.8), 3);
-            ctx.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, Math.round(g.x - g.sw / 2), Math.round(gy - g.sh / 2), g.sw, g.sh);
+            const k = g.k || 1, w = g.sw * k, h = g.sh * k;
+            ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(Math.round(g.x - w * 0.4), Math.round(g.gy), Math.round(w * 0.8), 3);
+            if (k !== 1) ctx.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, g.x - w / 2, gy - h / 2, w, h);
+            else ctx.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, Math.round(g.x - g.sw / 2), Math.round(gy - g.sh / 2), g.sw, g.sh);
             continue;
           }
           const s = g.s;
@@ -5725,6 +5748,7 @@ canvas#gameCanvas{cursor:crosshair}
           const eb = state.heavy ? eyeBoost : eyeBoost * (0.7 + 0.5 * Math.sin(state.time * 3.2 + e.seed * 4)); // v17: lüktető szemfény
           for (const [ex, ey, col, s] of e._eyes) {
             ctx.fillStyle = col;
+            if (hd) { ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(ex, ey, Math.max(1, s * 0.42), 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; continue; } // HD: kerek pupilla (a fényt a hdGlow adja)
             if (!state.heavy || state.blackout > 0) { ctx.globalAlpha = eb; ctx.fillRect(ex - s * 1.6, ey - s * 1.2, s * 3.2, s * 2.4); ctx.globalAlpha = 1; }
             ctx.fillRect(ex - s / 2, ey - s / 2, s, s);
           }
@@ -6040,7 +6064,232 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.restore();
       }
 
+      // ===================== T4: HD szörnyek – rajzolt sprite-ok, báb-animáció, gore-illesztés =====================
+      // A lapos típusok képkockái a manifestből jönnek; a bábtípusok egyetlen koncepcióképét a puppetPose() mozgatja.
+      const MON_FLIP = { cyborg: { walk: 1, attack: 1, ability: 1 }, lurker: { attack: 1, ability: 1 } }; // jobbra néző rajzok: tükrözve (balra, a hős felé)
+      const MON_EYES = { // szemek helye a képkocka arányában (sötétben világítanak)
+        spitter: [[0.31, 0.43]], lurker: { walk: [[0.27, 0.1]], attack: [[0.15, 0.27]], ability: [[0.33, 0.12]] }, cyborg: { walk: [[0.35, 0.13]], attack: [[0.36, 0.13]], ability: [[0.55, 0.11]] },
+        carrier: [[0.3, 0.24]], snail: [[0.29, 0.48]], screamer: { walk: [[0.55, 0.12]], attack: [[0.54, 0.13]], ability: [[0.72, 0.17]] },
+        wraith: [[0.3, 0.25]], hound: [[0.1, 0.35]], spider: [[0.42, 0.62]], kraken: [[0.45, 0.2]], boss: [[0.17, 0.45]], tower: [[0.5, 0.2]],
+        swarmer: [[0.24, 0.4]], brute: [[0.15, 0.35]], larva: [[0.14, 0.37]], bomber: [[0.18, 0.38]], twin: [[0.1, 0.2], [0.25, 0.35]], bloat: [[0.31, 0.26]], stalker: [[0.08, 0.38]]
+      };
+      const monCache = new Map();
+      function monMeta(k) { return HD_DATA.m.monsters[k] || null; }
+      // Egy képkocka h eszköz-képpont magasan: tükrözve (ha kell), a halvány szegély-pára / pöttyök kiszűrve, gyorsítótárazva.
+      function monImg(k, anim, i, h) {
+        const r = HD.ready && HD.frame('monsters', k, anim, i); if (!r) return null;
+        h = Math.max(8, Math.round(h));
+        const key = r.join(',') + '@' + h; let cv = monCache.get(key);
+        if (cv) return cv;
+        const src = HD.scaled('monsters', k, anim, i, h); if (!src) return null;
+        HD._cache.delete(key); // a saját példányunk marad meg (nincs kétszeres memória)
+        const M = monMeta(k), flip = !!(MON_FLIP[k] && MON_FLIP[k][anim]);
+        cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
+        const x = cv.getContext('2d');
+        if (flip) { x.translate(cv.width, 0); x.scale(-1, 1); }
+        x.drawImage(src, 0, 0);
+        let x0 = 0, y0 = 0, x1 = cv.width, y1 = cv.height;
+        try { // alfa-küszöb: a kivágás maradék pára- és pötty-szegélye eltűnik, a kontúr éles marad; közben a tényleges befoglaló téglalap
+          const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data, w = cv.width;
+          let mx = w, my = cv.height, Mx = -1, My = -1;
+          for (let j = 3, p = 0; j < d.length; j += 4, p++) {
+            const a = d[j]; if (a < 40) { d[j] = 0; continue; } if (a < 120) d[j] = (a - 40) * 1.5;
+            const px = p % w, py = (p / w) | 0; if (px < mx) mx = px; if (px > Mx) Mx = px; if (py < my) my = py; if (py > My) My = py;
+          }
+          x.putImageData(im, 0, 0);
+          if (!M.puppet && Mx >= mx) { x0 = Math.max(0, mx - 1); y0 = Math.max(0, my - 1); x1 = Math.min(w, Mx + 2); y1 = Math.min(cv.height, My + 2); }
+        } catch (_) { /* tainted / régi böngésző: szűrés nélkül */ }
+        if (x0 > 0 || y0 > 0 || x1 < cv.width || y1 < cv.height) { // lapos típusok: az üres szegély levágva (kevesebb kitöltés a GPU-n)
+          const c2 = document.createElement('canvas'); c2.width = x1 - x0; c2.height = y1 - y0;
+          c2.getContext('2d').drawImage(cv, x0, y0, c2.width, c2.height, 0, 0, c2.width, c2.height); cv = c2;
+        }
+        const s = h / M.h;
+        cv._hd = 1; cv._full = h; cv._fw = M.w * s; cv._ox = x0; cv._oy = y0; cv._k = 1;
+        cv._fx = (flip ? M.w - M.foot[0] : M.foot[0]) * s - x0; cv._fy = M.foot[1] * s - y0; // talppont a (levágott) képen
+        if (monCache.size > 420) monCache.clear();
+        monCache.set(key, cv);
+        return cv;
+      }
+      const monH = e => e.hh * 2.2; // rajzolt magasság (logikai px); a hitbox nem változik
+      // Darabolás / szétloccsanás / tetem forrásképe: HD-ban a 64 px magas, lekicsinyített kép (k: logikai px / képpont)
+      function enemyGoreSprite(e) {
+        if (hdMode && HD.ready) {
+          const M = monMeta(e.typeKey), anim = monAnim(e, M), n = M ? M.frames[anim].length : 1;
+          const sp = monImg(e.typeKey, anim, M && M.puppet ? 0 : Math.floor(e.animTimer) % n, 64);
+          if (sp) { sp._k = monH(e) / sp._full; return sp; }
+        }
+        return getEnemySprite(e.typeKey, e.animFrame);
+      }
+      const _gg = { k: 1, x0: 0, y0: 0 };
+      function goreGeom(e, sp) {
+        if (sp._hd) { const k = sp._k || 1; _gg.k = k; _gg.x0 = e.x - sp._fx * k; _gg.y0 = e.y + e.foot - sp._fy * k; }
+        else { _gg.k = 1; _gg.x0 = e.x - sp.width / 2; _gg.y0 = e.y - sp.height * 0.55; }
+        return _gg;
+      }
+      // Melyik animáció szól: támadás a roncsnál / köpéskor, képesség a pillanatában, egyébként járás.
+      function monAnim(e, M) {
+        if (!M || M.puppet) return 'walk';
+        const F = M.frames;
+        if (e.abT > 0 && F.ability) return 'ability';
+        if ((e.atBar || e.atkT > 0) && F.attack) return 'attack';
+        if (e.isBoss && e.enraged && F.ability && F.ability.length > 1) return 'ability'; // feldühödött Leviathan: véres képkockák
+        return 'walk';
+      }
+      // Báb-animáció: 3 vízszintes sáv (fej, törzs, lábak). A sávok vízszintes elmozdulása a határokon folytonos (nincs varrat):
+      // band.dx = eltolás a sáv tetején (logikai px), band.rot = nyírás (px / px) a sávon belül. sx, sy, rot: az egész test a talppont körül.
+      function puppetPose(e, t) {
+        const p = e._pose || (e._pose = { sx: 1, sy: 1, rot: 0, bands: [{ y0: 0, y1: 0, dx: 0, rot: 0 }, { y0: 0, y1: 0, dx: 0, rot: 0 }, { y0: 0, y1: 0, dx: 0, rot: 0 }] });
+        const H = monH(e), st = e.animTimer * Math.PI, ss = Math.sin(st), sa = Math.abs(ss), T = state.time;
+        const atk = (e.atBar || e.atkT > 0) ? Math.max(0, Math.sin(T * 9 + e.seed)) : 0;
+        let sx = 1, sy = 1, rot = 0, d0 = 0, d1 = 0, d2 = 0, d3 = 0, b1 = 0.38, b2 = 0.68;
+        switch (e.typeKey) {
+          case 'swarmer': { // lökésszerű kúszás: a karok előrenyúlnak, a test megfeszül, a lábak kapálnak
+            const l = Math.abs(Math.sin(t * 7)); b1 = 0.45; b2 = 0.75;
+            d0 = -0.09 * H * l; d1 = -0.04 * H * l; d3 = 0.05 * H * Math.sin(t * 14);
+            sx = 1 + 0.07 * l; sy = 1 - 0.07 * l; rot = 0.03 * Math.sin(t * 3.1); break;
+          }
+          case 'brute': { // nehéz dobbantás, vállringás; ROHAM: fej leszegve előredől
+            sy = 1 - 0.04 * sa; d0 = 0.035 * H * ss; d1 = 0.02 * H * ss; d3 = -0.045 * H * ss; rot = 0.025 * ss;
+            if (e.charging > 0) { rot = -0.18; d0 -= 0.06 * H; d1 -= 0.03 * H; sx = 1.06; sy *= 0.96; d3 = 0.07 * H * Math.sin(T * 26); }
+            break;
+          }
+          case 'larva': { // ugrálás: felugráskor nyúlik és orral felfelé, földet éréskor lapul
+            const q = (t * 2.4) % 1;
+            if (q < 0.45) { const u = q / 0.45; sy = 1 + 0.16 * (e.hop || 0); sx = 1 - 0.1 * (e.hop || 0); rot = 0.28 * Math.cos(u * Math.PI); d3 = 0.08 * H * Math.cos(u * Math.PI); }
+            else { const sq = Math.sin((q - 0.45) / 0.55 * Math.PI); sy = 1 - 0.16 * sq; sx = 1 + 0.12 * sq; d0 = -0.03 * H * sq; }
+            break;
+          }
+          case 'bomber': { // szárnyrezgés: a felső sáv 30 Hz-en ±2 px; billegő repülés, lógó lábak; a roncs előtt duzzad
+            b1 = 0.4; b2 = 0.62; d0 = 2 * Math.sin(T * Math.PI * 60); rot = 0.08 * Math.sin(t * 5); d3 = 0.05 * H * Math.sin(t * 4);
+            if (e.x < getBarricadeX() + 140) { const k = 1 + 0.07 * Math.abs(Math.sin(T * 22)); sx = k; sy = k; }
+            break;
+          }
+          case 'twin': { // két fej külön imbolyog, tántorgó járás
+            b1 = 0.42; d0 = 0.05 * H * Math.sin(st + 0.6); d1 = 0.02 * H * ss; d3 = -0.035 * H * ss; sy = 1 - 0.03 * sa; rot = 0.03 * Math.sin(st * 0.5 + e.seed); break;
+          }
+          case 'bloat': { // felfúvódás (hányáskor teljes), lomha ringás
+            const inf = e.vomT > 0 ? 1 : 0.22 * (0.5 + 0.5 * Math.sin(T * 2.2 + e.seed));
+            e._inf = (e._inf || 0) + (inf - (e._inf || 0)) * Math.min(1, state.dt * 6 || 0.1);
+            sx = sy = 1 + 0.18 * e._inf; rot = 0.04 * ss; d0 = 0.025 * H * ss; d3 = -0.02 * H * ss; break;
+          }
+          case 'stalker': { // lopakodás (lapul) → megdermed (remeg) → rávetődik (megnyúlik, előredől)
+            b1 = 0.4; b2 = 0.7;
+            if (e.beh === 'lunge') { sx = 1.12; sy = 0.92; d0 = -0.1 * H; d1 = -0.05 * H; d3 = 0.04 * H; } // nincs forgatás: a rajzolt talajárnyék vízszintes marad
+            else if (e.beh === 'freeze') { d0 = 0.6 * Math.sin(T * 70); sy = 1.03; }
+            else { sy = 0.94; d0 = 0.03 * H * ss; d1 = 0.015 * H * ss; d3 = -0.045 * H * ss; }
+            break;
+          }
+          default: d0 = 0.02 * H * ss; d3 = -0.02 * H * ss;
+        }
+        if (atk) { d0 -= 0.09 * H * atk; d1 -= 0.04 * H * atk; rot -= 0.06 * atk; } // támadás: előrelendülés
+        if (e.hitFlash > 0) { d0 += 0.04 * H; d1 += 0.02 * H; } // találat: hátrarándul
+        if (e.stun > 0) { d0 = d1 = d2 = d3 = 0; rot = 0; }
+        p.sx = sx; p.sy = sy; p.rot = rot;
+        const B = p.bands, D = [d0, d1, d2, d3], Y = [0, b1, b2, 1];
+        for (let i = 0; i < 3; i++) { const b = B[i]; b.y0 = Y[i]; b.y1 = Y[i + 1]; b.dx = D[i]; b.rot = (D[i + 1] - D[i]) / Math.max(1, (Y[i + 1] - Y[i]) * H); }
+        return p;
+      }
+      // Egy kép kirajzolása az enemy aktuális elrendezésében (alap kép és a színezett sziluettek ugyanígy)
+      const _L = { img: null, W: 0, H: 0, fx: 0, fy: 0, footX: 0, footY: 0, pose: null }; // W, H: a (levágott) kép rajzolt mérete; fx, fy: talppont rajta
+      function monBlit(img) {
+        const L = _L, P = L.pose;
+        if (!P) { ctx.drawImage(img, L.footX - L.fx, L.footY - L.fy, L.W, L.H); return; }
+        ctx.save(); ctx.translate(L.footX, L.footY); if (P.rot) ctx.rotate(P.rot); ctx.scale(P.sx, P.sy);
+        if (state.heavy) ctx.drawImage(img, -L.fx, -L.fy, L.W, L.H); // nagy tömeg: egyetlen rajzolás
+        else {
+          const ih = img.height, T = -L.fy;
+          for (const b of P.bands) {
+            const Y0 = T + b.y0 * L.H, Y1 = T + b.y1 * L.H + (b.y1 < 1 ? 0.75 : 0), s0 = b.y0 * ih, s1 = Math.min(ih, b.y1 * ih + (b.y1 < 1 ? 0.75 * ih / L.H : 0));
+            ctx.save(); ctx.transform(1, 0, b.rot, 1, b.dx - b.rot * Y0, 0);
+            ctx.drawImage(img, 0, s0, img.width, s1 - s0, -L.fx, Y0, L.W, Y1 - Y0);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+      function drawEnemyHD(e) {
+        const M = monMeta(e.typeKey); if (!M) return false;
+        const H = monH(e), anim = monAnim(e, M), n = M.frames[anim].length;
+        const i = M.puppet ? 0 : (anim === 'walk' ? Math.floor(e.animTimer) : Math.floor(e.animTimer * 1.5)) % n;
+        const img = monImg(e.typeKey, anim, i, H * HD.scale); if (!img) return false;
+        const L = _L, k = H / img._full, W = img._fw * k; // W, H: a teljes képkocka rajzolt mérete
+        const bob = (e.typeKey === 'larva' && e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
+        const tw = !state.heavy && Math.sin(state.time * 31 + e.seed * 7) > 0.97 ? (e.seed % 2 > 1 ? -2 : 2) : 0; // ideges rángás
+        L.img = img; L.W = img.width * k; L.H = img.height * k; L.fx = img._fx * k; L.fy = img._fy * k; L.footX = e.x + tw; L.footY = e.y + e.foot + bob;
+        L.pose = M.puppet ? puppetPose(e, state.time + e.seed) : null;
+        const shw = Math.max(e.hw, L.W * 0.3);
+        if (state.heavy) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(e.x - shw * 0.8, e.y + e.foot - 2, shw * 1.6, 4); }
+        else ctx.drawImage(shadowSprite, e.x - shw, e.y + e.foot - 5, shw * 2, 10);
+        let alpha = Math.min(1, e.age * 2.5);
+        if (e.typeKey === 'wraith') alpha *= e.lit ? 0.95 : 0.5 + 0.2 * Math.sin(state.time * 9 + e.seed);
+        ctx.globalAlpha = alpha;
+        // lapos típusok: lélegzés (függőleges nyújtás) + enyhe előredőlés a talppont körül
+        let lean = 0;
+        const tf = !M.puppet && !state.heavy;
+        if (tf) {
+          const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.03;
+          lean = e.stun > 0 || e.isBoss ? 0 : 0.05 + 0.03 * Math.sin(e.animTimer * Math.PI * 0.5 + e.seed);
+          ctx.save(); ctx.transform(1, 0, lean, br, -lean * L.footY, L.footY * (1 - br));
+        }
+        monBlit(img);
+        const ov = (col, a) => { ctx.globalAlpha = a; monBlit(silhouette(img, col)); };
+        if (state.heavy) {
+          const c = e.hitFlash > 0 ? '#ffffff' : e.burn > 0 ? '#ff7a1a' : e.stun > 0 ? '#c7d2fe' : e.slow > 0 ? '#9be7ff' : e.acid > 0 ? '#a3e635' : e.enraged ? '#ff0011' : null;
+          if (c) ov(c, c === '#ffffff' ? 0.85 : alpha * 0.4);
+        } else {
+          if (e.burn > 0) ov('#ff7a1a', alpha * (0.3 + 0.2 * Math.sin(state.time * 20)));
+          if (e.acid > 0) ov('#a3e635', alpha * 0.28);
+          if (e.slow > 0) ov('#9be7ff', alpha * 0.4);
+          if (e.stun > 0) ov('#c7d2fe', alpha * (Math.sin(state.time * 40) > 0 ? 0.6 : 0.2));
+          if (e.buff > 0) ov('#f472b6', alpha * 0.22);
+          if (e.enraged) ov('#ff0011', 0.18 + 0.15 * Math.sin(state.time * 10));
+          if (e.hitFlash > 0) ov('#ffffff', 0.85);
+        }
+        ctx.globalAlpha = 1;
+        const dx = L.footX - (img._fx + img._ox) * k, dy = L.footY - (img._fy + img._oy) * k; // a teljes képkocka bal felső sarka
+        if (!state.heavy) {
+          if (e.hp < e.maxHp * 0.5) { // nyílt sebek: sötét, nedves lyuk, vöröses perem, csillanás
+            const bx = L.footX - L.fx, by = L.footY - L.fy, BW = L.W, BH = L.H; // sebek a test (levágott kép) arányaiban
+            const wx = bx + BW * 0.42, wy = by + BH * 0.48, r = Math.max(2.5, H * 0.05);
+            ctx.fillStyle = '#5a0a14'; ctx.beginPath(); ctx.ellipse(wx, wy, r * 1.3, r, 0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#c3182c'; ctx.beginPath(); ctx.ellipse(wx - r * 0.2, wy - r * 0.1, r * 0.75, r * 0.5, 0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,220,220,.7)'; ctx.fillRect(wx - r * 0.5, wy - r * 0.4, Math.max(1, r * 0.35), Math.max(1, r * 0.25));
+            if (e.hp < e.maxHp * 0.25) { const ux = bx + BW * 0.6, uy = by + BH * 0.32; ctx.fillStyle = '#4a0610'; ctx.beginPath(); ctx.ellipse(ux, uy, r, r * 1.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e8dcc4'; ctx.fillRect(ux - r * 0.6, uy - r * 0.15, r * 1.2, Math.max(1, r * 0.3)); }
+          }
+          drawEnemyGore(e, img, L.footX - L.fx, L.footY - L.fy, L.W, L.H);
+        }
+        if (tf) ctx.restore();
+        if (e.typeKey === 'wraith' && !e.lit) e._eyes = null;
+        else { // világító szemek: a rajz arányaiban, a régi sprite színével
+          const Q0 = MON_EYES[e.typeKey] || MON_EYES.swarmer, Q = Array.isArray(Q0) ? Q0 : (Q0[anim] || Q0.walk), q0 = e._eq || (e._eq = getEnemySprite(e.typeKey, 0).eyes[0] || [0, 0, '#ff3344', 2]);
+          const P = L.pose, ex = P ? P.bands[0].dx * 0.6 : 0;
+          const E = e._eyes || (e._eyes = []); E.length = Q.length;
+          for (let j = 0; j < Q.length; j++) { const o = E[j] || (E[j] = [0, 0, '', 0]); o[0] = dx + W * Q[j][0] + ex; o[1] = dy + H * Q[j][1]; o[2] = q0[2]; o[3] = q0[3]; }
+        }
+        if (!e.isBoss && e.hp < e.maxHp) { // lebegő életerő-csík (36 px)
+          const ratio = Math.max(0, e.hp / e.maxHp), by = L.footY - L.fy - 7;
+          ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(e.x - 18, by, 36, 4);
+          ctx.fillStyle = ratio > 0.5 ? '#ef4444' : '#f97316'; ctx.fillRect(e.x - 18, by, 36 * ratio, 4);
+        }
+        return true;
+      }
+      // Előmelegítés (HD-váltáskor, apránként): az összes képkocka a jelenlegi méretben + sziluett + 64 px-es gore-kép darabolása
+      let monWarmKey = '';
+      function monPrewarm() {
+        if (!HD.ready || !hdMode) return;
+        const wk = HD.scale.toFixed(3); if (wk === monWarmKey) return; monWarmKey = wk;
+        const jobs = [];
+        for (const k of Object.keys(ENEMY_TYPES)) {
+          const M = monMeta(k); if (!M) continue;
+          const H = getEnemySprite(k, 0).height * 0.42 * 2.2;
+          for (const a of Object.keys(M.frames)) for (let i = 0; i < M.frames[a].length; i++) jobs.push(() => { const im = monImg(k, a, i, H * HD.scale); if (im) { silhouette(im, '#ffffff'); if (a === 'walk') silhouette(im, '#ff7a1a'); } const g = monImg(k, a, i, 64); if (g) spriteChunks(g); });
+        }
+        const step = () => { if (!hdMode) { monWarmKey = ''; return; } const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 6) jobs.shift()(); if (jobs.length) setTimeout(step, 30); };
+        setTimeout(step, 50);
+      }
+
       function drawEnemy(e) {
+        if (hdMode && HD.ready && drawEnemyHD(e)) return; // T4: HD rajzolt szörnyek (LOW: a régi pixeles sprite marad)
         const sp = getEnemySprite(e.typeKey, e.animFrame);
         const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
         const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.035;
@@ -6976,7 +7225,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, damageEnemy, ENEMY_TYPES, enemyGoreSprite, puppetPose, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

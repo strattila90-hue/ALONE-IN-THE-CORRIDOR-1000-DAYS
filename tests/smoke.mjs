@@ -266,6 +266,52 @@ async function run(browser, prof) {
     return { ok: p1 && t1 === t0, info: t1 === t0 ? 'szörnyek állnak szünetben' : 'szörnyek mozognak szünet alatt' };
   });
 
+  await step('minden szörny: spawn + 1 s + damageEnemy(1e6), gibek nőnek, HD walk frame minden típusnál', async () => {
+    const e0 = errors.length;
+    await S(() => window.__c1k.setQuality('high'));
+    const pre = await S(() => {
+      const c = window.__c1k, s = c.state, keys = Object.keys(c.ENEMY_TYPES);
+      const miss = keys.filter(k => !c.HD.frame('monsters', k, 'walk', 0));
+      const mine = keys.map(k => { const e = c.spawnEnemy(k); e.x = s.width * 0.7; return e; });
+      window.__t4 = mine; return { n: keys.length, miss, dmg: typeof c.damageEnemy };
+    });
+    await sleep(1000);
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, g0 = s.gibs.length + (s.corpses ? s.corpses.length : 0);
+      let dead = 0; for (const e of window.__t4) if (e.hp > 0 && s.enemies.includes(e)) { c.damageEnemy(e, 1e6); dead++; }
+      return { dead, g0, g1: s.gibs.length + (s.corpses ? s.corpses.length : 0), hd: c.useHD() };
+    });
+    await sleep(300);
+    await shot('6a_all_monsters');
+    await S(() => window.__c1k.setQuality('auto'));
+    const errs = errors.slice(e0);
+    return { ok: pre.dmg === 'function' && pre.miss.length === 0 && r.g1 > r.g0 && errs.length === 0,
+      info: `${pre.n} típus, damageEnemy=${pre.dmg}, hiányzó frame: ${pre.miss.join(',') || '-'}, megölve ${r.dead}, gib ${r.g0}->${r.g1}, useHD=${r.hd}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('darabolás: swarmer + spitter dismember() HD módban hiba nélkül', async () => {
+    const e0 = errors.length;
+    await S(() => window.__c1k.setQuality('high'));
+    await sleep(300); // a render a következő képkockán vált HD-re
+    const r = await S(() => {
+      const c = window.__c1k, out = [], R = Math.random;
+      // determinisztikus: a véletlen 0.1 -> lefejezés (swarmer), 0.1 majd 0.9 -> kettéhasadás (spitter)
+      for (const [k, seq] of [['swarmer', [0.1]], ['spitter', [0.1, 0.9]]]) {
+        const e = c.spawnEnemy(k); e.x = c.state.width * 0.6; c.state.gibs.length = 0;
+        const sp = c.enemyGoreSprite ? c.enemyGoreSprite(e) : c.getEnemySprite(k, 0);
+        let n = 0; Math.random = () => (n < seq.length ? seq[n++] : seq[seq.length - 1]);
+        try { const res = c.dismember(e, sp, 1, '#7a1f2b'); Math.random = R; const hdG = c.state.gibs.filter(g => g.img && g.img._hd).length; out.push(`${k} ${res ? 'darabolva' : 'NEM'} gib=${c.state.gibs.length} hd=${hdG}` + (res && hdG ? '' : ' :HIBA')); }
+        catch (err) { Math.random = R; out.push(k + ': ' + err.message); }
+        c.state.enemies.splice(c.state.enemies.indexOf(e), 1);
+      }
+      Math.random = R;
+      return { out, hd: c.useHD(), gs: typeof c.enemyGoreSprite };
+    });
+    await sleep(200);
+    await S(() => window.__c1k.setQuality('auto'));
+    const errs = errors.slice(e0);
+    return { ok: errs.length === 0 && r.gs === 'function' && !r.out.some(s => /:/.test(s)), info: `${r.out.join('; ')} useHD=${r.hd} enemyGoreSprite=${r.gs}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+
   await step('low mód: 3 s játék hiba nélkül, useHD() hamis', async () => {
     const e0 = errors.length;
     await S(() => window.__c1k.setQuality('low'));
