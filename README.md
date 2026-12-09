@@ -60,7 +60,8 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 - **Gyors bolt:** bal oldalt a fegyverlista egy érintéses vásárlással, jobb oldalt a kiválasztott fegyver adatai és fejlesztései. Gyors fejlesztés (a legolcsóbb következő szint), a MESTER fegyvereknek 50 szintes TÚLTÖLTÉS (szintenként +4% sebzés).
 - **Pajzs alakú gombok:** a bolt fejlesztés-gombjai és fülei, valamint a harci gombok (AUTO, FEGYVER, GRÁNÁT, ADRENALIN, ÉPÍT, RAKÉTA) maguk is pajzsok, vastag kontúros, kétszínű piktogramokkal.
 - **Világító lövedékek:** minden fegyver lövedékének saját színű fényudvara van, ami a sötétben is bevilágítja a környezetét. A félelem-rendszer és a sötétség megmaradt.
-- **Boss-érkezés:** amikor a Leviathan megjelenik, a kisebb szörnyek megdermednek és elhallgatnak. Csak a boss lépteit és hörgését hallani. Ha a boss meghal, a többiek egyszerre rohamoznak.
+- **Boss-érkezés:** amikor a Leviathan megjelenik, a kisebb szörnyek elhallgatnak, és visszahúzódnak a sötétbe a képernyő jobb szélén túlra. Csak a boss lépteit és hörgését hallani. Ha a boss meghal, vagy 60 másodperc eltelik, a többiek egyszerre rohamoznak.
+- **Tiszta harci képernyő:** kevesebb felirat (az FPS-mérő alapból ki van kapcsolva, az irányítás-tipp csak az első 3 játékban jelenik meg, a napló kicsi, alul látszik), a kombó a jobb felső sarokban, telefonon kisebb pajzsgombok névfelirat nélkül.
 - **Rakéta-sorozatvető:** a roncs rakteréből indul (RAKÉTA gomb vagy `R`, 45 mp töltés). 12 rakéta repül fel az űrbe, majd felülről csapódik a szörnyekbe.
 
 ## Roncs-bástya (v19)

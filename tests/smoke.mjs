@@ -292,7 +292,7 @@ async function run(browser, prof) {
     await S(() => { window.__c1k.state.autoFire = true; });
     return { ok: r.hp <= 0 && r.n === 0, info: `swarmer HP ${Math.round(r.hp)}, maradt akna: ${r.n}` };
   });
-  await step('v20 főellenség-csend: a kisebbek megdermednek, nincs új szörny; a boss halálakor rohamoznak', async () => {
+  await step('v20 főellenség-csend: a kisebbek visszahúzódnak és várnak, nincs új szörny; 60 mp után vagy a boss halálakor rohamoznak', async () => {
     await S(() => { const c = window.__c1k, s = c.state; s.autoFire = false; for (const e of s.enemies) e.hp = 0; s.enemies = []; s.traps = []; s.barricadeHp = s.barricadeMaxHp;
       window.__mins = []; for (let i = 0; i < 4; i++) { const e = c.spawnEnemy('swarmer'); e.x = s.width * 0.55 + i * 40; e.hp = e.maxHp = 1e6; window.__mins.push(e); }
       const b = c.spawnEnemy('boss'); b.x = s.width - 60; b.hp = b.maxHp = 1e7; window.__boss = b; });
@@ -301,11 +301,14 @@ async function run(browser, prof) {
     await sleep(1500);
     const r = await S(() => { const s = window.__c1k.state; return { hush: !!s.hush, held: window.__mins.every(e => e.held), x: window.__mins.map(e => e.x), n: s.enemies.length }; });
     const still = r.x.every((x, i) => x >= x1[i] - 6); // balra (a roncs felé) nem léptek: séta 1,5 s alatt ≥ 90 px lenne; a tornyok/robbanások csak jobbra lökik
+    const back = r.x.some((x, i) => x > x1[i] + 20); // visszahúzódnak a jobb szélre (nem állnak beragadva)
+    // időkorlát: 60 mp után a raj akkor is támad, és a csend nem indul újra ugyanarra a bossra
+    const rt = await S(() => { const s = window.__c1k.state; s.hushT = s.time - 61; return new Promise(res => setTimeout(() => res({ hush: !!s.hush, fr: window.__mins.every(e => e.frenzy > 0 && !e.held) }), 400)); });
     await S(() => { window.__boss.hp = 0; });
     await sleep(400);
     const r2 = await S(() => ({ hush: !!window.__c1k.state.hush, fr: window.__mins.every(e => e.frenzy > 0) }));
     await S(() => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.autoFire = true; });
-    return { ok: r.hush && r.held && still && r.n === 5 && !r2.hush && r2.fr, info: `csend: ${r.hush}, dermedt: ${r.held && still}, szörnyek: ${r.n}, a boss halála után roham: ${r2.fr}` };
+    return { ok: r.hush && r.held && still && back && r.n === 5 && !rt.hush && rt.fr && !r2.hush && r2.fr, info: `csend: ${r.hush}, dermedt: ${r.held && still}, visszahúzódtak: ${back}, 60 mp után támadnak: ${!rt.hush && rt.fr}, szörnyek: ${r.n}, a boss halála után roham: ${r2.fr}` };
   });
   await step('v20 rakéta-sorozatvető: töltődik, R/gomb indítja, a raktér kinyílik, a rakéták becsapódnak, újratöltés', async () => {
     const b0 = await S(() => { const r = document.getElementById('btn-salvo').getBoundingClientRect(); return { w: r.width, h: r.height, vis: getComputedStyle(document.getElementById('btn-salvo')).display !== 'none' }; });

@@ -1343,6 +1343,34 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 #btn-build > .ic.shi,#btn-salvo > .ic.shi{font-size:34px !important}
 #btn-salvo:not(.ready) > .ic.shi{opacity:.6;filter:grayscale(.6) drop-shadow(0 2px 0 rgba(0,0,0,.65))}
 @media (max-height:500px){#left-action-pad .ico-pad .pi .ic.shi{font-size:27px !important}#menu-modal .up-btn .ui .ic.shi{font-size:32px !important}#menu-modal .tab-btn .ti .ic.shi{font-size:26px !important}}
+/* ===== v20 tiszta harci képernyő: kevesebb felirat, kisebb gombok, a napló felül, a kombó a sarokban ===== */
+#story-line{top:auto !important;bottom:max(10px,env(safe-area-inset-bottom)) !important;font-size:12px !important;padding:4px 12px !important;background:rgba(10,4,4,.55) !important;border-color:rgba(0,0,0,.4) !important;box-shadow:none !important;opacity:0;max-width:min(560px,60vw) !important}
+#story-line.show{opacity:.85 !important}
+#touch-hint{top:auto !important;bottom:34%}
+#desktop-hint{opacity:0;transition:opacity .8s;pointer-events:none}
+#desktop-hint.show{opacity:1}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#story-line{bottom:auto !important;top:58px !important}}
+#touch-hint span{font-size:11px;padding:4px 8px;background:rgba(10,6,4,.5)}
+#joy-base{opacity:.35}
+#joy-base.floating{opacity:.9}
+#combo-box{left:auto !important;right:max(10px,env(safe-area-inset-right)) !important;top:auto !important;bottom:48% !important;text-align:right !important;transform-origin:right center !important;opacity:0}
+#combo-box.show{opacity:.85}
+@media (max-height:500px){
+  #combo-box{bottom:auto !important;top:58px !important;right:max(8px,env(safe-area-inset-right)) !important}
+  #combo-count{font-size:20px !important;text-shadow:2px 2px 0 #7a1018,3px 3px 0 #000 !important}
+  #combo-name{font-size:13px !important;letter-spacing:.1em !important}
+  #combo-box .combo-track{width:90px;margin-left:auto}
+  #left-action-pad{top:auto !important;bottom:max(8px,env(safe-area-inset-bottom));gap:5px !important}
+  #left-action-pad .ico-pad.shb{width:50px !important;height:56px !important;padding:2px 3px 10px !important;opacity:.9}
+  #left-action-pad .ico-pad.shb .pn{display:none !important}
+  #left-action-pad .ico-pad .pi .ic.shi{font-size:23px !important}
+  #left-action-pad .ico-pad .ps{font-size:12px !important}
+  #left-action-pad .ico-pad canvas{width:34px !important;height:11px !important}
+  #btn-build.shb,#btn-salvo.shb{width:52px !important;height:58px !important;padding-bottom:10px !important;font-size:12px !important}
+  #btn-build.shb > .ic.shi,#btn-salvo.shb > .ic.shi{font-size:26px !important}
+  #btn-salvo.shb{bottom:78px !important}
+  #joy-base{left:max(66px,env(safe-area-inset-left)) !important}
+}
 /* ===== v20: a pajzs MAGA a gomb ===== */
 #menu-modal .tab-btn.shb,#menu-modal .up-btn.shb,#left-action-pad .ico-pad.shb,#btn-build.shb,#btn-salvo.shb,.shb{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;outline:0 !important;clip-path:none !important;position:relative;isolation:isolate;overflow:visible !important;
   --c1:#5a1a12;--c2:#1c0605;--fr:url(#g-frame);--in:#5dff8f}
@@ -3673,6 +3701,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       const SETTINGS_KEY = 'c1k_settings';
       const settings = { scares: true, shake: true, vibrate: true, muted: false, autoDefault: Boolean(window.matchMedia && window.matchMedia('(pointer:coarse)').matches), fps: true, quality: 'auto', dry: 'fast' };
       try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (_) {}
+      // v20 tiszta képernyő: az FPS-mérő alapból rejtve (a Beállításokban bekapcsolható) – egyszeri átállás a régi alapértékről
+      if (!settings.uiClean) { settings.fps = false; settings.uiClean = 1; try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
       function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (err) { Dbg.report('E400', err && err.message); } }
       function buzz(ms) { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} } }
 
@@ -3804,7 +3834,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
-        state.hush = false; state.salvo = null;
+        state.hush = false; state.hushOver = null; state.salvo = null;
         Object.assign(state, { fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0 });
         releaseAllFire();
         state.autoFire = Boolean(settings.autoDefault); syncAutoBtn();
@@ -3816,7 +3846,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         document.getElementById('boss-hud').classList.remove('active');
         AudioEngine.init();
         const th = document.getElementById('touch-hint');
-        if (th) { th.classList.add('show'); clearTimeout(resetGame._th); resetGame._th = setTimeout(() => th.classList.remove('show'), 5500); }
+        // v20: az irányítás-tipp csak az első 3 játékban jelenik meg, röviden
+        let hintN = 0; try { hintN = +localStorage.getItem('c1k_hints') || 0; localStorage.setItem('c1k_hints', hintN + 1); } catch (_) {}
+        if (th && hintN < 3) { th.classList.add('show'); clearTimeout(resetGame._th); resetGame._th = setTimeout(() => th.classList.remove('show'), 4000); }
+        const dh = document.getElementById('desktop-hint'); // a billentyű-súgó is csak az első játékokban, 10 mp-ig
+        if (dh) { dh.classList.toggle('show', hintN < 3); clearTimeout(resetGame._dh); if (hintN < 3) resetGame._dh = setTimeout(() => dh.classList.remove('show'), 10000); }
         showWaveBanner('1. NAP // A RAJ KÖZELEDIK'); showStory(0); stripSig = '';
         updateHud();
       }
@@ -4348,7 +4382,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function showStory(i) {
         const el = document.getElementById('story-line'); if (!el) return;
         el.textContent = i < STORY.length ? STORY[i] : `${i + 1}. NAP: A számolás értelmét veszti. A raj nem.`;
-        el.classList.add('show'); state.storyTimer = 6;
+        el.classList.add('show'); state.storyTimer = 4.5;
       }
       function bark(kind, force) {
         if (!force && state.barkCd > 0) return;
@@ -5211,7 +5245,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function startHush() {
         state.hush = true; state.hushT = state.time;
         AudioEngine.silence = Math.max(AudioEngine.silence || 0, 1.5);
-        addFloatingText(state.width * 0.6, floorTopY() + 70, '…A RAJ ELNÉMULT…', '#a8b3a8', 3, 15, 8);
+        addFloatingText(state.width * 0.6, floorTopY() + 70, '…A RAJ A SÖTÉTBE HÚZÓDOTT…', '#a8b3a8', 3, 15, 8);
       }
       function endHush(charge) {
         state.hush = false;
@@ -5475,8 +5509,10 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         // v14: késői napokon magasabb plafon – 20. napon már ~140 szörny lehet egyszerre a pályán
         const cap = state.wave < 8 ? Math.min(64, 10 + state.wave * 3) : Math.min(200, 34 + (state.wave - 8) * 9);
         // v20: főellenség-csend – amíg a Leviathan él, a kisebbek megdermednek, nem jön új szörny; halálakor egyszerre rohamoznak
-        const bossNow = state.enemies.some(e => e.isBoss && e.hp > 0);
-        if (bossNow && !state.hush) startHush(); else if (!bossNow && state.hush) endHush(true);
+        // a csend legfeljebb 60 mp-ig tart, utána a raj akkor is támad, ha a Leviathan még él (nem ragad be semmi)
+        const bossE = state.enemies.find(e => e.isBoss && e.hp > 0);
+        if (bossE && !state.hush && state.hushOver !== bossE) startHush();
+        else if (state.hush && (!bossE || state.time - state.hushT > 60)) { if (bossE) state.hushOver = bossE; endHush(true); }
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0 && state.enemies.length < cap && !state.hush) {
           const t = pickEnemyTypeForWave();
@@ -5580,9 +5616,14 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           if (e.twBurst > 0 && (e.twBurst -= dt) <= 0) { parasiteBurst(e); if (e.hp <= 0) continue; }
           if (!state.heavy) goreEnemy(e, dt);
           if (e.frenzy > 0) e.frenzy -= dt;
-          if (state.hush && !e.isBoss && !e.hushFree) { // v20: dermedten, némán várnak (csak alig rándulnak)
+          if (state.hush && !e.isBoss && !e.hushFree && (e.onDeck || e.climb > 0)) e.hushFree = true; // a fedélzeten lévők tovább harcolnak
+          if (state.hush && !e.isBoss && !e.hushFree) { // v20: némán visszahúzódnak a sötétbe a jobb szélen túlra, és ott várnak
             e.held = true; e.atBar = false;
-            e.animTimer += dt * 0.12; e.animFrame = Math.floor(e.animTimer) % 4;
+            if (e.hushOff == null) e.hushOff = Math.random() * 50;
+            const hx = state.width + e.hw + 14 + e.hushOff;
+            const back = e.x < hx ? Math.min(hx - e.x, e.speed * 0.85 * dt) : 0;
+            e.x += back;
+            e.animTimer += dt * (back > 0 ? e.speed / 22 : 0.12); e.animFrame = Math.floor(e.animTimer) % 4;
             if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
             continue;
           }
@@ -8343,7 +8384,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function updatePerfUi() {
         if (fpsEl) {
           fpsEl.style.display = settings.fps ? '' : 'none';
-          if (settings.fps) {
+          { // a szöveg rejtve is frissül (hibakereső, teszt)
             fpsEl.textContent = `${state.fps} FPS · ${Dbg.ms.toFixed(1)} ms`;
             fpsEl.className = state.fps >= 50 ? 'good' : state.fps >= 30 ? 'mid' : 'bad';
             const errs = Dbg.log.filter(x => x.code[0] === 'E').length;
