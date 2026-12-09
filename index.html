@@ -1343,6 +1343,59 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 #btn-build > .ic.shi,#btn-salvo > .ic.shi{font-size:34px !important}
 #btn-salvo:not(.ready) > .ic.shi{opacity:.6;filter:grayscale(.6) drop-shadow(0 2px 0 rgba(0,0,0,.65))}
 @media (max-height:500px){#left-action-pad .ico-pad .pi .ic.shi{font-size:27px !important}#menu-modal .up-btn .ui .ic.shi{font-size:32px !important}#menu-modal .tab-btn .ti .ic.shi{font-size:26px !important}}
+/* ===== v20: a pajzs MAGA a gomb ===== */
+#menu-modal .tab-btn.shb,#menu-modal .up-btn.shb,#left-action-pad .ico-pad.shb,#btn-build.shb,#btn-salvo.shb,.shb{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;outline:0 !important;clip-path:none !important;position:relative;isolation:isolate;overflow:visible !important;
+  --c1:#5a1a12;--c2:#1c0605;--fr:url(#g-frame);--in:#5dff8f}
+.shb > *{position:relative;z-index:1}
+#btn-build.shb,#btn-salvo.shb{position:fixed}
+.shb > .shb-bg{position:absolute !important;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.75)) drop-shadow(0 0 8px var(--gl,rgba(225,29,42,.25)))}
+.shb-bg .s1{stop-color:var(--c1)}.shb-bg .s2{stop-color:var(--c2)}
+.shb-bg .o{stroke:var(--fr);stroke-width:3.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.shb-bg .g{fill:url(#g-shb-gloss);stroke:none}
+.shb-bg .i{fill:none;stroke:var(--in);stroke-opacity:.35;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.shb .ic.shi{filter:drop-shadow(0 2px 0 rgba(0,0,0,.7))}
+.shb:active,.shb.pressed{filter:brightness(1.3)}
+/* bolt: széles címer-gombok, az ár a pajzs csúcsában */
+#menu-modal .up-btn.shb{min-height:86px !important;padding:9px 14px 30px !important;--gl:rgba(225,29,42,.28)}
+#menu-modal .up-btn.shb .uc{position:absolute !important;left:50%;bottom:9px;transform:translateX(-50%);white-space:nowrap}
+#menu-modal .up-btn.shb .ulv{grid-row:3}
+#menu-modal .up-btn.shb.quick:not(:disabled){--c1:#a8650c;--c2:#3a2004;--gl:rgba(245,158,11,.4)}
+#menu-modal .up-btn.shb.ovr:not(:disabled){--c1:#6d28d9;--c2:#1e0a3c;--gl:rgba(139,92,246,.45);--in:#c4b5fd}
+#menu-modal .up-btn.shb.max{--c1:#7a4a0a;--c2:#1f1203;--fr:url(#g-frame-gold);--in:#fde68a;--gl:rgba(250,204,21,.35)}
+#menu-modal .up-btn.shb:disabled:not(.max){--c1:#2c2420;--c2:#120d0b;--fr:#6b5f57;--in:#a8a29e;--gl:transparent;filter:none}
+#menu-modal .up-btn.shb:disabled:not(.max) .ic.shi{filter:grayscale(.7) brightness(.8)}
+#menu-modal .tab-btn.shb{min-height:56px !important;padding:6px 18px 16px !important;--c1:#3a1f17;--c2:#140806;--gl:transparent}
+#menu-modal .tab-btn.shb.active{--c1:#c0121e;--c2:#4a0408;--in:#fecaca;--gl:rgba(225,29,42,.55)}
+/* harci gombok: álló pajzsok, a funkció színével */
+#left-action-pad .ico-pad.shb{height:78px !important;padding:3px 4px 13px !important;justify-content:center;--c1:#475569;--c2:#151c29}
+#left-action-pad .ico-pad.shb:active,#left-action-pad .ico-pad.shb.pressed{transform:translateY(3px) scale(.92) !important}
+#btn-autofire.shb{--c1:#4b5563;--c2:#111827}
+#btn-autofire.shb.active{--c1:#0d9467 !important;--c2:#03382a !important;--gl:rgba(16,185,129,.75)}
+#btn-switch-weap.shb{--c1:#b45309;--c2:#3a1803;--gl:rgba(245,158,11,.45)}
+#btn-grenade.shb{--c1:#4d7c0f;--c2:#1a2e05;--gl:rgba(132,204,22,.4)}
+#btn-adren.shb{--c1:#a16207;--c2:#3b2304;--gl:rgba(234,179,8,.4)}
+#btn-grenade.shb.ready,#btn-adren.shb.ready,#btn-salvo.shb.ready{animation:v20shglow .9s ease-in-out infinite !important}
+@keyframes v20shglow{50%{--gl:rgba(255,240,140,.95)}}
+@property --gl{syntax:'<color>';inherits:true;initial-value:transparent}
+#btn-build.shb,#btn-salvo.shb{height:76px;padding:2px 2px 14px}
+#btn-build.shb{--c1:#b45309;--c2:#421f04;--gl:rgba(245,158,11,.45)}
+#btn-build.shb.active{--c1:#16a34a;--c2:#052e16;--in:#bbf7d0;--gl:rgba(74,222,128,.6)}
+#btn-salvo.shb{bottom:96px;--c1:#3f3f46;--c2:#121214;--gl:transparent}
+#btn-salvo.shb.ready{--c1:#dc2626;--c2:#450a0a;--gl:rgba(253,230,138,.8)}
+#btn-salvo.shb.busy{--c1:#b45309;--c2:#2a1003}
+#btn-salvo.shb .sv-ring{inset:0;border-radius:0;padding:0;-webkit-mask:none;mask:none;z-index:0;
+  clip-path:polygon(50% 2%,96% 12%,96% 50%,92% 66%,82% 79%,68% 90%,50% 98%,32% 90%,18% 79%,8% 66%,4% 50%,4% 12%);
+  background:linear-gradient(to top,rgba(245,158,11,.42) calc(var(--p)*1%),transparent 0) !important}
+#btn-salvo.shb.ready .sv-ring{background:none !important}
+@media (hover:hover) and (pointer:fine){#btn-salvo.shb{bottom:174px}}
+@media (max-height:500px){
+  #left-action-pad .ico-pad.shb{height:66px !important;padding-bottom:11px !important}
+  #menu-modal .up-btn.shb{min-height:78px !important;padding:7px 12px 27px !important}
+  #menu-modal .up-btn.shb .uc{bottom:7px}
+  #menu-modal .tab-btn.shb{min-height:48px !important;padding:4px 14px 13px !important}
+  #btn-build.shb,#btn-salvo.shb{height:68px;padding-bottom:12px}
+  #btn-salvo.shb{bottom:92px}
+}
 </style>
 </head>
 <body>
@@ -1377,7 +1430,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
     <symbol id="i-phone" viewBox="0 0 48 48"><rect x="11" y="3" width="26" height="42" rx="5" fill="#475569"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke-width="7"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke="#4ade80" stroke-width="3.5"/></symbol>
     <symbol id="i-zin" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M20 12v16M12 20h16" fill="none" stroke-width="4"/></symbol>
     <symbol id="i-zout" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M12 20h16" fill="none" stroke-width="4"/></symbol>
-    <defs><linearGradient id="g-frame" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs>
+    <defs><linearGradient id="g-frame" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#be123c"/></linearGradient><linearGradient id="g-frame-gold" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></linearGradient><linearGradient id="g-shb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".38" stop-color="#fff" stop-opacity=".04"/><stop offset=".39" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
     <symbol id="i-frame" viewBox="0 0 48 48"><path d="M24 2.6 L43 9.2 V23 C43 35 35 42.6 24 46 C13 42.6 5 35 5 23 V9.2 Z" fill="#160d0a" fill-opacity=".72" stroke="url(#g-frame)" stroke-width="3.6" stroke-linejoin="round"/><path d="M24 7.4 L38.8 12.6 V23 C38.8 32 33.4 38 24 41.4" fill="none" stroke="#5dff8f" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/></symbol>
     <symbol id="i-sh-rate" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M28 4 L10 28 H22 L17 45 L38 19 H26 L32 4 Z" fill="#f4efe4"/><path d="M27 10 L17 25 H25" fill="none" stroke="#f59e0b" stroke-width="3.2"/></g></symbol>
     <symbol id="i-sh-dmg" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 3 L28.5 15 L41 11 L34 21.5 L45 27 L32.5 30 L35 43 L24 35.5 L13 43 L15.5 30 L3 27 L14 21.5 L7 11 L19.5 15 Z" fill="#f4efe4"/><circle cx="24" cy="24" r="6.5" fill="#ef4444"/></g></symbol>
@@ -4098,19 +4151,38 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           const name = (u.getAttribute('href') || '').replace('#i-', '');
           const sh = name.startsWith('sh-') ? name : (SH_MAP[name] ? 'sh-' + SH_MAP[name] : null);
           svg.setAttribute('viewBox', '0 0 48 48'); svg.classList.add('shi');
-          const f = document.createElementNS(NS, 'use'); f.setAttribute('href', '#i-frame'); f.setAttribute('width', '48'); f.setAttribute('height', '48');
-          svg.insertBefore(f, u);
           if (sh) { u.setAttribute('href', '#i-' + sh); u.setAttribute('width', '48'); u.setAttribute('height', '48'); }
-          else { u.setAttribute('x', '11'); u.setAttribute('y', '9'); u.setAttribute('width', '26'); u.setAttribute('height', '26'); }
         }
+      }
+      // A pajzs maga a gomb: nyújtható SVG-pajzs a gomb hátterében (saját gradienssel, ami a gomb --c1/--c2 színét veszi át),
+      // a régi téglalap-háttér eltűnik. TALL = álló pajzs (harci gombok), WIDE = széles címer (bolt).
+      const SHB_PATH = {
+        tall: 'M50 2 L96 12 V50 C96 74 77 89 50 98 C23 89 4 74 4 50 V12 Z',
+        wide: 'M8 3 H92 L97 10 V58 C97 72 80 84 50 97 C20 84 3 72 3 58 V10 Z'
+      };
+      let shbN = 0;
+      function shieldBtn(b, shape) {
+        if (!b || b.querySelector(':scope > .shb-bg')) return;
+        const id = 'shb-g' + (++shbN), d = SHB_PATH[shape];
+        b.classList.add('shb', 'shb-' + shape);
+        for (const n of [...b.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'shb-t'; n.replaceWith(sp); sp.appendChild(n); } // szabad szöveg a pajzs fölé
+        b.insertAdjacentHTML('afterbegin', `<svg class="shb-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><path class="o" d="${d}" fill="url(#${id})"/><path class="g" d="${d}"/><path class="i" d="${d}" transform="translate(50 50) scale(.84 .82) translate(-50 -50)"/></svg>`);
+      }
+      function shieldBtns(root) {
+        if (!root) return;
+        root.querySelectorAll('.up-btn').forEach(b => shieldBtn(b, 'wide'));
       }
       function shieldifyAll() {
         shieldify(document.querySelector('.tab-bar') || document.getElementById('menu-modal'), '.tab-btn .ti svg.ic');
         shieldify(document.getElementById('left-action-pad'), '.ico-pad .pi svg.ic');
         shieldify(document, '#btn-build > svg.ic, #btn-salvo > svg.ic');
         shieldify(document.getElementById('modal-items'), '.ui svg.ic');
+        document.querySelectorAll('#menu-modal .tab-btn').forEach(b => shieldBtn(b, 'wide'));
+        document.querySelectorAll('#left-action-pad .ico-pad').forEach(b => shieldBtn(b, 'tall'));
+        shieldBtn(document.getElementById('btn-build'), 'tall'); shieldBtn(document.getElementById('btn-salvo'), 'tall');
+        shieldBtns(document.getElementById('modal-items'));
       }
-      { const mi = document.getElementById('modal-items'); if (mi && window.MutationObserver) new MutationObserver(() => shieldify(mi, '.ui svg.ic')).observe(mi, { childList: true, subtree: true }); }
+      { const mi = document.getElementById('modal-items'); if (mi && window.MutationObserver) new MutationObserver(() => { shieldify(mi, '.ui svg.ic'); shieldBtns(mi); }).observe(mi, { childList: true, subtree: true }); }
       setTimeout(shieldifyAll, 0);
       function syncBuildBtn() { const b = document.getElementById('btn-build'); if (b) { b.classList.toggle('active', !!state.buildMode); const s2 = document.getElementById('ps-build'); if (s2) s2.textContent = state.buildMode ? 'KÉSZ' : 'ÉPÍT'; } }
       function toggleBuild() {
