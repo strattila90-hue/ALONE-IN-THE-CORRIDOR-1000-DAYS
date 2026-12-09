@@ -304,6 +304,9 @@ GATE = {
     'cylinder': dict(src='gate_cylinder.png', height=200),
     'lever_base': dict(src='gate_lever_base.png', height=104),
     'lever_rod': dict(src='gate_lever_rod.png', height=120),
+    'shaft': dict(src='gate_shaft.png', height=170),
+    'ceiling': dict(src='gate_ceiling.png', height=64),
+    'mount_base': dict(src='gate_mount_base.png', height=36),
 }
 
 CONFIG = {

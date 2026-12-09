@@ -100,7 +100,7 @@ class Canvas:
         self.img.alpha_composite(Image.composite(band, Image.new('RGBA', self.img.size, (0, 0, 0, 0)), mask))
         self.rect(ix0, iy0, ix1, iy0 + max(1, hh * 0.12), (255, 226, 120))  # felső csillanás
 
-    def finish(self, seed, grime=0.22, wear=True):
+    def finish(self, seed, grime=0.22, wear=True, vgrad=0.18):
         """Kosz + kopás (zajmaszk), a végén kicsinyítés élsimítva."""
         im = self.img
         W, H = im.size
@@ -111,7 +111,7 @@ class Canvas:
         lum = 1.0 - grime * (n - 0.5) * 1.2 - grime * 0.6 * np.clip(n2 - 0.62, 0, 1) * 2.5
         # alul sötétebb (kosz, víz felcsapódása), enyhe zöldes árnyalat
         yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-        lum = lum * (1 - 0.18 * yy ** 2)
+        lum = lum * (1 - vgrad * yy ** 2)
         rgb = rgb * lum[..., None]
         if wear:  # rozsdafoltok a kopott helyeken (a körvonalat nem érintik)
             m = (np.clip(n2 - 0.7, 0, 1) * 3.2)[..., None] * (a[..., :3].sum(-1, keepdims=True) > 90)
@@ -243,7 +243,87 @@ def lever_rod(w=64, h=230, seed=71):
     return c.finish(seed, grime=0.1, wear=False)
 
 
+def ibeam_v(c, x0, x1, h):
+    """Függőleges I-gerenda (oldalnézet): két csillanó perem, sötétebb gerinc, szegecsek."""
+    w = x1 - x0
+    c.rect(x0, 0, x1, h, K)
+    c.rect(x0 + 4, -2, x0 + w * 0.28, h + 2, STEEL_L)
+    c.rect(x0 + 4, -2, x0 + 9, h + 2, STEEL_H)
+    c.rect(x0 + w * 0.28, -2, x1 - w * 0.28, h + 2, STEEL_D)
+    c.rect(x1 - w * 0.28, -2, x1 - 4, h + 2, STEEL)
+    c.rect(x0 + w * 0.28 - 2, -2, x0 + w * 0.28 + 2, h + 2, K)
+    c.rect(x1 - w * 0.28 - 2, -2, x1 - w * 0.28 + 2, h + 2, K)
+    for y in range(24, h, 64):
+        c.rivet(x0 + w * 0.15, y, 5)
+        c.rivet(x1 - w * 0.15, y, 5)
+
+
+def shaft(w=520, h=320, seed=81):
+    """Függőlegesen ismételhető tartóakna-szakasz: két I-oszlop, X-merevítés, vízszintes heveder, csőköteg."""
+    c = Canvas(w, h, seed)
+    cw = 74
+    # X-merevítés (vastag laposvas körvonallal) – a két oszlop között
+    for (xa, ya, xb, yb) in ((cw, 30, w - cw, h - 4), (w - cw, 30, cw, h - 4)):
+        c.line([(xa, ya), (xb, yb)], K, 26)
+        c.line([(xa, ya), (xb, yb)], STEEL_D, 16)
+        c.line([(xa, ya - 4), (xb, yb - 4)], STEEL, 6)
+    c.ell(w / 2 - 22, (h + 26) / 2 - 22, w / 2 + 22, (h + 26) / 2 + 22, K)        # csomólemez a kereszteződésben
+    c.ell(w / 2 - 16, (h + 26) / 2 - 16, w / 2 + 16, (h + 26) / 2 + 16, STEEL_L)
+    c.rivet(w / 2, (h + 26) / 2, 6)
+    # hidraulikus csőköteg középen (a fejrész hengereihez fut le)
+    for px, col in ((w / 2 - 34, (58, 66, 72)), (w / 2 + 34, (58, 66, 72))):
+        c.rect(px - 11, 0, px + 11, h, K)
+        c.rect(px - 7, 0, px + 7, h, col)
+        c.rect(px - 7, 0, px - 3, h, STEEL_H)
+    for y in (h * 0.25, h * 0.75):
+        c.plate(w / 2 - 56, y - 9, w / 2 + 56, y + 9, ow=4, lit=0.2, shade=0.25)
+    # vízszintes heveder a szakasz tetején
+    c.plate(cw - 6, 0, w - cw + 6, 30, ow=5, lit=0.06, shade=0.06)
+    for x in range(cw + 20, w - cw - 10, 46):
+        c.rivet(x, 15, 5)
+    ibeam_v(c, 0, cw, h)
+    ibeam_v(c, w - cw, w, h)
+    return c.finish(seed, grime=0.2, vgrad=0)  # ismételhető: nincs függőleges sötétedés
+
+
+def ceiling(w=1100, h=130, seed=91):
+    """Mennyezeti fő tartógerenda (vízszintes I-gerenda) könnyítő furatokkal."""
+    c = Canvas(w, h, seed)
+    c.rect(0, 0, w, h, K)
+    c.rect(0, 0, w, 26, STEEL)                              # felső perem
+    c.rect(0, 22, w, 26, STEEL_D)
+    c.rect(0, 30, w, h - 34, STEEL_D)                       # gerinc
+    c.rect(0, 30, w, 36, STEEL)
+    c.rect(0, h - 30, w, h - 4, STEEL_L)                    # alsó perem (alulról megvilágítva)
+    c.rect(0, h - 30, w, h - 25, STEEL_H)
+    for x in range(70, w - 40, 140):                        # könnyítő furatok + merevítő bordák
+        c.ell(x - 26, 44, x + 26, h - 44, K)
+        c.ell(x - 20, 50, x + 20, h - 50, (12, 15, 16))
+        c.rect(x + 66, 30, x + 74, h - 30, K)
+        c.rect(x + 68, 30, x + 72, h - 30, STEEL)
+    for x in range(20, w, 40):
+        c.rivet(x, 13, 4.5)
+        c.rivet(x + 20, h - 16, 4.5)
+    return c.finish(seed, grime=0.2)
+
+
+def mount_base(w=600, h=70, seed=97):
+    """Talpperem: az akna csavarozott csatlakozása a kapu fejrészéhez."""
+    c = Canvas(w, h, seed)
+    c.poly([(40, 0), (w - 40, 0), (w, h), (0, h)], K)
+    c.poly([(46, 6), (w - 46, 6), (w - 8, h - 6), (8, h - 6)], STEEL)
+    c.poly([(46, 6), (w - 46, 6), (w - 52, 16), (52, 16)], STEEL_H)
+    c.rect(8, h - 18, w - 8, h - 6, STEEL_D)
+    for x in range(70, w - 60, 52):
+        c.ell(x - 8, 26, x + 8, 42, K)                      # hatlapfejű csavarok
+        c.ell(x - 5, 29, x + 5, 39, STEEL_L)
+    return c.finish(seed, grime=0.18)
+
+
 PARTS = {
+    'gate_shaft.png': shaft,
+    'gate_ceiling.png': ceiling,
+    'gate_mount_base.png': mount_base,
     'gate_pillar.png': pillar,
     'gate_header.png': header,
     'gate_sill.png': sill,

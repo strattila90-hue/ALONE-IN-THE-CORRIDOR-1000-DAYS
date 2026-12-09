@@ -547,7 +547,7 @@ async function run(browser, prof) {
     const btn = await S(() => { const b = document.getElementById('btn-seal'); return !!b && getComputedStyle(b).display !== 'none'; });
     await S(() => window.__c1k.leverPull());
     const open = await until(o => o.ph === 'defend' && o.door > 0.95, 6000);
-    await S(() => window.__c1k.leverPull());
+    await S(() => { const c = window.__c1k; c.state.player.x = c.gateGeom().leverX; c.leverPull(); }); // a visszalökés elvihette a kar mellől
     const shut = await until(o => o.door < 0.01, 8000);
     const ok = adv.ph === 'advance' && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
     return { ok, info: `kar-gomb ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
@@ -574,8 +574,9 @@ async function runEarly(browser, prof) {
     await page.click('#btn-start');
     await page.waitForFunction(() => window.__c1k && window.__c1k.state.running, null, { timeout: 8000 });
     await page.waitForFunction(() => window.__c1k.state.enemies.length > 0, null, { timeout: 20000 });
+    const n0 = await page.evaluate(() => window.__c1k.state.enemies.length); // v22.3: a nagyított világban az automatatűz gyorsan lelövi őket
     await sleep(600);
-    const pre = await page.evaluate(() => ({ ready: window.__c1k.HD.ready, hd: window.__c1k.useHD(), n: window.__c1k.state.enemies.length, sp: window.__c1k.getEnemySprite(window.__c1k.state.enemies[0].typeKey, 0) instanceof HTMLCanvasElement }));
+    const pre = await page.evaluate(n0 => { const c = window.__c1k, e0 = c.state.enemies[0]; return { ready: c.HD.ready, hd: c.useHD(), n: Math.max(n0, c.state.enemies.length), sp: c.getEnemySprite(e0 ? e0.typeKey : 'swarmer', 0) instanceof HTMLCanvasElement }; }, n0);
     await page.screenshot({ path: path.join(SHOT_DIR, `test_${prof.name}_0_early.png`) }).catch(() => {});
     await page.waitForFunction(() => window.__c1k.HD.ready && window.__c1k.useHD(), null, { timeout: 12000 });
     await sleep(800);
