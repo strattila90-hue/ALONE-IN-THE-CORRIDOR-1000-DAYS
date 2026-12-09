@@ -549,9 +549,13 @@ async function run(browser, prof) {
     const until = async (cond, ms) => { const t0 = Date.now(); let o; while (Date.now() - t0 < ms) { o = await st(); if (cond(o)) return o; await sleep(150); } return o; };
     const a = await st();
     await S(() => window.__c1k.endDay());
-    const adv = await until(o => o.ph === 'advance', 12000);
+    const adv0 = await until(o => o.ph === 'advance', 12000);
+    // v22.8: az úton kóborlók/lesek vannak – előbb látszaniuk kell, és el kell zárniuk a kijáratot; a teszt aztán lelövi őket
     await S(() => window.__c1k.state.keys.add('KeyD'));
+    const adv = await (async () => { const t0 = Date.now(); let r; while (Date.now() - t0 < 6000) { r = await S(() => { const c = window.__c1k, s = c.state; return { n: s.enemies.filter(e => e.adv && e.hp > 0).length, x: s.player.x, w: s.width }; }); if (r.n > 0 && r.x > r.w - 120) break; await sleep(150); } return r; })();
+    await S(() => { const c = window.__c1k; c.__advK = setInterval(() => { for (const e of c.state.enemies) if (e.adv && e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); });
     const arr = await until(o => o.ph === 'arrive', 20000);
+    await S(() => clearInterval(window.__c1k.__advK));
     await until(o => Math.abs(o.x - o.lx) < 50, 8000);
     await S(() => window.__c1k.state.keys.delete('KeyD'));
     const btn = await S(() => { const b = document.getElementById('btn-seal'); return !!b && getComputedStyle(b).display !== 'none'; });
@@ -559,8 +563,20 @@ async function run(browser, prof) {
     const open = await until(o => o.ph === 'defend' && o.door > 0.95, 6000);
     await S(() => { const c = window.__c1k; c.state.player.x = c.gateGeom().leverX; c.leverPull(); }); // a visszalökés elvihette a kar mellől
     const shut = await until(o => o.door < 0.01, 8000);
-    const ok = adv.ph === 'advance' && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
-    return { ok, info: `kar-gomb ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
+    const ok = adv0.ph === 'advance' && adv.n > 0 && adv.x <= adv.w - 59 && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
+    return { ok, info: `út: ${adv.n} szörny, megállt ${Math.round(adv.x)}/${Math.round(adv.w)}, kar-gomb ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
+  });
+  await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
+    const r = await S(async () => {
+      const c = window.__c1k, s = c.state, res = [];
+      for (const id of ['pipe_shotgun', 'plasma_cannon']) { if (!s.unlockedWeapons.includes(id)) s.unlockedWeapons.push(id); c.selectWeapon(id); s.fireCooldown = 0; s.weaponHeat = 0; const n0 = s.casings.length; c.fireWeapon(); res.push({ fl: s.mzFx && s.mzFx.F.fl, cas: s.casings.length - n0, kick: s.gunKick }); }
+      c.selectWeapon('pipe_shotgun'); s.fireCooldown = 0; c.fireWeapon();
+      await new Promise(r => setTimeout(r, 1500));
+      const landed = s.casings.filter(q => q.bounce >= 3).length;
+      return { res, landed, err: s.errors ? s.errors.length : 0 };
+    });
+    const ok = r.res[0].fl === 'cone' && r.res[0].cas === 1 && r.res[0].kick > 0.2 && r.res[1].fl === 'ring' && r.res[1].cas === 0 && r.landed >= 1;
+    return { ok, info: JSON.stringify(r) };
   });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {

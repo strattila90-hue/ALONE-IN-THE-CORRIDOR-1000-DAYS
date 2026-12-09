@@ -115,3 +115,18 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Gate HP ×5:** `GATE_HP_MULT = 5`, `hitBarrier(dmg)` (on gate days the damage is divided by `barMult()`), HUD and shop show the 5× value; the wreck on day 1 is unchanged.
   - **Continuous swarm:** while waiting at the closed gate (`arrive`, before the lever) monsters keep coming (slower trickle, cap `10 + 2×day`) and pound on the gate; during the day they come whether the gate is open or closed.
   - **Lifelike sounds:** `MON_VOICES` – every monster type has its own idle / attack / hurt / death voice (chitter, shriek, moan, servo, buzz, gurgle, growl layers via `AudioEngine.osc/chitter/shriekV/hissV/moanV/servoV/buzzV`), placed in stereo and quieter with distance (`monVoice(e, kind)`, per type+kind time limit); with no monster on screen, distant calls come from the dark. `weaponTail(id)` adds a realistic tail per weapon class (`W_TAIL`: corridor echo, casing ping, shotgun shell drop, pneumatic hiss, capacitor whine, rail recharge, heavy rumble, wet gurgle). Debug: `__c1k.AudioEngine`, `__c1k.MON_VOICES`.
+- v22.8 (owner requests):
+  - **Advance encounters:** the road between gates is not an empty walk. `advStart()` builds the events when the `advance` phase begins, and `advUpdate(dt)` runs them:
+    - wanderers come out of the dark on the right;
+    - from day 2, vent drops: a ceiling grate bulges and drips blood for 1.6 s, then monsters fall with `dropZ`;
+    - from day 3, an ambush (`‼ LES!`, frenzied pack, fear +14, possible jump scare) when the hero steps past the gate;
+    - from day 6 / day 9, an extra vent / wanderer group.
+    - Monsters spawned here carry `e.adv`. While any is alive the exit stays shut (`pl.x ≤ width − 150`, blinking "TISZTÍTSD MEG AZ UTAT!").
+    - `drawAdvFx` draws the vent grates. `setPhase` clears `state.adv`.
+  - **Weapon visuals:** `WFX` per weapon class (same classes as `W_TAIL`, plus `flame`). `weaponFx()` on every shot:
+    - muzzle flash style: star / cone / ring / line / back(blast) / puff / splat / flame, drawn by `drawMuzzleFx` in the gun's rotated space;
+    - recoil: `state.gunKick` raises the barrel and `state.gunBack` pulls it back, decayed in `updateWeaponFx`;
+    - smoke, rocket backblast, energy vent steam;
+    - casings (`state.casings`: brass / shotgun shell / spent energy cell) fly out, spin, bounce three times on the floor and stay for a few seconds (cap 44, 14 when heavy).
+    - `impactFx(p, e)` on projectile hits: blood spray in the shot direction plus a spark for bullets, nails, harpoons and saws; a color ring with sparks and steam for plasma and pulse; a green splash for bio.
+  - Smoke: the "1000 ajtó" step checks that road monsters appear and block the exit, then kills them; new step "fegyver-látvány (v22.8)".

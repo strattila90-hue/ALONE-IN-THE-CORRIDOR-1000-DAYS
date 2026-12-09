@@ -1844,7 +1844,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v22.7';
+      const GAME_VERSION = 'v22.8';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -3943,6 +3943,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         shakeTime: 0,
         shakeIntensity: 0,
         gunRecoilX: 0,
+        casings: [], gunKick: 0, gunBack: 0, mzFx: null,
         autoFire: false,
         firingManual: false,
         keys: new Set(),
@@ -4092,6 +4093,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.shakeTime = 0;
         state.shakeIntensity = 0;
         state.gunRecoilX = 0;
+        state.casings.length = 0; state.gunKick = 0; state.gunBack = 0; state.mzFx = null;
         state.projectiles = [];
         state.enemyProjectiles = [];
         state.enemies = [];
@@ -4152,7 +4154,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function onDefend() { return !state.phase || state.phase === 'defend'; }
       function laneFootY() { return Math.round(state.height * 0.755); } // az egyetlen sáv: a járópadló teteje
       function heroFloorY() { return laneFootY() - 32; }
-      function setPhase(p) { state.phase = p; state.phaseT = state.time; if (!PH_DECK[p] || state.gate > 0) exitBuild(); syncSealBtn(); }
+      function setPhase(p) { if (p !== 'advance') state.adv = null; state.phase = p; state.phaseT = state.time; if (!PH_DECK[p] || state.gate > 0) exitBuild(); syncSealBtn(); }
       function dayCleared() {
         if (!onDefend()) return;
         setPhase('clear'); state.surgeQueue.length = 0; exitBuild();
@@ -4234,7 +4236,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function flipShot() { flipCv.width = buf.width; flipCv.height = buf.height; flipx.drawImage(buf, 0, 0); state.flipT = state.time; }
       function newScreen() {
         flipShot(); clearDecals();
-        state.corpses.length = 0; state.gibs.length = 0; state.acidPools.length = 0; state.firePools.length = 0; state.particles.length = 0;
+        state.corpses.length = 0; state.casings.length = 0; state.gibs.length = 0; state.acidPools.length = 0; state.firePools.length = 0; state.particles.length = 0;
         for (const pk of state.pickups) collectPickupQuiet(pk); state.pickups.length = 0;
         state.enemies.length = 0; state.enemyProjectiles.length = 0; state.projectiles.length = 0;
       }
@@ -4318,13 +4320,84 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         else if (state.gate > 0 && p === 'advance' && (state.door || 0) < 0.7) maxX = G.x0 - 16; // csak nyitott kapun át
         const minX = state.gate > 0 ? 18 : bx + 30;
         pl.x = Math.max(minX, Math.min(maxX, pl.x + ix * spd * dt));
+        if (p === 'advance' && advFoes()) pl.x = Math.min(pl.x, state.width - 150); // v22.8: amíg él az úton szörny, nem lehet továbbmenni
         if (p === 'advance' && pl.x > state.width - 26) arriveAtGate();
         return Math.abs(ix) > 0.08;
+      }
+      // ===================== v22.8: ELŐRENYOMULÁS – az út a kapuk között nem üres séta =====================
+      // Kóborlók a sötétből, szellőzőből lezuhanó lények (előtte dübörgés, csöpögő vér a rácsból), és lesből támadás,
+      // amikor a katona átlépi a kaput. A napokkal több és erősebb; a következő kapuhoz csak megtisztított úton lehet menni.
+      function advStart() {
+        const d = state.wave, ev = [];
+        ev.push({ k: 'wander', at: 0.5, n: Math.min(4, 1 + (d >> 2)) });
+        if (d >= 2) ev.push({ k: 'vent', at: 2.2 + Math.random() * 2, n: Math.min(4, 1 + (d >> 2)) });
+        if (d >= 3) ev.push({ k: 'ambush', at: -1, n: Math.min(5, 2 + (d >> 3)) });
+        if (d >= 6 && Math.random() < 0.6) ev.push({ k: 'vent', at: 6 + Math.random() * 3, n: 2 + (d >> 4) });
+        if (d >= 9 && Math.random() < 0.5) ev.push({ k: 'wander', at: 9, n: 2 + (d >> 3) });
+        state.adv = { t: 0, ev, vents: [], warned: 0 };
+      }
+      function advFoes() { return state.enemies.some(e => e.hp > 0 && e.adv); }
+      function advSpawn(n, pool, place) {
+        for (let i = 0; i < n; i++) { const e = spawnEnemy(pool ? pool[(Math.random() * pool.length) | 0] : pickEnemyTypeForWave()); e.adv = true; if (place) place(e, i); }
+      }
+      function advUpdate(dt) {
+        const A = state.adv; if (!A) return;
+        A.t += dt;
+        const pl = state.player, w = state.width, G = gateGeom();
+        const passed = state.gate > 0 ? pl.x > G.x1 + 30 : pl.x > w * 0.5;
+        for (const ev of A.ev) {
+          if (ev.done) continue;
+          if (ev.k === 'wander' && A.t >= ev.at) { // a jobb szél sötétjéből, lassan, szétszórva
+            ev.done = 1; advSpawn(ev.n, null, (e, i) => { e.x = w + 30 + i * 70; e.speed *= 0.75; });
+            AudioEngine.monVoice(state.enemies[state.enemies.length - 1], 'idle');
+          } else if (ev.k === 'vent' && A.t >= ev.at) { // szellőző: 1,6 s dübörgés és csöpögés, aztán kiesnek
+            ev.done = 1;
+            const x = Math.min(w - 50, pl.x + 110 + Math.random() * 150);
+            A.vents.push({ x, t: 1.6, n: ev.n, done: 0 });
+            AudioEngine.metalGroan(); AudioEngine.knock && AudioEngine.knock();
+            addFloatingText(Math.min(x, w - 130), state.height * 0.2, 'KAPARÁS A SZELLŐZŐBEN', '#fca5a5', 1.4, 13);
+          } else if (ev.k === 'ambush' && passed) { // les: kirontanak a sötétből, közvetlenül előtte
+            ev.done = 1;
+            const pool = state.wave >= 8 ? ['stalker', 'hound', 'swarmer'] : ['stalker', 'swarmer', 'lurker'];
+            advSpawn(ev.n, pool, (e, i) => { e.x = Math.min(w - 20, pl.x + 150 + i * 34); e.age = 0.4; e.hop = 1; e.frenzy = 2.5; });
+            showWaveBanner('‼ LES! A SÖTÉTBŐL!'); triggerShake(7, 0.35); AudioEngine.stinger(0.9);
+            AudioEngine.monVoice(state.enemies[state.enemies.length - 1], 'atk');
+            state.fear = Math.min(100, state.fear + 14); bark('fear', true);
+            if (settings.scares && state.scareCd <= 0 && Math.random() < 0.3) triggerJumpScare(state.enemies[state.enemies.length - 1].typeKey);
+          }
+        }
+        for (const v of A.vents) {
+          if (v.done) continue;
+          v.t -= dt;
+          if (Math.random() < dt * 14 && state.particles.length < pCap()) state.particles.push({ x: v.x + (Math.random() - 0.5) * 16, y: state.height * 0.135, vx: 0, vy: 30, life: 1.4, maxLife: 1.4, color: Math.random() < 0.7 ? '#8a0f1c' : '#5a5f56', size: 2 + Math.random() * 2, gravity: 320 });
+          if (v.t <= 0) {
+            v.done = 1; AudioEngine.playSplat(true); AudioEngine.metalGroan(); triggerShake(4, 0.25);
+            const pool = state.wave >= 7 ? ['swarmer', 'spider', 'stalker'] : ['swarmer', 'larva', 'stalker'];
+            advSpawn(v.n, pool, (e, k) => { e.x = Math.min(w - 20, v.x + (k - v.n / 2) * 22); e.dropZ = Math.max(60, laneFootY() - state.height * 0.08) + k * 14; e.age = 0.3; });
+            spawnGibs({ x: v.x, y: state.height * 0.14, radius: 12, hh: 40, foot: 10 }, state.heavy ? 2 : 6, '#8a0f1c');
+          }
+        }
+      }
+      function drawAdvFx(w, h) { // a szellőzőrács a mennyezeten: kidudorodik és remeg a kiesés előtt, utána szakadt lyuk
+        const A = state.adv; if (!A) return;
+        for (const v of A.vents) {
+          const y = h * 0.12, sh = v.done ? 0 : (Math.random() - 0.5) * 3 * (1 - Math.max(0, v.t) / 1.6) * 2;
+          ctx.fillStyle = '#070809'; ctx.fillRect(v.x - 26, y - 6, 52, 14);
+          if (v.done) { ctx.fillStyle = '#000'; ctx.fillRect(v.x - 20, y - 2, 40, 10); ctx.strokeStyle = '#5b5f62'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(v.x - 18, y + 8); ctx.lineTo(v.x - 8, y + 22); ctx.stroke(); continue; }
+          const bulge = (1 - Math.max(0, v.t) / 1.6) * 6;
+          ctx.fillStyle = '#3d4246'; ctx.fillRect(v.x - 22 + sh, y - 3 + bulge * 0.3, 44, 8 + bulge);
+          ctx.fillStyle = '#16191b'; for (let i = 0; i < 6; i++) ctx.fillRect(v.x - 19 + i * 7 + sh, y - 1 + bulge * 0.3, 3, 4 + bulge);
+        }
+        if (state.phase === 'advance' && advFoes() && state.player.x > w * 0.62) { // a kijárat előtt: előbb meg kell tisztítani az utat
+          ctx.font = 'bold 15px "Audiowide", monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = `rgba(255,90,100,${0.6 + 0.4 * Math.sin(state.time * 6)})`; ctx.fillText('TISZTÍTSD MEG AZ UTAT!', w * 0.5, h * 0.36); ctx.textAlign = 'left';
+        }
       }
       function phaseUpdate(dt) {
         updateDoor(dt);
         const p = state.phase; if (!p || p === 'defend') { syncSealBtn(); return; }
         const t = state.time - state.phaseT;
+        if (p === 'advance') { if (!state.adv) advStart(); advUpdate(dt); }
         if (p === 'clear') {
           let alive = 0;
           for (const e of state.enemies) if (e.hp > 0) { alive++; if (t > 20 && !e.isBoss && !e.onDeck && !(e.climb > 0)) e.flee = true; }
@@ -4526,6 +4599,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       }
       function drawPhaseFx(w, h) {
         const p = state.phase;
+        drawAdvFx(w, h);
         if (p === 'advance' && (state.gate === 0 || (state.door || 0) > 0.7)) { // irányjelző a jobb szélen
           const pulse = 0.55 + 0.45 * Math.sin(state.time * 5), cy = laneFootY() - 40;
           ctx.fillStyle = `rgba(255,190,60,${0.35 + 0.5 * pulse})`;
@@ -5587,6 +5661,144 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         return clamp(Math.atan2(best.y - p.y, best.x - p.x), AIM_MIN, AIM_MAX);
       }
 
+      // ===================== v22.8: FEGYVER-LÁTVÁNY – torkolattűz, hüvely, visszarúgás, becsapódás fegyverosztályonként =====================
+      // Az osztály ugyanaz, mint a hangnál (W_TAIL): lőporos pisztoly/gépfegyver, sörétes, pneumatikus, energia, sín, nehéz energia,
+      // robbanófej, bio, láng. A hüvelyek fizikával kirepülnek, pattognak a padlón és egy darabig ott maradnak.
+      const WFX = {
+        gun:    { cas: 'brass', fl: 'star',  dur: 0.07, kick: 0.2,  back: 7,   smoke: 3 },
+        auto:   { cas: 'brass', fl: 'star',  dur: 0.05, kick: 0.05, back: 2.5, smoke: 1 },
+        shell:  { cas: 'shell', fl: 'cone',  dur: 0.09, kick: 0.3,  back: 9,   smoke: 5 },
+        pneu:   { cas: null,    fl: 'puff',  dur: 0.14, kick: 0.07, back: 3,   smoke: 0 },
+        eauto:  { cas: null,    fl: 'ring',  dur: 0.06, kick: 0.03, back: 1.5, smoke: 0, vent: 1 },
+        energy: { cas: null,    fl: 'ring',  dur: 0.11, kick: 0.1,  back: 4,   smoke: 0, vent: 1 },
+        rail:   { cas: 'cell',  fl: 'line',  dur: 0.13, kick: 0.17, back: 8,   smoke: 0, vent: 1 },
+        heavyE: { cas: 'cell',  fl: 'ring',  dur: 0.16, kick: 0.24, back: 10,  smoke: 0, vent: 1 },
+        boom:   { cas: null,    fl: 'back',  dur: 0.13, kick: 0.2,  back: 8,   smoke: 6 },
+        wet:    { cas: null,    fl: 'splat', dur: 0.1,  kick: 0.12, back: 5,   smoke: 0 },
+        flame:  { cas: null,    fl: 'flame', dur: 0.08, kick: 0.01, back: 0.8, smoke: 0 }
+      };
+      function wfxOf(id) { return WFX[id === 'flamethrower' ? 'flame' : (W_TAIL[id] || 'gun')]; }
+      function weaponFx(w, m, aim) {
+        const F = wfxOf(w.id), pl = state.player;
+        state.mzFx = { F, t: state.time, col: w.color || '#ffc060', seed: Math.random() * 6.283 };
+        state.gunKick = Math.min(0.42, (state.gunKick || 0) * 0.5 + F.kick);
+        state.gunBack = Math.min(12, (state.gunBack || 0) * 0.5 + F.back);
+        const cap = state.heavy ? 14 : 44;
+        const ex = pl.x + (m.x - pl.x) * 0.45, ey = m.y + 3 * Z;
+        if (F.cas && state.casings.length < cap) {
+          state.casings.push({ x: ex, y: ey, vx: -(40 + Math.random() * 70) * Math.cos(aim) - 20, vy: -(170 + Math.random() * 110), r: Math.random() * 6, vr: (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 16), k: F.cas, col: w.color, life: F.cas === 'cell' ? 1.6 : 6, bounce: 0, fy: pl.y + 32 + (Math.random() - 0.5) * 4 });
+        } else if (F.cas && state.casings.length) { const c = state.casings.shift(); c.x = ex; c.y = ey; c.vy = -200; c.vx = -60; c.life = 4; c.bounce = 0; c.k = F.cas; state.casings.push(c); }
+        if (!state.heavy && state.particles.length < pCap() * 0.7) {
+          for (let k = 0; k < F.smoke; k++) state.particles.push({ x: m.x + Math.cos(aim) * 6, y: m.y + Math.sin(aim) * 6, vx: Math.cos(aim) * (30 + Math.random() * 50) + (Math.random() - 0.5) * 20, vy: Math.sin(aim) * 30 - 15 - Math.random() * 25, life: 0.6 + Math.random() * 0.4, maxLife: 1, color: Math.random() < 0.5 ? '#6b6f6a' : '#4a4d4b', size: 3 + Math.random() * 3, gravity: -30 });
+          if (F.fl === 'back') { // hátsó lángcsóva a rakétavetőknél
+            const bx = pl.x - Math.cos(aim) * 18, by = m.y - Math.sin(aim) * 18;
+            for (let k = 0; k < 7; k++) state.particles.push({ x: bx, y: by, vx: -Math.cos(aim) * (120 + Math.random() * 160) + (Math.random() - 0.5) * 60, vy: -Math.sin(aim) * 120 + (Math.random() - 0.5) * 60, life: 0.35, maxLife: 0.35, color: k & 1 ? '#fb923c' : '#9ca3af', size: 4 + Math.random() * 3, glow: !(k & 1) ? false : true });
+            addLight(bx, by, 90, 0.08);
+          }
+          if (F.vent && state.weaponHeat > 45 && Math.random() < 0.35) state.particles.push({ x: ex, y: ey - 4, vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 30, life: 0.7, maxLife: 0.7, color: '#d1d5db', size: 3, gravity: -40 });
+        }
+      }
+      function updateWeaponFx(dt) {
+        state.gunKick = (state.gunKick || 0) * Math.pow(0.0004, dt);
+        state.gunBack = (state.gunBack || 0) * Math.pow(0.0006, dt);
+        const cs = state.casings;
+        for (let i = cs.length - 1; i >= 0; i--) {
+          const c = cs[i];
+          if ((c.life -= dt) <= 0) { cs.splice(i, 1); continue; }
+          if (c.bounce < 3) {
+            c.vy += 950 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt;
+            if (c.y >= c.fy) { c.y = c.fy; c.bounce++; c.vy = -Math.abs(c.vy) * 0.38; c.vx *= 0.55; c.vr *= 0.5; if (c.bounce >= 3 || Math.abs(c.vy) < 30) { c.bounce = 3; c.r = Math.round(c.r / Math.PI) * Math.PI + (Math.random() - 0.5) * 0.4; } }
+          }
+        }
+      }
+      function drawCasings() {
+        const cs = state.casings; if (!cs.length) return;
+        const z = Z;
+        for (const c of cs) {
+          const a = Math.min(1, c.life / 0.8), fresh = c.bounce < 3;
+          ctx.save(); ctx.globalAlpha = a; ctx.translate(c.x, c.y - (c.bounce >= 3 ? 1.2 * z : 0)); ctx.rotate(c.r);
+          if (c.k === 'brass') {
+            const L = 3.6 * z, W = 1.5 * z;
+            ctx.fillStyle = '#1a1208'; ctx.fillRect(-L / 2 - 0.6, -W / 2 - 0.6, L + 1.2, W + 1.2);
+            ctx.fillStyle = '#c99a2e'; ctx.fillRect(-L / 2, -W / 2, L, W);
+            ctx.fillStyle = fresh ? '#fff1b8' : '#e8c46a'; ctx.fillRect(-L / 2, -W / 2, L, W * 0.35);
+            ctx.fillStyle = '#8a6418'; ctx.fillRect(L / 2 - L * 0.18, -W / 2, L * 0.18, W);
+          } else if (c.k === 'shell') {
+            const L = 5.4 * z, W = 2.4 * z;
+            ctx.fillStyle = '#140808'; ctx.fillRect(-L / 2 - 0.7, -W / 2 - 0.7, L + 1.4, W + 1.4);
+            ctx.fillStyle = '#9b1c1c'; ctx.fillRect(-L / 2, -W / 2, L * 0.72, W);
+            ctx.fillStyle = '#d4a53a'; ctx.fillRect(-L / 2 + L * 0.72, -W / 2, L * 0.28, W);
+            ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-L / 2, -W / 2, L, W * 0.3);
+          } else { // kiégett energiacella: halványuló izzással
+            const L = 4.4 * z, W = 2.4 * z;
+            ctx.fillStyle = '#0b0f14'; ctx.fillRect(-L / 2 - 0.7, -W / 2 - 0.7, L + 1.4, W + 1.4);
+            ctx.fillStyle = '#3b4652'; ctx.fillRect(-L / 2, -W / 2, L, W);
+            ctx.globalAlpha = a * Math.min(1, c.life / 1.6); ctx.fillStyle = c.col || '#7dd3fc'; ctx.fillRect(-L / 2 + L * 0.2, -W / 2 + W * 0.25, L * 0.6, W * 0.5);
+          }
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+      // Torkolattűz a fegyver forgatott terében (mx, my = a cső vége), s = a fegyver magassága
+      function drawMuzzleFx(mx, my, s) {
+        const M = state.mzFx; if (!M) return;
+        const u = (state.time - M.t) / M.F.dur; if (u < 0 || u > 1) return;
+        const k = 1 - u, col = M.col, rnd = (i) => 0.65 + 0.35 * Math.sin(M.seed * (i + 1) * 3.7);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const fl = M.F.fl;
+        if (fl === 'star' || fl === 'back' || fl === 'cone') {
+          const len = s * (fl === 'cone' ? 1.7 : fl === 'back' ? 1.3 : 1.05) * (0.7 + 0.3 * k), spread = fl === 'cone' ? 0.5 : 0.28;
+          ctx.globalAlpha = 0.9 * k;
+          ctx.fillStyle = '#ff8a1c'; ctx.beginPath(); ctx.moveTo(mx, my - s * 0.22);
+          const n = fl === 'cone' ? 7 : 5;
+          for (let i = 0; i <= n; i++) { const a = -spread + (2 * spread) * i / n, r = len * (i % 2 ? 0.55 : 1) * rnd(i); ctx.lineTo(mx + Math.cos(a) * r, my + Math.sin(a) * r); }
+          ctx.lineTo(mx, my + s * 0.22); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.ellipse(mx + len * 0.25, my, len * 0.32, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(mx + len * 0.1, my, len * 0.14, s * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+          // oldalra kicsapó lángnyelvek (csőszájfék)
+          ctx.globalAlpha = 0.7 * k; ctx.fillStyle = '#ffb347';
+          for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(mx + 2, my); ctx.lineTo(mx + len * 0.12, my + sg * s * 0.55 * rnd(sg + 3)); ctx.lineTo(mx + len * 0.2, my); ctx.closePath(); ctx.fill(); }
+        } else if (fl === 'ring') {
+          const r = s * (0.35 + 0.9 * u);
+          ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, s * 0.14 * k);
+          ctx.beginPath(); ctx.ellipse(mx + s * 0.2, my, r * 0.45, r, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(mx + s * 0.35, my, s * 0.6 * k, s * 0.28 * k, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mx + s * 0.15, my, s * 0.16 * k + 1, 0, Math.PI * 2); ctx.fill();
+        } else if (fl === 'line') {
+          ctx.globalAlpha = k; ctx.strokeStyle = col; ctx.lineWidth = s * 0.3 * k + 1; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + s * 5, my); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.1 * k + 0.6; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + s * 4, my); ctx.stroke();
+          for (const sg of [-1, 1]) { ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(mx + s * 0.4, my); ctx.lineTo(mx + s * 0.9, my + sg * s * 0.7 * k); ctx.stroke(); }
+        } else if (fl === 'puff') {
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.55 * k; ctx.fillStyle = '#e5e7eb';
+          for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(mx + s * (0.2 + i * 0.3) * (0.6 + u), my + (i - 1) * s * 0.18 * (0.5 + u), s * (0.22 + 0.25 * u) * rnd(i), 0, Math.PI * 2); ctx.fill(); }
+        } else if (fl === 'splat') {
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.9 * k; ctx.fillStyle = col;
+          for (let i = 0; i < 5; i++) { const a = (rnd(i) - 0.82) * 1.8; ctx.beginPath(); ctx.arc(mx + Math.cos(a) * s * (0.3 + 1.2 * u) * rnd(i + 2), my + Math.sin(a) * s * (0.3 + 1.2 * u), s * 0.14 * (1.2 - u), 0, Math.PI * 2); ctx.fill(); }
+        } else if (fl === 'flame') {
+          ctx.globalAlpha = 0.85 * k; ctx.fillStyle = '#ff7a18'; ctx.beginPath(); ctx.ellipse(mx + s * 0.4, my, s * 0.55, s * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#9ecbff'; ctx.beginPath(); ctx.ellipse(mx + s * 0.08, my, s * 0.14, s * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Becsapódás: a lövedék fajtája szerint vérpermet a lövés irányában, szikra, égésnyom-gyűrű, bioloccs
+      function impactFx(p, e) {
+        if (state.heavy && Math.random() < 0.6) return;
+        if (state.particles.length > pCap() * 0.75) return;
+        const k = p.kind, x = p.x, y = p.y, dir = Math.atan2(p.vy || 0, p.vx || 1), bc = bloodOf(e);
+        if (k === 'flame') return;
+        if (k === 'plasma' || k === 'pulse' || k === 'bolt') {
+          state.rings.push({ x, y, r: 3, max: 18 + (p.damage || 20) * 0.12, life: 0.18, maxLife: 0.18, color: p.color || '#7dd3fc' });
+          spawnParticles(x, y, 5, p.color || '#7dd3fc', 60, 220, 0.2, 2, { glow: true });
+          for (let i = 0; i < 2; i++) state.particles.push({ x, y, vx: (Math.random() - 0.5) * 30, vy: -30 - Math.random() * 30, life: 0.6, maxLife: 0.6, color: '#9ca3af', size: 3, gravity: -30 });
+          return;
+        }
+        if (k === 'bio') { for (let i = 0; i < 6; i++) { const a = dir + Math.PI + (Math.random() - 0.5) * 2.2, sp = 60 + Math.random() * 160; state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 0.5, maxLife: 0.5, color: Math.random() < 0.6 ? '#84cc16' : '#365314', size: 2 + Math.random() * 3, gravity: 600 }); } return; }
+        // golyó / szög / szigony / fűrész: kilépő vérpermet a lövés irányában + belépő szikra
+        const n = k === 'saw' || k === 'harpoon' ? 9 : 5;
+        for (let i = 0; i < n; i++) { const a = dir + (Math.random() - 0.5) * 0.9, sp = 120 + Math.random() * 220; state.particles.push({ x: x + Math.cos(dir) * 4, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, life: 0.45, maxLife: 0.45, color: Math.random() < 0.75 ? bc : '#3a0a10', size: 2 + Math.random() * 2.5, gravity: 700 }); }
+        if (Math.random() < 0.5) state.particles.push({ x, y, vx: -Math.cos(dir) * 90, vy: -40, life: 0.12, maxLife: 0.12, color: '#fff3c4', size: 2, glow: true });
+      }
       function fireWeapon() {
         if (!state.running || state.paused || state.gameOver || state.devouring) return;
         if (state.fireCooldown > 0) return;
@@ -5608,9 +5820,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const tremble = state.fear > 70 ? (state.fear - 70) * 0.004 : 0;
         const aim = state.aimAngle + (Math.random() - 0.5) * tremble;
         addLight(mx, my, 80 + Math.min(120, w.damage * 0.5), 0.07);
-        if (['pipe_shotgun', 'smg_9mm', 'minigun', 'nail_gun', 'pulse_rifle'].includes(w.id)) {
-          state.particles.push({ x: state.player.x + 10, y: state.player.y - 8, vx: -30 - Math.random() * 45, vy: -95 - Math.random() * 60, life: 0.55, maxLife: 0.55, color: w.id === 'nail_gun' ? '#cbd5e1' : '#facc15', size: 3, gravity: 420 });
-        }
+        weaponFx(w, m, aim); // v22.8: osztályonkénti torkolattűz, hüvely, visszarúgás, füst
         spawnParticles(mx, my, w.id === 'pipe_shotgun' ? 9 : 4, w.color, 50, 190, 0.14, 3, { glow: true });
         if (w.cine) {
           state.cineT = 0.05 + w.cine * 0.05; state.cineCol = w.color;
@@ -6158,6 +6368,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (state.paused) return;
         if (state.running || state.devouring) AudioEngine.updateAmbient(dt);
         state.gunRecoilX *= Math.pow(0.001, dt);
+        updateWeaponFx(dt);
 
         if (state.devouring) {
           state.devourTimer -= dt;
@@ -6318,6 +6529,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
               p.hitIds.add(e);
               const crit = p.kind !== 'flame' && Math.random() < (p.critC || 0.1);
               damageEnemy(e, p.damage * (crit ? (p.critM || 1.8) : 1), crit || p.kind === 'plasma', p);
+              impactFx(p, e); // v22.8
               if (p.splash > 0) explodeAt(p.x, p.y, p.splash, p.damage * 0.45, { color: p.color, pull: p.pull, fx: p.fx }, e);
               p.pierceLeft--;
               if (p.pierceLeft <= 0) { state.projectiles.splice(i, 1); break; }
@@ -7299,6 +7511,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
         ctx.globalAlpha = 1;
 
+        drawCasings(); // v22.8: kirepült hüvelyek a padlón
         // v13: mélységi rendezés lezárások/objektumok nélkül, képernyőn kívüli szörnyek kihagyva
         drawList.length = 0;
         for (const e of state.enemies) {
@@ -7978,7 +8191,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           const L = gunLayout(g, G), a = aimQ(), gimg = HD.scaled('weapons', state.currentWeaponId, 'main', 0, L.h * S);
           const shY = g.sy + breath + (pose ? pose.bands[0][3] : 0), shX = pose ? pose.bands[0][2] + (g.footY - g.Hh * (pose.legs.y0 > 0.6 ? 0.38 : 0.42) - g.sy) * Math.sin(pose.rot) : 0;
           ctx.save(); ctx.globalAlpha = inv;
-          ctx.translate(g.sx + tr + shX, shY); ctx.rotate(a);
+          ctx.translate(g.sx + tr + shX, shY); ctx.rotate(a - (state.gunKick || 0)); ctx.translate(-(state.gunBack || 0), 0); // v22.8: visszarúgás – a cső felcsap és hátrarándul
           const aw = g.Hh * 0.05, col = HERO_SLEEVE[Math.min(7, state.armorTier)];
           // kar két szakaszban (felkar le a könyökig, alkar előre a markolatig), sötét körvonallal
           const limb = (pts) => {
@@ -7994,11 +8207,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           ctx.fillStyle = '#231c16';
           ctx.beginPath(); ctx.arc(L.armL, L.drop, aw * 0.7, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(fgx, fgy, aw * 0.65, 0, Math.PI * 2); ctx.fill();
-          if (state.muzzleFlash > 0) { // torkolattűz
-            const mx = L.gx + G.muzzle[0] * L.kw, my = L.gy + G.muzzle[1] * L.kw, r = 4 + Math.random() * 4;
-            ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.ellipse(mx + r * 0.6, my, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.ellipse(mx + r * 1.4, my, r * 0.9, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
-          }
+          drawMuzzleFx(L.gx + G.muzzle[0] * L.kw, L.gy + G.muzzle[1] * L.kw, Math.max(7, L.h * 1.15)); // v22.8: fegyverosztályonkénti torkolattűz
           ctx.restore();
         }
         ctx.globalAlpha = 1;
@@ -8036,7 +8245,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (state.adrenTime > 0) { ctx.globalAlpha = 0.25 + 0.15 * Math.sin(state.time * 14); ctx.drawImage(silhouette(sp, '#ff2233'), dx, dy); }
         ctx.globalAlpha = 1;
         const g = GUN_SHAPES[state.currentWeaponId] || GUN_SHAPES.default, gp = gunPivot(), a = aimQ();
-        ctx.save(); ctx.translate(Math.round(gp.x), Math.round(gp.y + breath)); ctx.rotate(a);
+        ctx.save(); ctx.translate(Math.round(gp.x), Math.round(gp.y + breath)); ctx.rotate(a - (state.gunKick || 0) * 0.6);
         paintGun(ctx, g, state.muzzleFlash > 0 ? 1 : 0, state.fireCooldown > 0 ? state.time : 0);
         ctx.restore();
       }
@@ -9515,7 +9724,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
