@@ -231,14 +231,17 @@ async function run(browser, prof) {
     const hp0 = await S(() => window.__c1k.state.barricadeHp);
     await S(() => {
       const c = window.__c1k, s = c.state; s.enemies.length = 0; s.barricadeHp = 0; s.player.invulnTimer = 30; window.__t6auto = s.autoFire; s.autoFire = false;
-      const e = c.spawnEnemy('swarmer'); e.hp = e.maxHp = 1e5; e.x = c.getBarricadeX() + 14 + e.hw; e.y = c.clampEnemyY(e, 1e9); window.__t6 = e;
+      const e = c.spawnEnemy('swarmer'); e.hp = e.maxHp = 1e5; e.x = c.getBarricadeX() + 14 + e.hw; e.y = c.clampEnemyY(e, 1e9); window.__t6 = e; window.__t6y0 = e.y;
     });
-    await sleep(700);
+    await sleep(600);
+    const mid = await S(() => { const c = window.__c1k, e = window.__t6; return { y: e.y, y0: window.__t6y0, d: c.deckY(), cl: e.climb || 0 }; }); // ~0,6 s: félúton (lineáris mászás)
+    await sleep(100);
     await shot('2e_climb');
     await sleep(1300);
     const r = await S(() => { const c = window.__c1k, s = c.state, e = window.__t6; return { y: e.y, x: e.x, d: c.deckY(), bx: c.getBarricadeX(), on: !!e.onDeck, alive: s.enemies.includes(e) }; });
     await page.evaluate(h => { const s = window.__c1k.state; s.barricadeHp = h; s.autoFire = window.__t6auto; s.enemies.length = 0; }, hp0);
-    return { ok: r.alive && r.y <= r.d + 2 && r.on && r.x <= r.bx + 1, info: `e.y=${r.y.toFixed(1)} deckY=${r.d} x=${r.x.toFixed(1)} (fal ${r.bx}) fedélzeten=${r.on} él=${r.alive}` };
+    const between = mid.y < mid.y0 - 1 && mid.y > mid.d + 1;
+    return { ok: between && r.alive && r.y <= r.d + 2 && r.on && r.x <= r.bx + 1, info: `0,6 s: y=${mid.y.toFixed(1)} (start ${mid.y0.toFixed(1)}, deck ${mid.d}, climb ${mid.cl.toFixed(2)}); 2 s: e.y=${r.y.toFixed(1)} deckY=${r.d} x=${r.x.toFixed(1)} (fal ${r.bx}) fedélzeten=${r.on} él=${r.alive}` };
   });
   await step('riasztás szöveg: RONCS a sávban, „Roncs” a HUD-címkén és a bolt kártyáin', async () => {
     const r = await S(() => {

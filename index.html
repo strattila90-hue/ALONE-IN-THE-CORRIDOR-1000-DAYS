@@ -1412,7 +1412,7 @@ canvas#gameCanvas{cursor:crosshair}
 
         <div class="menu-view active" id="mv-main">
           <p class="hero-sub">
-            VÉDD A BARIKÁDOT A SÖTÉTSÉGBŐL ELŐTÖRŐ MUTÁNS RAJOKKAL SZEMBEN.<br/>
+            VÉDD A RONCSOT A SÖTÉTSÉGBŐL ELŐTÖRŐ MUTÁNS RAJOKKAL SZEMBEN.<br/>
             A FÉLELEM A LEGNAGYOBB ELLENSÉGED • 26 FEGYVER • 8 PÁNCÉL • HÚSDARÁLÓ KOMBÓK
           </p>
           <div class="menu-stack">
@@ -1432,7 +1432,7 @@ canvas#gameCanvas{cursor:crosshair}
             <div>
               <h3>SZEMÉLYI DOSSZIÉ // REN VOSS</h3>
               <p><span class="tag">RAKODÓTISZT</span><span class="tag">1000 NAP A FEDÉLZETEN</span><span class="tag">612 NAP EGYEDÜL</span><span class="tag">ALVÁSHIÁNY</span></p>
-              <p>A 3. raktér zsilipje nem zár. Ami a hajó mélyéről felkúszik, valaha a legénység volt. Ren hegesztett barikádot épített a folyosón, és minden nap egy újabb rovást vés a falba.</p>
+              <p>A 3. raktér zsilipje nem zár. Ami a hajó mélyéről felkúszik, valaha a legénység volt. Ren a lezuhant hajó roncsának tetején rendezkedett be, páncéllemezekkel hegesztette be az elülső falat, és minden nap egy újabb rovást vés a hajótestbe.</p>
               <p>A napló szerint a sötétben a szörnyek gyorsabbak – és néha a halott társak hangján suttognak.</p>
             </div>
           </div>
@@ -3415,7 +3415,14 @@ canvas#gameCanvas{cursor:crosshair}
       function wreckRect() { return { x0: 0, x1: getBarricadeX() + 20, top: deckY() + 14, bottom: floorBotY() }; }
       // Célzási tartomány (canvas-konvenció: pozitív szög = lefelé): 15°-kal a vízszintes fölé, 60°-kal alá – a fedélzetről le a fal tövéig.
       const AIM_MIN = -Math.PI * 15 / 180, AIM_MAX = Math.PI * 60 / 180;
-      function deckSpan() { return { min: 48, max: Math.max(88, getBarricadeX() - 34) }; }
+      // Érintős elrendezésben a bal oldali gombsor alá nem állhat be a katona: a fedélzet bal vége a gombsor jobb széle + a hős fél szélessége.
+      let deckMinX = 48;
+      function updateDeckMin() {
+        const pad = document.getElementById('left-action-pad'), cr = canvas.getBoundingClientRect();
+        const r = pad && getComputedStyle(pad).display !== 'none' ? pad.getBoundingClientRect() : null;
+        deckMinX = r && r.width > 0 && cr.width > 0 ? Math.max(48, Math.ceil((r.right - cr.left) * state.width / cr.width + 26)) : 48;
+      }
+      function deckSpan() { const max = Math.max(88, getBarricadeX() - 34); return { min: Math.min(deckMinX, max - 40), max }; }
 
       function triggerShake(amount, duration = 0.14) {
         if (amount <= 0 || !settings.shake) return;
@@ -3473,6 +3480,7 @@ canvas#gameCanvas{cursor:crosshair}
         setupDecals();
         const floorTop = Math.floor(state.height * 0.19);
         const floorBottom = Math.floor(state.height * 0.90);
+        updateDeckMin();
         const dsp = deckSpan();
         state.player.x = Math.max(dsp.min, Math.min(state.player.x, dsp.max));
         state.player.y = deckY(); // T6: mindig a fedélzeten
@@ -3542,6 +3550,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55;
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY(); // T6: a roncs fedélzetén
+        updateDeckMin(); state.player.x = Math.max(deckSpan().min, state.player.x);
         state.player.invulnTimer = 0;
         Object.assign(state, { heroFireT: -99, heroHitT: -99, heroGrenT: -99, fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0 });
         releaseAllFire();
@@ -3581,7 +3590,7 @@ canvas#gameCanvas{cursor:crosshair}
         '13. NAP: Ha ezt valaki olvassa: ne nyissa ki a 3. rakteret.',
         '14. NAP: A tükörben mögöttem állt valaki. Senki nem állt mögöttem.',
         '15. NAP: Újabb rovás a falon. Még mindig én vagyok. Azt hiszem.',
-        '16. NAP: A barikád nyög, mint egy élőlény. Lehet, hogy az is.',
+        '16. NAP: A roncs nyög, mint egy élőlény. Lehet, hogy az is.',
         '17. NAP: Már nem félek a sötéttől. A sötét fél tőlem.',
         '18. NAP: Megszólalt a rádió. A saját hangom: „Ne nézz hátra.”',
         '19. NAP: Ezer nap. Ezer éjszaka. Egyetlen folyosó.',
@@ -5426,6 +5435,12 @@ canvas#gameCanvas{cursor:crosshair}
           fogx.drawImage(cv, Math.round(off * FOG_RES), Math.round((ft + h * y0 - top) * FOG_RES));
         }
         fogx.globalAlpha = 1;
+        { // T6: a roncs fedélzete fölött ritkább a köd (a katona és a fedélzet olvasható marad)
+          const x1 = getBarricadeX() + 20, dy = deckY();
+          fogx.globalCompositeOperation = 'destination-out'; fogx.globalAlpha = 0.5;
+          fogx.drawImage(glowSprite, -x1 * 0.3 * FOG_RES, (dy - 110 - top) * FOG_RES, x1 * 1.6 * FOG_RES, 190 * FOG_RES);
+          fogx.globalAlpha = 1; fogx.globalCompositeOperation = 'source-over';
+        }
         // csak a ködös sávok kerülnek a képre (a harctér közepe tiszta, olvasható marad)
         ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.imageSmoothingEnabled = false;
         const bands = [];
@@ -5619,7 +5634,8 @@ canvas#gameCanvas{cursor:crosshair}
         if (hd) { // HD: 1:1, egész képpontra igazítva, csak a padló sávja (a víz fölött)
           const S = HD.scale, dy = Math.max(0, Math.floor((floorTopY() - 40) * S)), hh = Math.min(decalCv.height, Math.ceil(floorBotY() * S) + 2) - dy; // a víz alatti rész úgyis takarva
           ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(state.shx * S), Math.round(state.shy * S));
-          if (hh > 0) ctx.drawImage(decalCv, 0, dy, decalCv.width, hh, 0, dy, decalCv.width, hh);
+          const dx = Math.max(0, Math.min(decalCv.width - 1, Math.floor((getBarricadeX() - 4) * S))); // T6: a roncs (átlátszatlan) teste alatti rész úgyis takarva – kevesebb képpont másolása
+          if (hh > 0) ctx.drawImage(decalCv, dx, dy, decalCv.width - dx, hh, dx, dy, decalCv.width - dx, hh);
           ctx.restore();
         }
         else ctx.drawImage(decalCv, 0, 0, decalCv.width * PX, decalCv.height * PX);
@@ -5692,7 +5708,7 @@ canvas#gameCanvas{cursor:crosshair}
           e._sy = e.y + e.foot * 0.5; drawList.push(e);
         }
         drawList.sort(bySortY);
-        let heroDrawn = false;
+        let heroDrawn = hd; // T6: HD-ban a katona a köd után rajzolódik (a fedélzeten jól látható marad), a pixeles úton mélységi sorrendben
         for (const e of drawList) { if (!heroDrawn && e._sy >= state.player.y) { drawPlayer(); heroDrawn = true; } drawEnemy(e); }
         if (!heroDrawn) drawPlayer();
 
@@ -5705,7 +5721,7 @@ canvas#gameCanvas{cursor:crosshair}
         ctx.globalAlpha = 1;
 
         // ---- SÖTÉTSÉG + FÉNYEK: zseblámpa-kúp, torkolattűz, robbanások, égő testek ----
-        if (hd) drawFog(state.dt);
+        if (hd) { drawFog(state.dt); drawPlayer(); heroLight(); } // a hős egyszer rajzolódik: test + kar + torkolattűz, a köd fölött, a sötétség alatt
         drawDarkness(w, h);
         if (hd) drawHdLights(w, h);
         drawScreenBlood(); // v18
@@ -6039,12 +6055,15 @@ canvas#gameCanvas{cursor:crosshair}
         return { R, IM, k, ox: R.x1 - WRECK_FRONT_IX * k, oy: R.top - WRECK_DECK_IY * k };
       }
       // A sérülés-matricák helye (a fal elülső részén); az első 6 a sérült, a következő 6 a kritikus állapotban jelenik meg.
-      function wreckMarks(R) {
-        const out = [], W = Math.min(R.x1 - 8, 150), H = R.bottom - R.top;
+      let wrMarks = null, wrMk1 = NaN, wrMk2 = NaN, wrMk3 = NaN;
+      function wreckMarks(R) { // gyorsítótárazva (képkockánként nincs új tömb / objektum)
+        if (R.x1 === wrMk1 && R.top === wrMk2 && R.bottom === wrMk3) return wrMarks;
+        wrMk1 = R.x1; wrMk2 = R.top; wrMk3 = R.bottom;
+        const out = wrMarks = [], W = Math.min(R.x1 - 8, 150), H = R.bottom - R.top;
         for (let i = 0; i < 12; i++) out.push({ x: R.x1 - 12 - wrRnd(i) * W, y: R.top + H * (0.2 + 0.6 * wrRnd(i + 40)), r: (i < 6 ? 3.5 : 5) + wrRnd(i + 80) * (i < 6 ? 3.5 : 5), i });
         return out;
       }
-      const wreckCv = document.createElement('canvas'); let wreckKey = '';
+      const wreckCv = document.createElement('canvas');
       // A statikus rész (kép + szint + sérülés) egyszer rajzolódik egy gyorsítótár-vászonra; képkockánként csak a mozgó effektek.
       function buildWreck(G, st, lvl) {
         const S = HD.scale, R = G.R, x1c = Math.max(R.x1 + 24, G.ox + G.IM.w * G.k), top = G.oy - 6;
@@ -6149,21 +6168,25 @@ canvas#gameCanvas{cursor:crosshair}
           for (let q = 0; q < 11; q++) { const w = 6 + wrRnd(q + 60) * 12, x = fx - 24 + wrRnd(q + 70) * 56, y = R.bottom - 5 - wrRnd(q + 90) * 14; c.fillStyle = '#0e0b09'; c.fillRect(x - 1, y - 1, w + 2, w * 0.55 + 2); c.fillStyle = q % 3 ? '#3b3730' : '#4b453b'; c.fillRect(x, y, w, w * 0.55); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, y, w, 1.1); }
         }
       }
+      // A statikus réteg (w, h, lépték, szint, állapot) szerint gyorsítótárazva: képkockánként egyetlen drawImage + a mozgó effektek, foglalás nélkül.
+      const wrK = { w: -1, h: -1, S: -1, st: -1, lvl: -1, top: 0, R: null };
       function drawWreck() { // HD
-        const G = wreckGeo(); if (!G) return false;
-        const st = wreckStage(), lvl = state.barricadeLevel, R = G.R, S = HD.scale;
-        const key = [state.width, state.height, S.toFixed(3), st, lvl].join('|');
-        if (key !== wreckKey) { wreckKey = key; buildWreck(G, st, lvl); }
-        const top = G.oy - 6;
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(state.shx * S), Math.round(state.shy * S));
-        ctx.drawImage(wreckCv, 0, Math.round(top * S));
-        ctx.restore();
-        wreckFx(R, st, lvl, true);
+        const st = wreckStage(), lvl = state.barricadeLevel, S = HD.scale;
+        if (wrK.w !== state.width || wrK.h !== state.height || wrK.S !== S || wrK.st !== st || wrK.lvl !== lvl) {
+          const G = wreckGeo(); if (!G) return false;
+          buildWreck(G, st, lvl);
+          Object.assign(wrK, { w: state.width, h: state.height, S, st, lvl, top: G.oy - 6, R: G.R });
+        }
+        ctx.setTransform(1, 0, 0, 1, Math.round(state.shx * S), Math.round(state.shy * S));
+        ctx.drawImage(wreckCv, 0, Math.round(wrK.top * S));
+        ctx.setTransform(S, 0, 0, S, state.shx * S, state.shy * S);
+        wreckFx(wrK.R, st, lvl, true);
         return true;
       }
       // Mozgó effektek (HD és pixeles úton is): szikra, tűz, füst, ütés-villanás, plazma-védővonal, reflektor.
+      function wrGlow(hd, x, y, r, col, a) { if (!hd) return; ctx.globalCompositeOperation = 'lighter'; hdGlow(x, y, r, col, a); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
       function wreckFx(R, st, lvl, hd) {
-        const T = state.time, fx = R.x1, H = R.bottom - R.top, marks = wreckMarks(R);
+        const T = state.time, fx = R.x1, H = R.bottom - R.top, marks = wreckMarks(R), heavy = state.heavy;
         if (st < 3) { // plazma-védővonal az elülső fal előtt (a régi barikád energiavonala)
           ctx.globalAlpha = 0.22 + 0.14 * Math.sin(T * 10);
           ctx.fillStyle = '#38bdf8'; ctx.fillRect(fx + 1, R.top + H * 0.12, 1 + Math.min(3, lvl), H * 0.86);
@@ -6171,34 +6194,33 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.globalAlpha = 1;
         }
         if (state.barricadeZapTimer > 0) { ctx.fillStyle = 'rgba(255,236,200,.3)'; ctx.fillRect(fx - 16, R.top + H * 0.1, 16, H * 0.88); }
-        const glow = (x, y, r, col, a) => { if (!hd) return; const g = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; hdGlow(x, y, r, col, a); ctx.globalCompositeOperation = g; ctx.globalAlpha = 1; };
         if (st >= 1) for (let j = 0; j < (st >= 2 ? 4 : 3); j++) { // szikrázó kábelek
           const m = marks[j * 2 + 1], ph = Math.sin(T * (9 + j * 3) + j * 2);
           if (ph > 0.55) {
             ctx.strokeStyle = j % 2 ? 'rgba(170,225,255,.95)' : 'rgba(255,230,110,.95)'; ctx.lineWidth = 1.1;
             ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + 3 + ph * 3, m.y + 4); ctx.lineTo(m.x - 1, m.y + 8 + ph * 4); ctx.stroke();
             ctx.fillStyle = '#fff3b0'; for (let q = 0; q < 3; q++) ctx.fillRect(m.x + Math.sin(T * 40 + q * 2) * 6, m.y + 4 + q * 3 + Math.cos(T * 33 + q) * 3, 1.5, 1.5);
-            glow(m.x, m.y + 4, 9, '#ffd27a', 0.55);
+            if (!heavy) wrGlow(hd, m.x, m.y + 4, 9, '#ffd27a', 0.55);
           }
         }
         if (st >= 2) { // füst a lyukakból (felfelé, enyhén balra sodródva), alatta tűz
-          for (let j = 0; j < (state.heavy ? 4 : 9); j++) {
+          if (!heavy) for (let j = 0; j < 9; j++) { // state.heavy: nincs füst
             const m = marks[6 + (j % 6)], u = (T * 0.28 + j * 0.31) % 1, rr = 4 + u * 20;
             ctx.globalAlpha = 0.4 * (1 - u) * Math.min(1, u * 5); ctx.fillStyle = j % 2 ? '#3a3632' : '#4d4843';
             ctx.beginPath(); ctx.arc(m.x - u * 18 + Math.sin(T * 1.3 + j) * 4, m.y - 6 - u * H * 0.5, rr, 0, 6.283); ctx.fill();
           }
           ctx.globalAlpha = 1;
-          for (let j = 6; j < (st >= 3 ? 12 : 10); j++) {
+          for (let j = 6; j < (heavy ? 8 : st >= 3 ? 12 : 10); j++) { // state.heavy: kevesebb láng, fényudvar nélkül
             const m = marks[j], f = 0.65 + 0.35 * Math.abs(Math.sin(T * 11 + j * 1.7)), hgt = m.r * 2.4 * f, sw = Math.sin(T * 7 + j) * 2;
-            glow(m.x, m.y - hgt * 0.3, m.r * 3.4, '#ff7a1a', 0.5 * f);
+            if (!heavy) wrGlow(hd, m.x, m.y - hgt * 0.3, m.r * 3.4, '#ff7a1a', 0.5 * f);
             ctx.fillStyle = '#e8480c'; ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.75, m.y + 1); ctx.quadraticCurveTo(m.x - m.r * 0.6, m.y - hgt * 0.55, m.x + sw, m.y - hgt); ctx.quadraticCurveTo(m.x + m.r * 0.6, m.y - hgt * 0.5, m.x + m.r * 0.75, m.y + 1); ctx.fill();
             ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.45, m.y + 1); ctx.quadraticCurveTo(m.x, m.y - hgt * 0.7, m.x + m.r * 0.45 + sw * 0.3, m.y + 1); ctx.fill();
             ctx.fillStyle = '#fff1a8'; ctx.beginPath(); ctx.ellipse(m.x, m.y - 0.5, m.r * 0.22, m.r * 0.4 * f, 0, 0, 6.283); ctx.fill();
           }
         }
-        if (st >= 3) { // áttört: izzó parázs a résben
+        if (st >= 3 && !heavy) { // áttört: izzó parázs a résben
           const bx = fx - Math.min(64, fx * 0.3) * 0.5, by = R.bottom - H * 0.16;
-          glow(bx, by, 34, '#ff5a14', 0.45 + 0.15 * Math.sin(T * 5));
+          wrGlow(hd, bx, by, 34, '#ff5a14', 0.45 + 0.15 * Math.sin(T * 5));
           ctx.fillStyle = '#ffb347'; for (let q = 0; q < 6; q++) { const u = (T * 0.6 + q * 0.17) % 1; ctx.globalAlpha = 1 - u; ctx.fillRect(bx - 20 + q * 8 + Math.sin(T * 3 + q) * 4, by - u * 50, 1.6, 1.6); }
           ctx.globalAlpha = 1;
         }
@@ -6208,7 +6230,7 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(a - 0.09) * L, ly + Math.sin(a - 0.09) * L); ctx.lineTo(lx + Math.cos(a + 0.09) * L, ly + Math.sin(a + 0.09) * L); ctx.closePath(); ctx.fill();
           ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(a - 0.03) * L, ly + Math.sin(a - 0.03) * L); ctx.lineTo(lx + Math.cos(a + 0.03) * L, ly + Math.sin(a + 0.03) * L); ctx.closePath(); ctx.fill();
           ctx.globalAlpha = 1;
-          glow(lx + 4, ly - 2, 14, '#fff6d8', 0.8);
+          wrGlow(hd, lx + 4, ly - 2, 14, '#fff6d8', 0.8);
         }
       }
       // Pixeles (LOW) út: egyszerűsített, kódból rajzolt roncs-sziluett, ugyanazokkal az állapotokkal és szintekkel.
@@ -6237,6 +6259,14 @@ canvas#gameCanvas{cursor:crosshair}
         drawWreckLow();
       }
 
+      // T6: lágy, meleg derítőfény a katona körül ('lighter'), hogy a fedélzeten a ködből is kiváljon
+      function heroLight() {
+        if (!state.running && !state.devouring) return;
+        const sp = shoulderPoint();
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2;
+        ctx.drawImage(tintGlow('#ffbe78'), sp.x - 70, sp.y + 4 - 70, 140, 140);
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      }
       function drawPlayer() { // T5: HD-ban a rajzolt R. Voss forgó fegyveres karral; LOW minőségben a régi pixeles hős
         if (hdMode && HD.ready && drawHeroHD()) return 'hd';
         drawPlayerPx(); return 'px';
@@ -6961,7 +6991,8 @@ canvas#gameCanvas{cursor:crosshair}
         const w = state.wave;
         let txt = '';
         if (state.running && !state.gameOver) {
-          if (state.barricadeHp < 0.3 * state.barricadeMaxHp) txt = 'RONCS KRITIKUS';
+          if (state.barricadeHp <= 0) txt = 'RONCS ÁTSZAKADT'; // T6: a ⚠ ikon az #alert-banner SVG-je
+          else if (state.barricadeHp < 0.3 * state.barricadeMaxHp) txt = 'RONCS KRITIKUS';
           else if (state.enemies.some(e => e.isBoss && e.hp > 0)) txt = 'LEVIATHAN';
           else if (w >= 8 && w % 5 !== 0 && w % 3 === 0) txt = 'HORDA-ÉJSZAKA';
         }
