@@ -1319,6 +1319,58 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
 body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-build,body:has(#intro-screen.on) #btn-build{visibility:hidden}
 @media (max-width:620px) and (min-height:501px){#menu-modal #modal-items.wl-mode{grid-template-columns:1fr !important;grid-template-rows:40% minmax(0,1fr)}}
 </style>
+<style id="v22-shop">
+/* ===== v22.2: alsó gyorssáv, egykezes mód, nyomva tartott fejlesztés ===== */
+#shop-bar{display:none;flex:0 0 auto;gap:8px;align-items:stretch;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#1a0806,#0c0403);border-top:3px solid #5c1a16}
+#shop-bar.show{display:flex;justify-content:flex-end}
+.sb-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 12px;border-radius:14px;cursor:pointer;color:#fff;font:400 13px/1.05 "Audiowide",sans-serif;
+  border:2px solid rgba(255,255,255,.18);box-shadow:0 4px 0 #000;text-shadow:1px 1px 0 #000;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .07s}
+.sb-btn em{font:700 13px/1 "Oxanium",sans-serif;font-style:normal;color:#fde68a;letter-spacing:.06em}
+.sb-btn .ic{width:24px;height:24px}
+.sb-btn:active:not(:disabled){transform:translateY(3px) scale(.96);box-shadow:0 1px 0 #000}
+.sb-btn:disabled{filter:saturate(.35) brightness(.7);cursor:not-allowed}
+.sb-btn.nav{min-width:54px;background:linear-gradient(180deg,#3a1f17,#160907)}
+.sb-btn.nav.fwd .ic{transform:scaleX(-1)}
+.sb-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 4px}
+.sb-info b{font:400 15px/1.1 "Audiowide",sans-serif;color:#f2e6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-info span{font:700 13px/1.2 "Oxanium",sans-serif;color:#c9a46a;letter-spacing:.08em}
+.sb-btn.act{min-width:104px}
+.sb-btn.act.buy{background:linear-gradient(180deg,#e11d2a,#7d0d14)}
+.sb-btn.act.eq{background:linear-gradient(180deg,#14b8a6,#0f5f57)}
+.sb-btn.act.on{background:transparent;border-color:#2f6b4f;color:#7fe3c2;box-shadow:none;filter:none}
+.sb-btn.up{min-width:170px;background:linear-gradient(180deg,#e0a02f,#7a4a0a)}
+.sb-btn.up.max{background:linear-gradient(180deg,#5c3a0d,#1f1203)}
+.sb-btn.back{min-width:110px;background:linear-gradient(180deg,#4a1712,#160606);flex-direction:row;gap:8px}
+.up-btn.holding,.sb-btn.holding{outline:3px solid #facc15;outline-offset:1px;transform:scale(.97);position:relative}
+.up-btn.holding[data-n]::after,.sb-btn.holding[data-n]::after{content:attr(data-n);position:absolute;right:6px;top:-12px;padding:2px 7px;border-radius:9px;background:#facc15;color:#1a0d00;font:400 12px/1.2 "Audiowide",sans-serif;box-shadow:0 2px 0 #000;pointer-events:none}
+#menu-modal .up-btn{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#btn-onehand{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;min-height:40px;padding:0 12px;border-radius:12px;cursor:pointer;color:#d6c4a6;font:700 13px/1 "Oxanium",sans-serif;letter-spacing:.08em;
+  background:linear-gradient(180deg,#2a1410,#120605);border:2px solid #4a1c14;box-shadow:0 3px 0 #000}
+#btn-onehand .ic{width:18px;height:18px}
+#btn-onehand b{font:400 13px/1 "Audiowide",sans-serif;color:#8a7766}
+#btn-onehand.on{border-color:#e0a02f;color:#fde68a}#btn-onehand.on b{color:#facc15}
+/* egykezes: teljes magasság, a fülek és a gyorssáv alul, a fő gombok a hüvelykujj oldalán */
+#menu-modal.onehand .modal-card{max-height:calc(98vh / var(--ui,1)) !important;height:calc(98vh / var(--ui,1))}
+#menu-modal.onehand .tab-bar{order:3;border-top:1px solid #3a1510;border-bottom:none !important;padding-top:6px !important}
+#menu-modal.onehand #shop-bar{order:4}
+#menu-modal.onehand .modal-body{order:2}
+#menu-modal.onehand .sb-btn{min-height:66px;font-size:15px}
+#menu-modal.onehand .sb-btn.up{min-width:200px}
+#menu-modal.onehand.oh-left #shop-bar{flex-direction:row-reverse}
+#menu-modal.onehand.oh-left .sb-btn.nav .ic{transform:scaleX(-1)}#menu-modal.onehand.oh-left .sb-btn.nav.fwd .ic{transform:none}
+#menu-modal.onehand #modal-items.wl-mode{grid-template-columns:minmax(0,1.2fr) minmax(220px,.9fr) !important}
+#menu-modal.onehand #modal-items.wl-mode .wl-list{order:2}
+#menu-modal.onehand.oh-left #modal-items.wl-mode{grid-template-columns:minmax(220px,.9fr) minmax(0,1.2fr) !important}
+#menu-modal.onehand.oh-left #modal-items.wl-mode .wl-list{order:0}
+@media (max-height:500px){
+  #shop-bar{padding:5px 8px max(5px,env(safe-area-inset-bottom));gap:6px}
+  .sb-btn{min-height:46px;padding:3px 8px}.sb-btn.nav{min-width:46px}.sb-btn.up{min-width:140px}.sb-btn.act{min-width:88px}
+  #menu-modal.onehand .sb-btn{min-height:56px}
+  #menu-modal.onehand .modal-top .modal-title{display:none}
+  #btn-onehand span{display:none}
+}
+@media (max-width:620px){.sb-info{display:none}}
+</style>
 <style id="v20-salvo">
 #btn-salvo{position:fixed;right:12px;bottom:88px;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;padding:0;border-radius:18px;border:2px solid #000;
   background:linear-gradient(180deg,#3f3f46,#18181b);color:#fde68a;font:400 12px/1 "Audiowide",sans-serif;text-shadow:1px 1px 0 #000;box-shadow:0 4px 0 #000;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;--p:0}
@@ -1646,6 +1698,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         <div class="modal-top">
           <button class="tactile-btn ico-btn" id="btn-back-game" type="button" title="Vissza a harcba" aria-label="Vissza"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
           <div class="modal-title">TAKTIKAI TERMINÁL // CORRIDOR-1000D</div>
+          <button id="btn-onehand" type="button" title="Egykezes bolt: nagy gombok a hüvelykujjad oldalán (KI / JOBB / BAL)" aria-label="Egykezes mód"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>EGYKEZES</span><b>KI</b></button>
           <div style="font-size:12px; font-weight:800; color:#34d399;" id="modal-coins">0 Cr</div>
         </div>
 
@@ -1657,6 +1710,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         </div>
 
         <div class="modal-body" id="modal-items"></div>
+        <div id="shop-bar" aria-label="Gyors vásárlás és fejlesztés"></div>
       </div>
     </div>
 
@@ -1788,7 +1842,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v22.1';
+      const GAME_VERSION = 'v22.2';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -3722,7 +3776,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         aUp: { p: 0, s: 0, r: 0, m: 0 }, cineT: 0, cineCol: '#fff'
       });
       const SETTINGS_KEY = 'c1k_settings';
-      const settings = { scares: true, shake: true, vibrate: true, muted: false, autoDefault: Boolean(window.matchMedia && window.matchMedia('(pointer:coarse)').matches), fps: true, quality: 'auto', dry: 'fast' };
+      const settings = { oneHand: 'off', scares: true, shake: true, vibrate: true, muted: false, autoDefault: Boolean(window.matchMedia && window.matchMedia('(pointer:coarse)').matches), fps: true, quality: 'auto', dry: 'fast' };
       try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (_) {}
       // v20 tiszta képernyő: az FPS-mérő alapból rejtve (a Beállításokban bekapcsolható) – egyszeri átállás a régi alapértékről
       if (!settings.uiClean) { settings.fps = false; settings.uiClean = 1; try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
@@ -7855,7 +7909,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function quickUpCard(w) {
         const up = wUpOf(w.id), card = document.createElement('div'); card.className = 'shop-item owned quick-card';
         const q = cheapestUp(w), ms = isMastered(up), oc = overchargeCost(w), omax = up.o >= OVR_MAX;
-        card.innerHTML = `<div class="item-name">GYORS FEJLESZTÉS</div><div class="item-desc">Egy érintés: a legolcsóbb következő szint. A MESTER fegyvereknél nyílik a <b>TÚLTÖLTÉS</b> (${OVR_MAX} szint, szintenként +4% sebzés).</div>`;
+        card.innerHTML = `<div class="item-name">GYORS FEJLESZTÉS</div><div class="item-desc">Egy érintés: a legolcsóbb következő szint – <b>nyomva tartva</b> sorban fejleszt. A MESTER fegyvereknél nyílik a <b>TÚLTÖLTÉS</b> (${OVR_MAX} szint, szintenként +4% sebzés).</div>`;
         const row = document.createElement('div'); row.className = 'up-grid';
         const qb = document.createElement('button'); qb.type = 'button'; qb.className = 'up-btn quick' + (q ? '' : ' max');
         qb.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-sh-quick"/></svg></span><span class="ul">${q ? q.name : 'MINDEN KÉSZ'}</span><span class="uc">${q ? q.c + ' Cr' : 'MAX'}</span>`;
@@ -7932,6 +7986,9 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 
       function renderModalTab() {
         const container = document.getElementById('modal-items');
+        // v22.2: a görgetési helyzet megmarad újrarajzoláskor (vásárlás / nyomva tartás közben nem ugrik el a gomb)
+        const keepSc = container.dataset.tab === activeTab ? [container.scrollTop, ...['.wl-list', '.wl-detail'].map(q => { const e = container.querySelector(q); return e ? e.scrollTop : 0; })] : null;
+        container.dataset.tab = activeTab;
         container.innerHTML = '';
         document.getElementById('modal-coins').textContent = `${state.coins} Cr`;
         hudCache['modal-coins'] = `${state.coins} Cr`;
@@ -8165,7 +8222,87 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             container.appendChild(el);
           }
         }
+        if (keepSc) { container.scrollTop = keepSc[0]; ['.wl-list', '.wl-detail'].forEach((q, i) => { const e = container.querySelector(q); if (e) e.scrollTop = keepSc[i + 1]; }); }
+        renderShopBar();
       }
+
+      // ===================== v22.2: egyszerűbb bolt – alsó gyorssáv, egykezes mód, nyomva tartott fejlesztés =====================
+      // Gyorssáv (FEGYVER fül): ◀ ▶ léptetés a fegyverek közt, egy gomb a vételre / felvételre, egy nagy +1 FEJLESZTÉS (nyomva tartva ismétel).
+      // Egykezes mód (settings.oneHand: off / right / left): nagy gombok a hüvelykujj oldalán, alul a fülek és a VISSZA gomb is.
+      const OH_LABEL = { off: 'KI', right: 'JOBB', left: 'BAL' };
+      function applyOneHand() {
+        const m = settings.oneHand || 'off';
+        menuModal.classList.toggle('onehand', m !== 'off'); menuModal.classList.toggle('oh-left', m === 'left');
+        const t = document.getElementById('btn-onehand'); if (t) { t.querySelector('b').textContent = OH_LABEL[m]; t.classList.toggle('on', m !== 'off'); }
+      }
+      function shopStep(dir) {
+        let i = WEAPONS.findIndex(w => w.id === shopSel); if (i < 0) i = 0;
+        shopSel = WEAPONS[(i + dir + WEAPONS.length) % WEAPONS.length].id; renderModalTab();
+      }
+      function renderShopBar() {
+        const bar = document.getElementById('shop-bar'); if (!bar) return;
+        applyOneHand();
+        const oh = (settings.oneHand || 'off') !== 'off';
+        bar.innerHTML = '';
+        const mk = (cls, html, dis, fn, hk) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-btn ' + cls; b.innerHTML = html; b.disabled = !!dis; if (hk) b.dataset.hk = hk; b.addEventListener('click', fn); bar.appendChild(b); return b; };
+        if (activeTab !== 'weapons') {
+          bar.classList.toggle('show', oh);
+          if (oh) mk('back', `<svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>VISSZA A HARCBA</span>`, false, closeMenu);
+          return;
+        }
+        bar.classList.add('show');
+        const w = WEAPONS.find(x => x.id === shopSel) || getCurrentWeapon();
+        const own = state.unlockedWeapons.includes(w.id), eq = state.currentWeaponId === w.id, q = own ? cheapestUp(w) : null;
+        mk('nav', `<svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>`, false, () => shopStep(-1)).title = 'Előző fegyver';
+        const info = document.createElement('div'); info.className = 'sb-info';
+        info.innerHTML = `<b>${w.name}</b><span>${own ? 'SZINT ' + weaponLevel(wUpOf(w.id)) + (eq ? ' • AKTÍV' : '') : 'MK.' + w.tier + ' • ' + w.cost + ' Cr'}</span>`;
+        bar.appendChild(info);
+        mk('nav fwd', `<svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>`, false, () => shopStep(1)).title = 'Következő fegyver';
+        if (!own) mk('act buy', `<span>VÉTEL</span><em>${w.cost} Cr</em>`, state.coins < w.cost, () => { if (buyWeapon(w)) renderModalTab(); });
+        else if (!eq) mk('act eq', `<span>FELVESZ</span><em>kézbe</em>`, false, () => { selectWeapon(w.id); renderModalTab(); });
+        else mk('act on', `<span>AKTÍV</span><em>kézben</em>`, true, () => {});
+        mk('up' + (q ? '' : ' max'), `<svg class="ic" aria-hidden="true"><use href="#i-sh-quick"/></svg><span>${!own ? 'ELŐBB VEDD MEG' : q ? '+1 ' + q.name : 'MINDEN KÉSZ'}</span><em>${q ? q.c + ' Cr • tartsd nyomva' : own ? 'MAX' : '–'}</em>`,
+          !q || state.coins < q.c, () => { const b = cheapestUp(w); if (b && applyWeaponUp(w, b.k)) renderModalTab(); }, 'barup');
+        if (oh) mk('back', `<svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>VISSZA</span>`, false, closeMenu);
+      }
+      // Nyomva tartás: ~0,38 s után ismétel, egyre gyorsabban (min. 70 ms); elhúzás (görgetés) leállítja.
+      // Minden vásárlás újrarajzol, ezért a gombot újra megkeressük (data-hk, vagy sorszám + felirat alapján).
+      (function shopHold() {
+        const card = menuModal.querySelector('.modal-card'); const SEL = '.up-btn, .sb-btn[data-hk]';
+        let timer = 0, key = null, n = 0, sx = 0, sy = 0, held = false;
+        const label = b => { const l = b.querySelector('.ul'); return l ? l.textContent : ''; };
+        const keyOf = b => b.dataset.hk ? 'hk:' + b.dataset.hk : 'i:' + [...card.querySelectorAll(SEL)].indexOf(b) + '|' + label(b);
+        const find = () => {
+          if (!key) return null;
+          if (key.startsWith('hk:')) return card.querySelector(`[data-hk="${key.slice(3)}"]`);
+          const [i, l] = key.slice(2).split('|'); const b = card.querySelectorAll(SEL)[+i]; return b && label(b) === l ? b : null;
+        };
+        const mark = () => { card.querySelectorAll('.holding').forEach(x => x.classList.remove('holding')); const b = find(); if (b) { b.classList.add('holding'); if (n) b.dataset.n = '×' + n; } };
+        const stop = () => { clearTimeout(timer); timer = 0; if (n) held = true; key = null; n = 0; card.querySelectorAll('.holding').forEach(x => { x.classList.remove('holding'); delete x.dataset.n; }); };
+        const tick = delay => { timer = setTimeout(() => {
+          const b = find(); if (!b || b.disabled || !menuModal.classList.contains('active')) { stop(); return; }
+          b.click(); n++; buzz(6); mark(); tick(Math.max(70, delay * 0.82));
+        }, delay); };
+        card.addEventListener('pointerdown', ev => {
+          held = false; const b = ev.target.closest(SEL); if (!b || b.disabled || (ev.button && ev.button !== 0)) return;
+          stop(); held = false; key = keyOf(b); sx = ev.clientX; sy = ev.clientY; b.classList.add('holding'); tick(380);
+        });
+        card.addEventListener('pointermove', ev => { if (key && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 12) stop(); });
+        ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, stop));
+        card.addEventListener('click', ev => { if (held && ev.isTrusted && ev.target.closest(SEL)) { ev.stopPropagation(); ev.preventDefault(); held = false; } }, true);
+        card.addEventListener('contextmenu', ev => { if (ev.target.closest(SEL)) ev.preventDefault(); });
+        document.getElementById('btn-onehand').addEventListener('click', () => {
+          settings.oneHand = settings.oneHand === 'right' ? 'left' : settings.oneHand === 'left' ? 'off' : 'right'; saveSettings(); renderModalTab();
+        });
+        window.addEventListener('keydown', ev => {
+          if (!menuModal.classList.contains('active') || activeTab !== 'weapons') return;
+          if (ev.code === 'ArrowUp' || ev.code === 'ArrowLeft') { shopStep(-1); ev.preventDefault(); }
+          else if (ev.code === 'ArrowDown' || ev.code === 'ArrowRight') { shopStep(1); ev.preventDefault(); }
+          else if (ev.code === 'KeyU' || ev.code === 'Space') { const b = card.querySelector('[data-hk="barup"]'); if (b && !b.disabled) b.click(); ev.preventDefault(); }
+          else if (ev.code === 'Enter') { const b = card.querySelector('.sb-btn.act'); if (b && !b.disabled) b.click(); ev.preventDefault(); }
+        });
+        applyOneHand();
+      })();
 
       // ===================== v8 IRÁNYÍTÁS: lebegő joystick, multitouch-biztos tűz, egér/gamepad =====================
       const joyState = { active: false, id: null, vx: 0, vy: 0 };

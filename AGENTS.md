@@ -87,3 +87,8 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - Upgrades: the wreck/barricade level makes the gate close faster (`doorCloseTime`) and adds an armor plate at level 2 and spikes at level 3.
   - **Phases:** `defend` → `clear` → (day 1: `descend` down the cargo ramp) → `advance` (open the gate and walk through it to the right edge) → `arriveAtGate()` (screen change, `state.gate++`, the next closed gate) → `arrive`. Pulling the lever there starts the next day.
   - **Debug and test:** `__c1k.endDay()`, `__c1k.leverPull()`, `__c1k.gateGeom()`. The smoke step "1000 ajtó (v22)" runs after the resize step.
+- v22.1–22.2 (owner requests):
+  - **Landscape forced:** APK 2.2 (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`, versionCode 13); web: `#rotate-hint` overlay on portrait phones + `screen.orientation.lock('landscape')` after fullscreen.
+  - **Simpler shop:** bottom quick bar `#shop-bar` in the FEGYVER tab (◀ ▶ step through weapons, VÉTEL / FELVESZ / AKTÍV, big +1 upgrade = `cheapestUp`); keys ←/→ step, U/Space upgrade, Enter buy/equip. Scroll positions are kept across `renderModalTab()`.
+  - **Press-and-hold upgrade:** every `.up-btn` and the bar's +1 button repeat while held (start 0.38 s, speeding up to 70 ms, ×N badge, dragging/scrolling cancels) – `shopHold()`.
+  - **One-handed mode:** `#btn-onehand` (KI / JOBB / BAL, `settings.oneHand`): tabs and bar at the bottom, big buttons on the thumb side, VISSZA button in the bar.

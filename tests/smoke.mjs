@@ -363,6 +363,23 @@ async function run(browser, prof) {
     return { ok: paused, info: paused ? 'játék szünetel a boltban' : 'a bolt nem állította meg a játékot' };
   });
 
+  await step('bolt (v22.2): gyorssáv + nyomva tartott fejlesztés + egykezes mód', async () => {
+    await S(() => { window.__c1k.state.coins += 50000; });
+    await page.click('#btn-open-shop'); await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
+    const lv = () => S(() => { const s = window.__c1k.state, u = s.wUp[s.currentWeaponId] || {}; return (u.r || 0) + (u.d || 0) + (u.h || 0) + (u.c || 0) + (u.o || 0); });
+    const l0 = await lv();
+    const bx = await page.locator('#shop-bar [data-hk="barup"]').boundingBox();
+    await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await page.mouse.down(); await page.waitForTimeout(1500); await page.mouse.up();
+    const l1 = await lv();
+    await page.click('#btn-onehand'); const oh = await S(() => document.getElementById('menu-modal').classList.contains('onehand'));
+    await shot('4b_shop_onehand');
+    await page.click('#btn-onehand'); await page.click('#btn-onehand');
+    const off = await S(() => !document.getElementById('menu-modal').classList.contains('onehand'));
+    await page.click('#btn-back-game');
+    await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active'), null, { timeout: 3000 });
+    return { ok: l1 - l0 >= 3 && oh && off, info: `nyomva 1,5 s: +${l1 - l0} szint, egykezes ${oh}, ki ${off}` };
+  });
+
   await step('szünet / folytatás (#btn-pause / #btn-resume)', async () => {
     await page.click('#btn-pause');
     await page.waitForSelector('#btn-resume', { state: 'visible', timeout: 3000 });
