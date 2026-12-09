@@ -1319,6 +1319,21 @@ html,body,button,input,select{font-family:"Audiowide","Oxanium",ui-monospace,mon
 body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-build,body:has(#intro-screen.on) #btn-build{visibility:hidden}
 @media (max-width:620px) and (min-height:501px){#menu-modal #modal-items.wl-mode{grid-template-columns:1fr !important;grid-template-rows:40% minmax(0,1fr)}}
 </style>
+<style id="v20-salvo">
+#btn-salvo{position:fixed;right:12px;bottom:88px;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;padding:0;border-radius:18px;border:2px solid #000;
+  background:linear-gradient(180deg,#3f3f46,#18181b);color:#fde68a;font:400 12px/1 "Audiowide",sans-serif;text-shadow:1px 1px 0 #000;box-shadow:0 4px 0 #000;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;--p:0}
+#btn-salvo.on{display:flex}
+#btn-salvo .ic{font-size:28px;opacity:.55;filter:grayscale(.7)}
+#btn-salvo .sv-ring{position:absolute;inset:-5px;border-radius:21px;pointer-events:none;background:conic-gradient(#f59e0b calc(var(--p)*1%),rgba(255,255,255,.08) 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:3px}
+#btn-salvo.ready{background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fff;animation:v17glow 1s ease-in-out infinite}
+#btn-salvo.ready .ic{opacity:1;filter:drop-shadow(0 0 6px #fde68a)}
+#btn-salvo.ready .sv-ring{background:conic-gradient(#fde68a 100%,transparent 0)}
+#btn-salvo.busy{background:linear-gradient(180deg,#b45309,#451a03)}
+#btn-salvo:active{transform:translateY(2px) scale(.95)}
+@media (hover:hover) and (pointer:fine){#btn-salvo{right:18px;bottom:162px}}
+body:has(#menu-modal.active) #btn-salvo,body:has(#pause-screen.active) #btn-salvo,body:has(#intro-screen.on) #btn-salvo{visibility:hidden}
+</style>
 </head>
 <body>
   <!-- v17: saját rajzolt ikonok (SVG sprite, offline). Használat: <svg class="ic"><use href="#i-név"/></svg> -->
@@ -1352,6 +1367,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
     <symbol id="i-phone" viewBox="0 0 48 48"><rect x="11" y="3" width="26" height="42" rx="5" fill="#475569"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke-width="7"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke="#4ade80" stroke-width="3.5"/></symbol>
     <symbol id="i-zin" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M20 12v16M12 20h16" fill="none" stroke-width="4"/></symbol>
     <symbol id="i-zout" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M12 20h16" fill="none" stroke-width="4"/></symbol>
+    <symbol id="i-salvo" viewBox="0 0 48 48"><g stroke="#120a08" stroke-width="2.5" stroke-linejoin="round"><path d="M10 30l4-22 4 22z" fill="#f1f5f9"/><path d="M20 30l4-24 4 24z" fill="#fde68a"/><path d="M30 30l4-22 4 22z" fill="#f1f5f9"/><rect x="5" y="29" width="38" height="13" rx="3" fill="#ef4444"/></g><path d="M9 35h30" stroke="#fde68a" stroke-width="3" stroke-dasharray="5 4"/></symbol>
     <symbol id="i-film" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="30" rx="5" fill="#fbbf24"/><g fill="#3b2508"><rect x="8" y="12" width="5" height="4" rx="1"/><rect x="8" y="22" width="5" height="4" rx="1"/><rect x="8" y="32" width="5" height="4" rx="1"/><rect x="35" y="12" width="5" height="4" rx="1"/><rect x="35" y="22" width="5" height="4" rx="1"/><rect x="35" y="32" width="5" height="4" rx="1"/></g><path d="M20 17l10 7-10 7z" fill="#fff7ed" stroke="#3b2508" stroke-width="2"/></symbol>
     <symbol id="i-apk" viewBox="0 0 48 48"><path d="M10 20a14 14 0 0 1 28 0v2H10z" fill="#5dff8f"/><path d="M15 9l-3-5M33 9l3-5" stroke="#5dff8f" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="18" cy="15" r="2" fill="#0b2a14"/><circle cx="30" cy="15" r="2" fill="#0b2a14"/><rect x="10" y="24" width="28" height="18" rx="4" fill="#5dff8f"/><path d="M24 27v10M19 33l5 5 5-5" stroke="#0b2a14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
     <symbol id="i-wrench" viewBox="0 0 48 48"><path d="M30 4a12 12 0 0 0-11 16L5 34a5 5 0 0 0 7 7l14-14a12 12 0 0 0 16-11l-7 4-6-2-2-6z" fill="#cbd5e1"/><circle cx="10" cy="37" r="2.5" fill="#475569"/></symbol>
@@ -1492,6 +1508,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
       </div>
     </div>
     <button id="btn-build" type="button" title="Építési mód: csapdák lerakása (B)" aria-label="Építés"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span id="ps-build">ÉPÍT</span></button>
+    <button id="btn-salvo" type="button" title="Rakéta-sorozatvető a roncs rakteréből (R)" aria-label="Rakéta-sorozatvető"><svg class="ic" aria-hidden="true"><use href="#i-salvo"/></svg><span id="ps-salvo">RAKÉTA</span><i class="sv-ring"></i></button>
 
     <div class="overlay-screen" id="menu-modal">
       <div class="modal-card">
@@ -2545,6 +2562,20 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
           this.playTone(32, 22, 2.0, 'sine', 0.32);
           this.gurgle(1.4, 300, 0.09, 7, 0.2);
           setTimeout(() => this.playScream(), 380);
+        },
+        // v20: rakéta-sorozatvető hangjai – hidraulika + fémcsattanás, kilövés-süvítés, lecsapó fütty
+        salvoHatch() {
+          if (!this.ok()) return;
+          this.playNoise(0.7, 420, 0.08, 'bandpass'); this.playTone(70, 110, 0.6, 'sawtooth', 0.05);
+          setTimeout(() => { this.playTone(180, 60, 0.12, 'square', 0.07); this.playNoise(0.1, 2400, 0.06, 'bandpass'); }, 620);
+        },
+        salvoLaunch() {
+          if (!this.ok() || !this.voiceOk(2)) return;
+          this.playNoise(0.45, 1800, 0.09, 'highpass'); this.playTone(260, 900, 0.35, 'sawtooth', 0.03);
+        },
+        salvoWhistle() {
+          if (!this.ok() || !this.voiceOk(1)) return;
+          this.playTone(2200, 500, 0.5, 'sine', 0.035);
         },
         // v20: a főellenség egyedi léptei (szub-dobbanás + csontzörej) és lassú, hörgő lélegzése/hangja
         bossStep(side) {
@@ -3693,7 +3724,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
-        state.hush = false;
+        state.hush = false; state.salvo = null;
         Object.assign(state, { fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0 });
         releaseAllFire();
         state.autoFire = Boolean(settings.autoDefault); syncAutoBtn();
@@ -3890,6 +3921,144 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
         state.buildMode = { type }; state.lastTrap = type; state.timeScale = 1 / 3; releaseAllFire(); syncBuildBtn(); return true;
       }
       function exitBuild() { if (!state.buildMode && state.timeScale === 1) return; state.buildMode = null; state.timeScale = 1; syncBuildBtn(); }
+      // ===================== v20: RAKÉTA-SOROZATVETŐ – a lezuhant hajó fegyverrendszeréből =====================
+      // A roncs fedélzetén kinyílik a raktér, felemelkedik a 12 csöves konténer, a rakéták kirepülnek az űrbe, majd felülről csapódnak be.
+      const SALVO_CD = 45, SALVO_N = 12;
+      function salvoState() { return state.salvo || (state.salvo = { cd: SALVO_CD, phase: null, t: 0, ms: [], fired: 0 }); }
+      function salvoHatch() { const bx = getBarricadeX(); return { x: Math.max(46, Math.round(bx * 0.2)), y: deckFootY() }; }
+      function salvoReady() { const S = salvoState(); return !S.phase && S.cd <= 0; }
+      function salvoTargets(n) {
+        const bx = getBarricadeX(), cand = state.enemies.filter(e => e.hp > 0 && e.x < state.width + 20);
+        cand.sort((a, b) => ((a.onDeck || a.climb > 0 ? -900 : 0) + (a.isBoss ? -500 : 0) + a.x - bx) - ((b.onDeck || b.climb > 0 ? -900 : 0) + (b.isBoss ? -500 : 0) + b.x - bx));
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          const e = cand.length ? cand[i % cand.length] : null;
+          if (e) out.push({ e, ox: (i >= cand.length ? (Math.random() - 0.5) * 70 : 0) });
+          else out.push({ e: null, x: bx + 80 + Math.random() * (state.width - bx - 120), y: floorTopY() + Math.random() * (floorBotY() - floorTopY()) });
+        }
+        return out;
+      }
+      function fireSalvo() {
+        if (!state.running || state.paused || state.gameOver || !salvoReady()) return false;
+        const S = salvoState(); S.phase = 'open'; S.t = 0; S.ms = []; S.fired = 0; S.cd = SALVO_CD; S.tg = salvoTargets(SALVO_N);
+        AudioEngine.salvoHatch(); showWaveBanner('☢ RAKÉTA-SOROZATVETŐ AKTIVÁLVA'); bark && Math.random() < 0.5 && bark('boss');
+        syncSalvoBtn(); return true;
+      }
+      function updateSalvo(dt) {
+        const S = salvoState();
+        if (!S.phase) { if (S.cd > 0) S.cd = Math.max(0, S.cd - dt); return; }
+        S.t += dt;
+        const H = salvoHatch();
+        if (S.phase === 'open' && S.t >= 0.7) { S.phase = 'rise'; S.t = 0; }
+        else if (S.phase === 'rise' && S.t >= 0.55) { S.phase = 'fire'; S.t = 0; }
+        else if (S.phase === 'fire') {
+          while (S.fired < SALVO_N && S.t >= S.fired * 0.09) {
+            const k = S.fired, col = k % 4, row = Math.floor(k / 4);
+            const x = H.x + (-15 + col * 10) * 1.4, y = H.y - (30 + row * 3) * 1.4;
+            S.ms.push({ x, y, vx: (col - 1.5) * 18, vy: -420, st: 'up', wait: 0.35 + k * 0.07, tg: S.tg[k], trail: [] });
+            S.fired++; AudioEngine.salvoLaunch(); triggerShake(1.5, 0.08);
+            spawnParticles(x, y, 6, '#e5e7eb', 30, 120, 0.7, 5, { gravity: -60 });
+          }
+          if (S.fired >= SALVO_N && !S.ms.length) { S.phase = 'close'; S.t = 0; AudioEngine.salvoHatch(); }
+        } else if (S.phase === 'close' && S.t >= 1.1) { S.phase = null; S.t = 0; }
+        for (let i = S.ms.length - 1; i >= 0; i--) {
+          const m = S.ms[i];
+          if (m.st === 'up') {
+            m.vy -= 1500 * dt; m.x += m.vx * dt; m.y += m.vy * dt;
+            if (!state.heavy && Math.random() < dt * 40) state.particles.push({ x: m.x, y: m.y + 10, vx: (Math.random() - 0.5) * 30, vy: 40, life: 0.8, maxLife: 0.8, color: Math.random() < 0.5 ? '#9ca3af' : '#4b5563', size: 5 });
+            if (m.y < -80) { m.st = 'space'; }
+          } else if (m.st === 'space') {
+            m.wait -= dt;
+            if (m.wait <= 0) {
+              const t = m.tg, e = t.e && t.e.hp > 0 ? t.e : null;
+              m.tx = e ? e.x + t.ox : (t.x != null ? t.x : getBarricadeX() + 150 + Math.random() * 300);
+              m.ty = e ? e.y + e.foot * 0.5 : (t.y != null ? t.y : floorBotY() - 30);
+              m.x = m.tx - 60; m.y = -90; m.vx = 60 * 1.6; m.vy = 900; m.st = 'down'; AudioEngine.salvoWhistle();
+            }
+          } else {
+            m.vy += 2600 * dt; m.x += m.vx * dt; m.y += m.vy * dt;
+            m.trail.push(m.x, m.y); if (m.trail.length > 16) m.trail.splice(0, 2);
+            if (m.y >= m.ty) {
+              const dmg = 120 + state.wave * 16;
+              explodeAt(m.tx, m.ty, 105, dmg, { color: '#ffb347' });
+              addLight(m.tx, m.ty - 20, 260, 0.35);
+              if (!state.heavy) spawnParticles(m.tx, m.ty, 10, '#fef3c7', 80, 340, 0.35, 3, { glow: true });
+              state.rings.push({ x: m.tx, y: m.ty, r: 10, max: 150, life: 0.35, maxLife: 0.35, color: '#fde68a' });
+              S.ms.splice(i, 1);
+            }
+          }
+        }
+      }
+      // a raktér-ajtók és a konténer (világban, a sötétség alatt) + a rakéták (a sötétség fölött, izzva)
+      function drawSalvoPod() {
+        const S = salvoState(); if (!S.phase) return;
+        const H = salvoHatch(), t = S.t;
+        const open = S.phase === 'open' ? Math.min(1, t / 0.7) : S.phase === 'close' ? Math.max(0, 1 - Math.max(0, t - 0.5) / 0.6) : 1;
+        const rise = S.phase === 'rise' ? Math.min(1, t / 0.55) : S.phase === 'fire' ? 1 : S.phase === 'close' ? Math.max(0, 1 - t / 0.5) : 0;
+        const PK = 1.4; ctx.save(); ctx.translate(H.x, H.y); ctx.scale(PK, PK);
+        const x = 0, y = 0, w = 50, ph = 34;
+        ctx.fillStyle = '#050403'; ctx.fillRect(x - w / 2 * open, y - 2, w * open, 8); // nyílás
+        if (rise > 0) { // konténer
+          const top = y - ph * rise;
+          ctx.fillStyle = '#120a08'; ctx.fillRect(x - 22, top - 1, 44, ph * rise + 1);
+          ctx.fillStyle = '#3f4a36'; ctx.fillRect(x - 21, top, 42, ph * rise);
+          ctx.fillStyle = '#e0a02f'; for (let k = 0; k < 6; k++) ctx.fillRect(x - 21 + k * 8, top + ph * rise - 4, 4, 3);
+          for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) {
+            const i = r * 4 + c, used = i < S.fired;
+            ctx.fillStyle = '#0b0807'; ctx.fillRect(x - 18 + c * 10, top + 3 + r * 8, 7, 6);
+            if (!used) { ctx.fillStyle = '#d1d5db'; ctx.fillRect(x - 17 + c * 10, top + 4 + r * 8, 5, 4); ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 16 + c * 10, top + 4 + r * 8, 3, 1); }
+          }
+        }
+        // ajtólapok, hazard-csíkkal
+        for (const sd of [-1, 1]) {
+          const dx = x + sd * (w / 4 + open * w * 0.42) - w / 4;
+          ctx.fillStyle = '#120a08'; ctx.fillRect(dx - 1, y - 4, w / 2 + 2, 7);
+          ctx.fillStyle = '#5b5346'; ctx.fillRect(dx, y - 3, w / 2, 5);
+          ctx.fillStyle = '#e0a02f'; for (let k = 0; k < 4; k++) ctx.fillRect(dx + 2 + k * 6, y - 3, 3, 5);
+        }
+        // forgó figyelmeztető lámpa
+        const lx = x + w / 2 + 6, ly = y - 10, on = Math.sin(state.time * 18) > 0;
+        ctx.fillStyle = '#120a08'; ctx.fillRect(lx - 4, ly - 4, 8, 10);
+        ctx.fillStyle = on ? '#ff3344' : '#5e0d15'; ctx.fillRect(lx - 3, ly - 3, 6, 6);
+        ctx.restore();
+        if (on) addLight(H.x + lx * PK, H.y + ly * PK, 80, 0.06);
+      }
+      function drawSalvoMissiles() {
+        const S = state.salvo; if (!S || !S.ms.length) return;
+        ctx.save();
+        for (const m of S.ms) {
+          if (m.st === 'space') continue;
+          const a = Math.atan2(m.vy, m.vx);
+          if (m.st === 'down' && m.trail.length > 3) { // izzó csík
+            ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,170,60,.55)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(m.trail[0], m.trail[1]); for (let k = 2; k < m.trail.length; k += 2) ctx.lineTo(m.trail[k], m.trail[k + 1]); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,250,230,.9)'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+          }
+          ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(a); ctx.scale(1.5, 1.5);
+          ctx.fillStyle = '#120a08'; ctx.fillRect(-11, -3.5, 20, 7);
+          ctx.fillStyle = '#d6d3d1'; ctx.fillRect(-10, -2.5, 15, 5);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(4, -2.5, 5, 5);
+          ctx.fillStyle = Math.random() < 0.5 ? '#fde047' : '#fb923c'; ctx.fillRect(-19, -2.5, 8, 5);
+          ctx.restore();
+          ctx.globalCompositeOperation = 'lighter'; hdGlow(m.x - Math.cos(a) * 14, m.y - Math.sin(a) * 14, 34, '#fb923c', 0.6); hdGlow(m.x, m.y, 10, '#ffffff', 0.8);
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        }
+        // célpont-jelölők a becsapódás előtt
+        for (const m of S.ms) if (m.st === 'down' && m.ty) {
+          const k = Math.max(0, Math.min(1, 1 - (m.ty - m.y) / (m.ty + 90)));
+          ctx.strokeStyle = `rgba(255,60,60,${0.4 + 0.5 * k})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(m.tx, m.ty, 26 - 14 * k, (26 - 14 * k) * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function syncSalvoBtn() {
+        const b = document.getElementById('btn-salvo'); if (!b) return;
+        const S = salvoState(), ready = salvoReady(), busy = !!S.phase, pct = busy ? 0 : Math.round(100 * (1 - S.cd / SALVO_CD));
+        b.classList.toggle('ready', ready); b.classList.toggle('busy', busy);
+        b.style.setProperty('--p', pct);
+        const l = document.getElementById('ps-salvo'), txt = ready ? 'KÉSZ' : busy ? 'TŰZ!' : pct + '%';
+        if (l && l.textContent !== txt) l.textContent = txt;
+      }
       function syncBuildBtn() { const b = document.getElementById('btn-build'); if (b) { b.classList.toggle('active', !!state.buildMode); const s2 = document.getElementById('ps-build'); if (s2) s2.textContent = state.buildMode ? 'KÉSZ' : 'ÉPÍT'; } }
       function toggleBuild() {
         if (state.buildMode) { exitBuild(); return; }
@@ -5173,6 +5342,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
 
         updateTurrets(dt); // v19: 4 ágyúhely
         updateTraps(dt); // v19: talajcsapdák
+        updateSalvo(dt); // v20: rakéta-sorozatvető
 
         directorUpdate(dt);
         twistUpdate(dt); // v18: váratlan fordulatok
@@ -6060,6 +6230,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
         }
 
         drawWreck(hd);
+        drawSalvoPod(); // v20
         drawTraps(hd); // v19
         drawBarBlood(getBarricadeX()); drawVents();
 
@@ -6146,6 +6317,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
 
         if (hd || !state.heavy) drawProjectileGlow(); // v20: izzó mag + színes fényudvar + nyomjelző csík (additív)
         for (const p of state.projectiles) drawProjectile(p);
+        drawSalvoMissiles(); // v20
 
         for (const ep of state.enemyProjectiles) {
           if (ep.type === 'acid') {
@@ -7065,6 +7237,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
 
       function updateHud() {
         setCls('btn-build', 'on', state.running && !state.gameOver); // v19
+        setCls('btn-salvo', 'on', state.running && !state.gameOver); syncSalvoBtn(); // v20
         const w = getCurrentWeapon();
         setTxt('hud-hp-txt', `${Math.ceil(state.hp)}/${state.maxHp}`); setW('hp-fill', (state.hp / state.maxHp) * 100);
         setTxt('hud-shd-txt', `${Math.ceil(state.shield)}/${state.maxShield}`); setW('shield-fill', state.maxShield > 0 ? (state.shield / state.maxShield) * 100 : 0);
@@ -7592,6 +7765,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
       function toggleAuto() { state.autoFire = !state.autoFire; syncAutoBtn(); }
       autoBtn.addEventListener('click', toggleAuto);
       for (const id of ['btn-grenade', 'pill-grenade']) { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); throwGrenade(); }); }
+      { const sb = document.getElementById('btn-salvo'); if (sb) sb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fireSalvo(); syncSalvoBtn(); }); } // v20
       { const bb = document.getElementById('btn-build'); if (bb) bb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); toggleBuild(); }); } // v19: ÉPÍT
       for (const id of ['btn-adren', 'pill-adren']) { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); activateAdrenaline(); }); }
 
@@ -7757,6 +7931,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
         else if (e.code === 'KeyE') toggleAuto();
         else if (e.code === 'KeyG') throwGrenade();
         else if (e.code === 'KeyF') activateAdrenaline();
+        else if (e.code === 'KeyR') fireSalvo(); // v20: rakéta-sorozatvető
         else if (e.code === 'KeyB') toggleBuild(); // v19: építési mód (ha nincs feloldott csapda: bolt ÉPÍTÉS fül)
         else if (/^(Digit|Numpad)[0-9]$/.test(e.code)) {
           const n = parseInt(e.code.slice(-1), 10), w = ownedWeapons()[n === 0 ? 9 : n - 1];
@@ -8100,7 +8275,7 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, playIntro, endIntro, Intro, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

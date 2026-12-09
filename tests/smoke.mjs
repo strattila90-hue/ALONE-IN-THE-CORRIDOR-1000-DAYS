@@ -307,6 +307,21 @@ async function run(browser, prof) {
     await S(() => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.autoFire = true; });
     return { ok: r.hush && r.held && still && r.n === 5 && !r2.hush && r2.fr, info: `csend: ${r.hush}, dermedt: ${r.held && still}, szörnyek: ${r.n}, a boss halála után roham: ${r2.fr}` };
   });
+  await step('v20 rakéta-sorozatvető: töltődik, R/gomb indítja, a raktér kinyílik, a rakéták becsapódnak, újratöltés', async () => {
+    const b0 = await S(() => { const r = document.getElementById('btn-salvo').getBoundingClientRect(); return { w: r.width, h: r.height, vis: getComputedStyle(document.getElementById('btn-salvo')).display !== 'none' }; });
+    const early = await S(() => { const c = window.__c1k, S0 = c.salvoState(); S0.cd = 10; return c.fireSalvo(); });
+    await S(() => { const c = window.__c1k, s = c.state; s.autoFire = false; for (const e of s.enemies) e.hp = 0; s.enemies = [];
+      window.__sv = []; for (let i = 0; i < 6; i++) { const e = c.spawnEnemy('brute'); e.x = s.width * 0.6 + i * 40; e.hp = e.maxHp = 5000; e.speed = 0; window.__sv.push(e); }
+      c.salvoState().cd = 0; });
+    await page.keyboard.press('KeyR');
+    await sleep(900);
+    const ph = await S(() => window.__c1k.salvoState().phase);
+    await shot('4e_salvo');
+    await sleep(3200);
+    const r = await S(() => { const S0 = window.__c1k.salvoState(); return { hurt: window.__sv.filter(e => e.hp < 5000).length, cd: S0.cd, phase: S0.phase, left: S0.ms.length }; });
+    await S(() => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.autoFire = true; });
+    return { ok: b0.vis && b0.w >= 44 && b0.h >= 44 && !early && !!ph && r.hurt >= 4 && r.cd > 0 && r.left === 0, info: `gomb ${Math.round(b0.w)}x${Math.round(b0.h)}, töltés közben nem indul: ${!early}, fázis: ${ph}, sebzett: ${r.hurt}/6, újratöltés: ${r.cd.toFixed(1)} s, vége: ${r.phase}` };
+  });
   await step('építési mód szünetben: P -> buildMode null, timeScale 1', async () => {
     const on = await S(() => { const c = window.__c1k, s = c.state; s.unlockedTraps.add('spike'); return c.enterBuild('spike') && s.timeScale < 0.5; });
     await page.keyboard.press('KeyP'); await sleep(300);
