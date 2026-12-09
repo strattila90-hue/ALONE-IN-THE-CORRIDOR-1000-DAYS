@@ -277,6 +277,8 @@ BG = {
     'midground': dict(src='bg_midground.jpg', region=(0, 0, 1792, 895)),
     'ground': dict(src='bg_ground.jpg', region=(0, 0, 1792, 905)),
     'water': dict(src='bg_water.jpg', region=(0, 0, 1792, 760)),
+    # főmenü háttér: a beégetett feliratok (bal felső tábla, alsó sáv) nélkül
+    'full_concept': dict(src='bg_full_concept.jpg', region=(0, 165, 1792, 832)),
 }
 
 DECOR = {
