@@ -1,0 +1,4 @@
+# aláíró kulcsok soha ne kerüljenek a repóba
+*.jks
+*.keystore
+kulcs-jelszo.txt

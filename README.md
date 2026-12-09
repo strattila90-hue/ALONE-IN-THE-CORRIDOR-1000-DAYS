@@ -6,7 +6,9 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 
 ## 📲 Android APK letöltése
 
-**[⬇ corridor-1000d.apk letöltése](https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/corridor-1000d.apk)**
+**[⬇ alone-corridor-1000d-v20.apk letöltése](https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk)**
+
+> **v20: új aláíró kulcs.** Ha a régi (v19 vagy korábbi) app telepítve van, **egyszer töröld le**, és csak utána telepítsd az újat, különben az Android nem engedi felülírni. Később már nem kell törölni.
 
 1. Nyisd meg a fenti linket a telefonon, töltsd le az APK-t.
 2. Koppints rá, és engedélyezd a „telepítés ismeretlen forrásból” opciót a böngésződnek / fájlkezelődnek.
@@ -24,7 +26,7 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 - `sw.js` — Service Worker az offline gyorsítótárazáshoz.
 - `icon.svg` — Vektoros alkalmazásikon a kezdőképernyőhöz és APK csomagoláshoz.
 - `README.md` — Telepítési és élesítési leírás.
-- `download/corridor-1000d.apk` — Kész, aláírt Android telepítő.
+- `download/alone-corridor-1000d-v20.apk` — Kész, aláírt Android telepítő (v20-tól új kulccsal).
 - `android-wrapper/` — Az APK forrása (WebView-burkoló automatikus frissítéssel) és `build.sh`.
 
 ## Irányítás
@@ -46,6 +48,17 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
   - `B`: építési mód (csapdák lerakása kattintással; `ESC` vagy jobb egér: kilépés)
   - `ESC`: taktika / bolt menü
 - **Kontroller:** bal kar mozgás, jobb kar célzás, A/RT tűz, LB/RB fegyver, X gránát, Y adrenalin, Start szünet.
+
+## v20 frissítés
+
+- **Új ikon és főképernyő:** sisakos katona és Leviathan az ikonon. A főképernyőn monitor-keretes illusztráció és nagy menücsempék (JÁTÉK, napló, irányítás, beállítások, INTRÓ, APK letöltés, frissítés, telepítés).
+- **Bevezető animáció** a koncepcióképekből (folyosó, sikoltó, kraken, boss), feliratokkal. Első indításkor magától indul, a KIHAGYÁS gombbal átugorható, később az INTRÓ csempével újranézhető.
+- **Futurisztikus betűk:** Audiowide a címekhez és számokhoz, Oxanium a szövegekhez. Beágyazva, offline is működnek. Nagyobb betűk és számjegyek.
+- **Gyors bolt:** bal oldalt a fegyverlista egy érintéses vásárlással, jobb oldalt a kiválasztott fegyver adatai és fejlesztései. Gyors fejlesztés (a legolcsóbb következő szint), a MESTER fegyvereknek 50 szintes TÚLTÖLTÉS (szintenként +4% sebzés).
+- **Pajzs alakú gombok:** a bolt fejlesztés-gombjai és fülei, valamint a harci gombok (AUTO, FEGYVER, GRÁNÁT, ADRENALIN, ÉPÍT, RAKÉTA) maguk is pajzsok, vastag kontúros, kétszínű piktogramokkal.
+- **Világító lövedékek:** minden fegyver lövedékének saját színű fényudvara van, ami a sötétben is bevilágítja a környezetét. A félelem-rendszer és a sötétség megmaradt.
+- **Boss-érkezés:** amikor a Leviathan megjelenik, a kisebb szörnyek megdermednek és elhallgatnak. Csak a boss lépteit és hörgését hallani. Ha a boss meghal, a többiek egyszerre rohamoznak.
+- **Rakéta-sorozatvető:** a roncs rakteréből indul (RAKÉTA gomb vagy `R`, 45 mp töltés). 12 rakéta repül fel az űrbe, majd felülről csapódik a szörnyekbe.
 
 ## Roncs-bástya (v19)
 
