@@ -280,6 +280,48 @@ async function run(browser, prof) {
     return { ok: r.every(x => x.split(':')[1] === 'true'), info: r.join(', ') };
   });
 
+  await step('torkolat: pulse_rifle lövedéke a muzzlePoint()-ból indul (<= 12 px)', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state;
+      if (!s.unlockedWeapons.includes('pulse_rifle')) s.unlockedWeapons.push('pulse_rifle');
+      c.selectWeapon('pulse_rifle'); s.fireCooldown = 0; s.weaponHeat = 0;
+      const n0 = s.projectiles.length, m = c.muzzlePoint(); c.fireWeapon();
+      const p = s.projectiles[n0]; if (!p) return { d: -1, has: !!c.muzzlePoint };
+      const px = p.x ?? p.sx ?? (p.pts && p.pts[0][0]), py = p.y ?? p.sy ?? (p.pts && p.pts[0][1]);
+      return { d: Math.hypot(px - m.x, py - m.y), kind: p.kind, hd: c.useHD(), m: [Math.round(m.x), Math.round(m.y)], pl: [Math.round(s.player.x), Math.round(s.player.y)] };
+    });
+    return { ok: r.d >= 0 && r.d <= 12, info: `távolság ${r.d >= 0 ? r.d.toFixed(1) : 'nincs lövedék'} px (${r.kind}), torkolat ${r.m}, katona ${r.pl}, hd=${r.hd}` };
+  });
+  await step('minden fegyver: 26 fegyver HD képpel, egy-egy lövés hiba nélkül', async () => {
+    const e0 = errors.length;
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, ids = c.WEAPONS.map(w => w.id), miss = [], noShot = [];
+      for (const id of ids) {
+        if (!c.HD.frame('weapons', id, 'main', 0)) miss.push(id);
+        if (!s.unlockedWeapons.includes(id)) s.unlockedWeapons.push(id);
+        c.selectWeapon(id); s.fireCooldown = 0; s.weaponHeat = 0;
+        const n0 = s.projectiles.length, t0 = s.shotT; c.fireWeapon();
+        if (s.projectiles.length <= n0 && s.shotT === t0) noShot.push(id);
+        c.drawPlayer();
+      }
+      return { n: ids.length, miss, noShot };
+    });
+    await sleep(300);
+    await shot('5e_weapon');
+    const errs = errors.slice(e0);
+    return { ok: r.n >= 26 && !r.miss.length && !r.noShot.length && errs.length === 0, info: `${r.n} fegyver, HD kép hiányzik: ${r.miss.join(',') || '-'}, nem lőtt: ${r.noShot.join(',') || '-'}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('páncélok: 0–7. páncél HD rajza hiba nélkül', async () => {
+    const e0 = errors.length, tiers = [];
+    for (let t = 0; t <= 7; t++) {
+      tiers.push(await page.evaluate(t => { const c = window.__c1k, s = c.state; s.armorTier = t; c.drawPlayer(); return !!c.HD.frame('hero', 't' + t, 'idle', 0); }, t));
+      if (t === 0 || t === 4 || t === 6) { await sleep(250); await shot('5f_armor' + t); }
+    }
+    await S(() => { window.__c1k.state.armorTier = 0; window.__c1k.selectWeapon('pipe_shotgun'); });
+    const errs = errors.slice(e0);
+    return { ok: tiers.every(Boolean) && errs.length === 0, info: `HD kép: ${tiers.map((b, i) => i + ':' + (b ? 'ok' : 'nincs')).join(' ')}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+
   await step('hibakereső (F3) + stresszteszt + FPS', async () => {
     await page.keyboard.press('F3');
     await page.waitForSelector('#diag-box.show', { timeout: 3000 });
