@@ -409,6 +409,70 @@ async function run(browser, prof) {
     return { ok: !!has && n === 4, info: `#tab-build=${!!has}, kártyák ${n}` };
   });
 
+  await step('csapda lerakás: spike barX+100 -> true, -120 Cr; 7. lerakás false; tiltott hely false', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state; s.traps.length = 0; for (const e of s.enemies) e.hp = 0;
+      s.unlockedTraps.add('spike'); s.coins = 1000;
+      const bx = c.getBarricadeX(), mid = Math.round((c.floorTopY() + c.floorBotY()) / 2);
+      const ok1 = c.placeTrap('spike', bx + 100, mid), spent = 1000 - s.coins;
+      s.coins = 99999; let n = 1;
+      for (let k = 1; k < 6; k++) if (c.placeTrap('spike', bx + 100 + k * 50, mid)) n++;
+      const seventh = c.placeTrap('spike', bx + 100, mid + 60);
+      s.traps.length = 0;
+      const bad1 = c.placeTrap('spike', 10, mid), bad2 = c.placeTrap('spike', bx - 20, mid), bad3 = c.placeTrap('spike', s.width * 0.9, mid);
+      s.coins = 0;
+      return { ok1, spent, n, seventh, bad1, bad2, bad3 };
+    });
+    rec('csapda limit: a 7. lerakás false', r.n === 6 && r.seventh === false, `lerakva ${r.n}, 7.=${r.seventh}`);
+    rec('csapda tiltott hely: x=10, a roncs mögött, a 70%-on túl -> false', !r.bad1 && !r.bad2 && !r.bad3, `x=10:${r.bad1}, roncs mögött:${r.bad2}, 90%:${r.bad3}`);
+    return { ok: r.ok1 === true && r.spent === 120, info: `lerakva=${r.ok1}, költés ${r.spent} Cr` };
+  });
+  await step('kerítés megállít: 1,5 s múlva x <= kerítés.x + 30, a kerítés HP-ja csökken', async () => {
+    const e0 = errors.length;
+    await S(() => {
+      const c = window.__c1k, s = c.state; s.traps.length = 0; for (const e of s.enemies) e.hp = 0;
+      s.unlockedTraps.add('fence'); s.coins = 1000; s.barricadeHp = s.barricadeMaxHp; window.__af = s.autoFire; s.autoFire = false;
+      const bx = c.getBarricadeX(), mid = Math.round((c.floorTopY() + c.floorBotY()) / 2);
+      c.placeTrap('fence', bx + 140, mid);
+      const e = c.spawnEnemy('swarmer'); e.x = bx + 220; e.y = mid - e.foot; e.maxHp = e.hp = 1e6; e._fz = 1; e.attackCooldown = 0.1; window.__fz = e;
+    });
+    await sleep(1500); await shot('5l_fence');
+    const r = await S(() => { const s = window.__c1k.state, t = s.traps[0], e = window.__fz; const o = { ex: e.x, tx: t ? t.x : null, hp: t ? t.hp : 0, max: t ? t.maxHp : 0 }; e.hp = 0; s.traps.length = 0; s.coins = 0; s.autoFire = window.__af; return o; });
+    const errs = errors.slice(e0);
+    return { ok: r.tx != null && r.ex <= r.tx + 30 && r.hp < r.max && errs.length === 0, info: `szörny x ${r.ex.toFixed(1)}, kerítés x ${r.tx}, HP ${r.hp}/${r.max}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('akna: a rálépő swarmer meghal, az akna eltűnik', async () => {
+    await S(() => {
+      const c = window.__c1k, s = c.state; s.traps.length = 0; for (const e of s.enemies) e.hp = 0;
+      s.unlockedTraps.add('mine'); s.coins = 1000;
+      const bx = c.getBarricadeX(), mid = Math.round((c.floorTopY() + c.floorBotY()) / 2);
+      window.__af = s.autoFire; s.autoFire = false; c.placeTrap('mine', bx + 160, mid);
+      const e = c.spawnEnemy('swarmer'); e.x = bx + 165; e.y = mid - e.foot; window.__mn = e;
+    });
+    await sleep(500);
+    const r = await S(() => { const s = window.__c1k.state, o = { hp: window.__mn.hp, n: s.traps.length }; s.coins = 0; s.autoFire = window.__af; return o; });
+    return { ok: r.hp <= 0 && r.n === 0, info: `szörny HP ${Math.round(r.hp)}, csapdák ${r.n}` };
+  });
+  await step('építési mód szünetben: P -> buildMode null, timeScale 1', async () => {
+    const a = await S(() => { const c = window.__c1k; const ok = c.enterBuild(); return { ok, bm: !!c.state.buildMode, ts: c.state.timeScale }; });
+    await shot('5m_build');
+    await page.keyboard.press('KeyP'); await sleep(150);
+    const b = await S(() => ({ bm: window.__c1k.state.buildMode, ts: window.__c1k.state.timeScale, p: window.__c1k.state.paused }));
+    await page.keyboard.press('KeyP'); await page.waitForFunction(() => !window.__c1k.state.paused, null, { timeout: 3000 });
+    return { ok: a.ok && a.bm && Math.abs(a.ts - 1 / 3) < 1e-6 && b.bm === null && b.ts === 1 && b.p, info: `be: ${a.bm} (×${a.ts.toFixed(2)}), P után: buildMode=${b.bm}, timeScale=${b.ts}` };
+  });
+  await step('ÉPÍT gomb: látható, >= 44x44, nem fedi a TŰZ gombot', async () => {
+    const r = await S(() => {
+      const b = document.getElementById('btn-build'), q = b && b.getBoundingClientRect(), f = document.getElementById('btn-fire'), fr = f.getBoundingClientRect();
+      const vis = !!q && q.width > 0 && getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden';
+      const fvis = fr.width > 0 && getComputedStyle(f).display !== 'none' && getComputedStyle(f.parentElement).display !== 'none';
+      const over = fvis && q.left < fr.right && fr.left < q.right && q.top < fr.bottom && fr.top < q.bottom;
+      const inView = q && q.right <= innerWidth + 0.5 && q.bottom <= innerHeight + 0.5 && q.left >= -0.5 && q.top >= -0.5;
+      return { vis, w: q ? q.width : 0, h: q ? q.height : 0, over, inView, fvis };
+    });
+    return { ok: r.vis && r.w >= 44 && r.h >= 44 && !r.over && r.inView, info: `${r.w.toFixed(0)}x${r.h.toFixed(0)}, képernyőn=${r.inView}, TŰZ látható=${r.fvis}, átfed=${r.over}` };
+  });
+
   await step('hibakereső (F3) + stresszteszt + FPS', async () => {
     await page.keyboard.press('F3');
     await page.waitForSelector('#diag-box.show', { timeout: 3000 });

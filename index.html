@@ -1194,6 +1194,23 @@ canvas#gameCanvas{cursor:crosshair}
   #menu-modal .build-slot .slot-type { min-height: 44px; font-size: var(--fs-b); }
   #menu-modal .build-slot .sell-btn { background: linear-gradient(180deg, #3a1f17, #160907) !important; }
   #menu-modal .build-slot .item-actions { gap: 8px; }
+  /* v19 építési mód */
+  #btn-build { pointer-events: auto; min-width: 84px; height: max(46px, calc(46px / var(--ui,1))) !important; margin-left: 6px; background: linear-gradient(180deg, #4a3a12, #2a1f0a) !important; border-color: #000 !important; }
+  #btn-build.active { background: linear-gradient(180deg, #e0a02f, #8a5a10) !important; color: #120a04 !important; box-shadow: 0 0 14px rgba(224,160,47,.6); }
+  #build-bar { display: none; position: absolute; left: 50%; top: 70px; transform: translateX(-50%); z-index: 22; pointer-events: auto; background: rgba(8,12,10,.86); border: 2px solid #e0a02f; border-radius: 14px; padding: 8px 10px; max-width: calc(100vw - 24px); font-family: "Courier New", monospace; color: #f0e2c4; }
+  #game-root.building #build-bar { display: block; }
+  #build-bar .bb-head { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: var(--fs-b); letter-spacing: 1px; color: #e0a02f; }
+  #build-bar .bb-head span { flex: 1; }
+  #build-bar .bb-x { min-height: 44px; min-width: 76px; border-radius: 12px; border: 2px solid #000; background: linear-gradient(180deg, #b3121c, #5a0509); color: #fff; font: 900 var(--fs-b) "Courier New", monospace; cursor: pointer; }
+  #build-bar .bb-list { display: flex; gap: 6px; margin-top: 6px; }
+  #build-bar .bb-trap { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 96px; min-height: 44px; padding: 4px 6px; border-radius: 12px; border: 2px solid #3a2a12; background: #1a120a; color: #f0e2c4; font: 900 var(--fs-l) "Courier New", monospace; cursor: pointer; }
+  #build-bar .bb-trap canvas { width: 72px; height: 27px; }
+  #build-bar .bb-trap.sel { border-color: #e0a02f; box-shadow: 0 0 12px rgba(224,160,47,.55); background: #3a2a0c; }
+  #build-bar .bb-trap:disabled { opacity: .45; cursor: default; }
+  #build-bar .bb-c { color: #e0a02f; }
+  #build-bar .bb-info { margin-top: 6px; font-size: var(--fs-l); text-align: center; color: #cbd5b0; }
+  @media (hover: none) and (pointer: coarse) { #btn-build b { display: none; } }
+  @media (max-height: 500px) { #build-bar { top: 56px; padding: 5px 8px; } #build-bar .bb-trap { min-width: 84px; } #build-bar .bb-trap canvas { width: 60px; height: 22px; } }
 </style>
 </head>
 
@@ -1246,7 +1263,7 @@ canvas#gameCanvas{cursor:crosshair}
     <canvas id="gameCanvas"></canvas>
     <div class="noir-scanlines"></div>
     <div class="noir-vignette"></div>
-    <div id="desktop-hint">MOZGÁS: WASD <span>•</span> TŰZ: SPACE / BAL EGÉR (EGÉRREL CÉLZÁS) <span>•</span> FEGYVER: Q / 1–9 / GÖRGŐ <span>•</span> GRÁNÁT: G / JOBB EGÉR <span>•</span> ADRENALIN: F <span>•</span> AUTO: E <span>•</span> SZÜNET: P <span>•</span> BOLT: ESC</div>
+    <div id="desktop-hint">MOZGÁS: WASD <span>•</span> TŰZ: SPACE / BAL EGÉR (EGÉRREL CÉLZÁS) <span>•</span> FEGYVER: Q / 1–9 / GÖRGŐ <span>•</span> GRÁNÁT: G / JOBB EGÉR <span>•</span> ADRENALIN: F <span>•</span> AUTO: E <span>•</span> SZÜNET: P <span>•</span> BOLT: ESC <span>•</span> ÉPÍTÉS: B</div>
 
     <!-- v19: taktikai HUD – bal fent: nap, veszély, ölések; jobb fent: kredit + BOLT + MENÜ; bal lent: életjelek (#hud-vitals) -->
     <div id="hud-top">
@@ -1344,7 +1361,10 @@ canvas#gameCanvas{cursor:crosshair}
         <button class="ab-pill" id="pill-grenade" type="button" title="Gránát (G / jobb egérgomb)"><svg class="ic" aria-hidden="true"><use href="#i-grenade"/></svg> <b>G</b> <span id="grenade-txt">KÉSZ</span></button>
         <button class="ab-pill" id="pill-adren" type="button" title="Adrenalin (F)"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> <b>F</b> <span id="adren-txt">0%</span><i id="adren-fill"></i></button>
       </div>
+      <button class="ab-pill build-pill" id="btn-build" type="button" title="Építés: csapdák lerakása (B)" aria-label="Építés"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg> <b>B</b> <span>ÉPÍT</span></button>
     </div>
+
+    <div id="build-bar" role="dialog" aria-label="Csapdaválasztó"><div class="bb-head"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span>ÉPÍTÉS – LASSÍTVA</span><button type="button" class="bb-x" id="bb-exit">KÉSZ</button></div><div class="bb-list"></div><div class="bb-info"></div></div>
 
     <div id="touch-hint"><span>◀ BAL OLDAL: MOZGÁS</span><span class="r">JOBB OLDAL: TŰZ ▶</span></div>
     <div id="touch-controls">
@@ -3395,7 +3415,7 @@ canvas#gameCanvas{cursor:crosshair}
         decals: [],
         gibs: [],
         corpses: [],
-        wUp: {}, turretLevel: 0, slots: null, turretY: 300, turretCd: 0, turretFlash: 0,
+        wUp: {}, turretLevel: 0, slots: null, traps: [], unlockedTraps: new Set(), trapLvl: {}, buildMode: null, timeScale: 1, bossIntroT: 0, turretY: 300, turretCd: 0, turretFlash: 0,
         rainDrops: []
       };
 
@@ -3545,7 +3565,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.decals = [];
         state.gibs = [];
         state.corpses = [];
-        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.slots = newSlots(); state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55;
+        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.slots = newSlots(); state.traps = []; state.unlockedTraps = new Set(); state.trapLvl = {}; state.buildMode = null; state.timeScale = 1; state.bossIntroT = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55;
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
@@ -3673,6 +3693,7 @@ canvas#gameCanvas{cursor:crosshair}
         fadeDecals(0.22);
         const boss = nextWave % 5 === 0;
         showWaveBanner(boss ? `⚠ ${nextWave}. NAP // A LEVIATHAN ÉBRED` : `${nextWave}. NAP // HULLÁM ${nextWave}`);
+        if (boss) state.bossIntroT = 2.6; // v19: főellenség-intró alatt nincs építési mód
         showStory(nextWave - 1);
         state.hordeNight = nextWave >= 8 && !boss && nextWave % 3 === 0;
         if (nextWave >= 8 && !boss && nextWave % 3 === 0) { // v14: HORDA-ÉJSZAKA – a késői napokon tömeges roham
@@ -4744,6 +4765,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.aimAngle += (aimT - state.aimAngle) * Math.min(1, dt * 14);
         if (state.autoFire || state.firingManual || state.mouseFire || state.keys.has('Space') || gp.fire) fireWeapon();
 
+        updateTraps(dt); // v19: talajcsapdák
         updateTurrets(dt); // v19: 4 ágyúhely (a régi egyszintes torony az 1. hely géppuskája)
 
         directorUpdate(dt);
@@ -4927,6 +4949,8 @@ canvas#gameCanvas{cursor:crosshair}
                 if (state.barricadeHp <= 0) { showWaveBanner('⚠ A RONCS ÁTSZAKADT!'); triggerShake(8, 0.4); AudioEngine.playExplosion(); bark('low', true); wreckBreach(); }
               }
             }
+          } else if (trapBlock(e, dt)) {
+            // v19: a Tüske / kerítés megállította, üti
           } else {
             const sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1);
             e.x -= e.speed * mult * sm * dt;
@@ -5633,6 +5657,7 @@ canvas#gameCanvas{cursor:crosshair}
           ctx.strokeStyle = 'rgba(190, 242, 100, 0.65)'; ctx.lineWidth = 1; ctx.stroke();
         }
 
+        drawTraps(); // v19: talajcsapdák (+ építési mód: sáv és előkép)
         drawWreck(); // v19: roncs-bástya (HD kép + kódos sérülés; LOW: sziluett + régi páncélfal)
         drawBarBlood(hd ? getBarricadeX() + 12 : getBarricadeX()); drawTurrets(); drawVents();
 
@@ -6258,6 +6283,165 @@ canvas#gameCanvas{cursor:crosshair}
         c.strokeStyle = type ? TURRET_DEFS[type].color : 'rgba(224,160,47,.55)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.strokeRect(10, 8, W - 20, Hc - 16);
         if (type) { c.setLineDash([]); c.fillStyle = TURRET_DEFS[type].color; c.fillRect(W / 2 - 30, Hc / 2 - 8, 60, 16); }
       }
+      // ===================== v19: TALAJCSAPDÁK + ÉPÍTÉSI MÓD =====================
+      // w/d: ütközési szélesség és mélység (logikai px), dh: rajzolt magasság. Szintenként (1–3) a hatás ×1,5.
+      const TRAP_DEFS = {
+        spike: { name: 'Tüske', cost: 120, hp: 220, w: 60, d: 24, dh: 26, block: true, dps: 18, desc: 'Megállítja a szörnyeket; aki áthalad vagy üti, sebződik.' },
+        fence: { name: 'Elektromos kerítés', cost: 180, hp: 300, w: 20, d: 24, dh: 34, block: true, zap: 10, stun: 0.6, every: 1.5, desc: 'Megállítja a szörnyet, 1,5 s-onként áramütés és 0,6 s bénítás.' },
+        acid: { name: 'Savtó', cost: 160, hp: Infinity, w: 70, d: 28, dh: 24, desc: '50% lassítás és maró sav. A szörnyek nem tudják szétverni.' },
+        mine: { name: 'Akna', cost: 90, hp: 1, w: 36, d: 22, dh: 20, dmg: 160, r: 110, desc: 'Egyszer robban: nagy sebzés a környéken.' }
+      };
+      const TRAP_MAX = 6;
+      function trapMult(l) { return Math.pow(1.5, (l || 1) - 1); }
+      function trapLvl(type) { return (state.trapLvl && state.trapLvl[type]) || 1; }
+      function canPlaceTrap(x, y) {
+        if (!(x >= getBarricadeX() + 30 && x <= state.width * 0.7)) return false;
+        if (!(y >= floorTopY() + 20 && y <= floorBotY() - 10)) return false;
+        for (const t of state.traps) if (Math.hypot(t.x - x, t.y - y) < 40) return false;
+        return true;
+      }
+      function placeTrap(type, x, y) {
+        const D = TRAP_DEFS[type]; if (!D || !state.unlockedTraps.has(type)) return false;
+        if (state.traps.length >= TRAP_MAX || !canPlaceTrap(x, y) || state.coins < D.cost) return false;
+        state.coins -= D.cost;
+        const L = trapLvl(type), hp = D.hp === Infinity ? Infinity : Math.round(D.hp * trapMult(L));
+        state.traps.push({ type, lvl: L, x, y, hp, maxHp: hp, cd: 0, hitT: 0, zapT: 0 });
+        spawnParticles(x, y - 4, 8, '#8a8f94', 30, 120, 0.3, 2, { gravity: 300 });
+        AudioEngine.playTone(220, 110, 0.12, 'square', 0.05); updateHud();
+        return true;
+      }
+      function trapBreak(t) {
+        spawnParticles(t.x, t.y - 8, state.heavy ? 6 : 14, '#9a958a', 40, 200, 0.5, 3, { gravity: 480 });
+        spawnParticles(t.x, t.y - 8, 6, '#ffd27a', 40, 180, 0.25, 2, { glow: true });
+        addDecal(t.x, t.y, 'rgba(30,26,22,.55)', 14);
+        AudioEngine.playTone(160, 60, 0.18, 'sawtooth', 0.05);
+      }
+      // A Tüske és a kerítés úgy állítja meg a szörnyet, mint a roncs fala: megáll, és a barDmg-vel üti. A lidérc átsuhan rajtuk.
+      function trapBlock(e, dt) {
+        if (!state.traps.length || e.typeKey === 'wraith' || e.dropZ > 0) return false;
+        const fy = e.y + e.foot;
+        for (const t of state.traps) {
+          const D = TRAP_DEFS[t.type]; if (!D.block || t.hp <= 0) continue;
+          const front = t.x + D.w / 2;
+          if (e.x - e.hw * 0.6 > front + 1 || e.x < t.x) continue;
+          if (Math.abs(fy - t.y) > D.d / 2 + 12) continue;
+          e.x = front + e.hw * 0.6; e.atBar = true;
+          if (e.stun <= 0) {
+            e.attackCooldown -= dt;
+            if (e.attackCooldown <= 0) {
+              e.attackCooldown = 0.85; e.atkT = 0.4; t.hp -= e.barDmg; t.hitT = 0.12;
+              spawnParticles(front, fy - 10, 4, t.type === 'fence' ? '#9be7ff' : '#f59e0b', 30, 120, 0.2, 2, { glow: true });
+              if (t.hp <= 0) trapBreak(t);
+            }
+          }
+          return true;
+        }
+        return false;
+      }
+      function updateTraps(dt) {
+        if (state.bossIntroT > 0) state.bossIntroT -= dt;
+        for (let i = state.traps.length - 1; i >= 0; i--) {
+          const t = state.traps[i], D = TRAP_DEFS[t.type], m = trapMult(t.lvl = trapLvl(t.type));
+          if (t.hitT > 0) t.hitT -= dt; if (t.zapT > 0) t.zapT -= dt; t.cd -= dt;
+          let zapped = false;
+          if (t.hp > 0) for (const e of state.enemies) {
+            if (e.hp <= 0 || e.onDeck || e.climb > 0 || e.dropZ > 0) continue;
+            if (Math.abs(e.x - t.x) > D.w / 2 + e.hw * 0.6 + 2 || Math.abs(e.y + e.foot - t.y) > D.d / 2 + 12) continue;
+            if (t.type === 'spike') { e.spikeAcc = (e.spikeAcc || 0) + D.dps * m * dt; if (e.spikeAcc >= 3) { const d = Math.floor(e.spikeAcc); e.spikeAcc -= d; damageEnemy(e, d, false, { dot: true }); } }
+            else if (t.type === 'fence') { if (t.cd <= 0 && e.typeKey !== 'wraith') { damageEnemy(e, D.zap * m, false, { dot: true }); e.stun = Math.max(e.stun, e.isBoss ? 0.15 : D.stun); zapped = true; } }
+            else if (t.type === 'acid') { e.slow = Math.max(e.slow, 0.25); e.acid = Math.max(e.acid, 0.8); }
+            else if (t.type === 'mine') { t.hp = 0; explodeAt(t.x, t.y - 6, D.r, D.dmg * m, { color: '#ffb347' }); break; }
+          }
+          if (zapped) { t.cd = D.every; t.zapT = 0.22; addLight(t.x, t.y - 14, 70, 0.12); AudioEngine.playTone(1600, 200, 0.08, 'square', 0.04); }
+          if (t.hp <= 0) state.traps.splice(i, 1);
+        }
+      }
+      function drawTrap(t, ghost) {
+        const D = TRAP_DEFS[t.type], M = HD_DATA && HD_DATA.m.traps && HD_DATA.m.traps[t.type], hd = hdMode && HD.ready && M, T = state.time;
+        const H = D.dh, W = M ? H * M.w / M.h : D.w * 1.2;
+        const im = hd && HD.scaled('traps', t.type, 'main', 0, H * HD.scale);
+        if (im) ctx.drawImage(im, t.x - W / 2, t.y - H, W, H);
+        else { // LOW: kódos csapda
+          ctx.fillStyle = '#12040a'; ctx.fillRect(Math.round(t.x - D.w / 2), Math.round(t.y - 5), D.w, 6);
+          ctx.fillStyle = t.type === 'acid' ? '#65a30d' : t.type === 'mine' ? '#6b6b6b' : '#7a7468'; ctx.fillRect(Math.round(t.x - D.w / 2 + 1), Math.round(t.y - 4), D.w - 2, 4);
+          if (t.type === 'spike') for (let x = -D.w / 2 + 4; x < D.w / 2 - 2; x += 9) { ctx.fillStyle = '#c9c1b0'; ctx.fillRect(Math.round(t.x + x), Math.round(t.y - 12), 3, 8); }
+          if (t.type === 'fence') { ctx.fillStyle = '#3a3f45'; ctx.fillRect(Math.round(t.x - 10), Math.round(t.y - 26), 4, 22); ctx.fillRect(Math.round(t.x + 6), Math.round(t.y - 26), 4, 22); }
+          if (t.type === 'mine') { ctx.fillStyle = '#e0a02f'; ctx.fillRect(Math.round(t.x - 8), Math.round(t.y - 8), 16, 4); }
+        }
+        if (ghost) return;
+        if (t.type === 'fence' && (t.zapT > 0 || Math.sin(T * 17 + t.x) > 0.55)) { // villám a drótokon
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = t.zapT > 0 ? 'rgba(200,240,255,.95)' : 'rgba(250,220,90,.7)'; ctx.lineWidth = t.zapT > 0 ? 2 : 1.2;
+          for (let k = 0; k < 3; k++) { const y = t.y - H * (0.3 + k * 0.2); ctx.beginPath(); ctx.moveTo(t.x - W * 0.36, y); for (let s = 1; s <= 6; s++) ctx.lineTo(t.x - W * 0.36 + W * 0.72 * s / 6, y + (Math.random() - 0.5) * 5); ctx.stroke(); }
+          ctx.restore();
+        }
+        if (t.type === 'acid' && !state.heavy) { ctx.fillStyle = 'rgba(190,255,120,.75)'; for (let k = 0; k < 4; k++) { const ph = (T * 0.8 + k * 0.27 + t.x * 0.01) % 1; ctx.beginPath(); ctx.arc(t.x - W * 0.3 + (k * 0.2 + 0.05) * W, t.y - H * 0.35 - ph * 10, 1.4 + ph * 1.6, 0, Math.PI * 2); ctx.fill(); } }
+        if (t.type === 'mine' && Math.sin(T * 6 + t.x) > 0.6) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (hd) hdGlow(t.x + W * 0.08, t.y - H * 0.78, 7, '#ff2a2a', 0.9); else { ctx.fillStyle = '#ff2a2a'; ctx.fillRect(Math.round(t.x), Math.round(t.y - 10), 2, 2); } ctx.restore(); ctx.globalAlpha = 1; }
+        if (t.hitT > 0) { ctx.fillStyle = `rgba(255,236,200,${t.hitT / 0.12 * 0.35})`; ctx.fillRect(t.x - W / 2, t.y - H, W, H); }
+        if (t.maxHp !== Infinity && t.hp < t.maxHp) { const bw = 30, r = clamp(t.hp / t.maxHp, 0, 1); ctx.fillStyle = '#0c0b0a'; ctx.fillRect(t.x - bw / 2 - 1, t.y - H - 8, bw + 2, 5); ctx.fillStyle = r > 0.4 ? '#e0a02f' : '#ef4444'; ctx.fillRect(t.x - bw / 2, t.y - H - 7, bw * r, 3); }
+      }
+      function drawTraps() {
+        for (const t of state.traps) drawTrap(t, false);
+        const bm = state.buildMode; if (!bm) return;
+        // építési mód: a lerakható sáv és (egérrel) a csapda előképe
+        const x0 = getBarricadeX() + 30, x1 = state.width * 0.7, y0 = floorTopY() + 20, y1 = floorBotY() - 10;
+        ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(224,160,47,.55)'; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.fillStyle = 'rgba(224,160,47,.05)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+        const m = state.mouse;
+        if (bm.type && m.kind === 'mouse' && state.time - m.t < 3) {
+          const ok = canPlaceTrap(m.x, m.y) && state.traps.length < TRAP_MAX && state.coins >= TRAP_DEFS[bm.type].cost;
+          ctx.globalAlpha = 0.55; drawTrap({ type: bm.type, x: m.x, y: m.y, hp: 1, maxHp: 1 }, true); ctx.globalAlpha = 1;
+          ctx.strokeStyle = ok ? 'rgba(127,227,162,.9)' : 'rgba(239,68,68,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y, TRAP_DEFS[bm.type].w * 0.6, 9, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      // ---- építési mód ----
+      function buildBlocked() { return !state.running || state.paused || state.gameOver || state.devouring || menuModal.classList.contains('active') || pauseScreen.classList.contains('active') || state.bossIntroT > 0; }
+      function enterBuild(type) {
+        if (buildBlocked()) return false;
+        const list = Object.keys(TRAP_DEFS).filter(k => state.unlockedTraps.has(k));
+        type = type && state.unlockedTraps.has(type) ? type : (state.lastTrap && state.unlockedTraps.has(state.lastTrap) ? state.lastTrap : list[0] || null);
+        state.buildMode = { type }; state.timeScale = 1 / 3; releaseAllFire();
+        renderBuildBar(); document.getElementById('game-root').classList.add('building');
+        document.getElementById('btn-build').classList.add('active');
+        return true;
+      }
+      function exitBuild() {
+        state.buildMode = null; state.timeScale = 1;
+        document.getElementById('game-root').classList.remove('building');
+        const b = document.getElementById('btn-build'); if (b) b.classList.remove('active');
+      }
+      function toggleBuild() { if (state.buildMode) exitBuild(); else enterBuild(); }
+      function renderBuildBar() {
+        const bar = document.getElementById('build-bar'); if (!bar || !state.buildMode) return;
+        const list = bar.querySelector('.bb-list'); list.innerHTML = '';
+        for (const k of Object.keys(TRAP_DEFS)) {
+          const D = TRAP_DEFS[k], un = state.unlockedTraps.has(k), b = document.createElement('button');
+          b.type = 'button'; b.className = 'bb-trap' + (state.buildMode.type === k ? ' sel' : ''); b.disabled = !un;
+          b.innerHTML = `<canvas width="96" height="36"></canvas><span class="bb-n">${D.name.toUpperCase()}</span><span class="bb-c">${un ? D.cost + ' Cr' : 'ZÁRVA'}</span>`;
+          paintTrapIcon(b.querySelector('canvas'), k);
+          b.addEventListener('click', () => { if (!state.buildMode) return; state.buildMode.type = k; state.lastTrap = k; renderBuildBar(); });
+          list.appendChild(b);
+        }
+        bar.querySelector('.bb-info').textContent = state.unlockedTraps.size ? `Koppints a talajra a roncs előtt • ${state.traps.length}/${TRAP_MAX} csapda` : 'Nincs feloldott csapda – BOLT › ÉPÍTÉS';
+      }
+      function paintTrapIcon(cv, type) {
+        const c = cv.getContext('2d'), W = cv.width, Hc = cv.height, M = HD.ready && HD_DATA && HD_DATA.m.traps && HD_DATA.m.traps[type];
+        c.clearRect(0, 0, W, Hc);
+        if (M) { const sc = Math.min((W - 6) / M.w, (Hc - 4) / M.h), im = HD.scaled('traps', type, 'main', 0, M.h * sc); if (im) { c.drawImage(im, Math.round((W - im.width) / 2), Math.round((Hc - im.height) / 2)); return; } }
+        c.fillStyle = type === 'acid' ? '#65a30d' : type === 'mine' ? '#777' : '#a39d90'; c.fillRect(8, Hc / 2, W - 16, Hc / 4);
+      }
+      // koppintás / kattintás építési módban: lerakás a talajon (a roncs felett a joystick kapja)
+      function buildTap(e) {
+        const p = toWorld(e), bm = state.buildMode;
+        if (p.x < getBarricadeX() + 10) return false;
+        if (!bm.type) { addFloatingText(p.x, p.y - 10, 'OLDJ FEL CSAPDÁT A BOLTBAN', '#f87171', 1.2, 13); return true; }
+        const D = TRAP_DEFS[bm.type];
+        if (state.traps.length >= TRAP_MAX) addFloatingText(p.x, p.y - 10, `MAX ${TRAP_MAX} CSAPDA`, '#f87171', 1, 13);
+        else if (state.coins < D.cost) addFloatingText(p.x, p.y - 10, 'NINCS ELÉG KREDIT', '#f87171', 1, 13);
+        else if (!canPlaceTrap(p.x, p.y)) addFloatingText(p.x, p.y - 10, 'IDE NEM LEHET', '#f87171', 0.9, 13);
+        else if (placeTrap(bm.type, p.x, p.y)) { addFloatingText(p.x, p.y - 20, `-${D.cost} Cr`, '#e0a02f', 0.9, 13); state.lastTrap = bm.type; }
+        renderBuildBar();
+        return true;
+      }
+      function trapRepairCost() { let c = 0; for (const t of state.traps) if (t.maxHp !== Infinity && t.hp < t.maxHp) c += Math.round(TRAP_DEFS[t.type].cost * 0.25); return c; }
       function drawBarricade(barX, ft, fb) {
         const K = '#12040a', lvl = state.barricadeLevel;
         if (state.barricadeHp <= 0) {
@@ -6709,6 +6893,7 @@ canvas#gameCanvas{cursor:crosshair}
         if (nextArmor && state.coins >= nextArmor.cost) return true;
         const barCost = 110 + (state.barricadeLevel - 1) * 95;
         if (state.barricadeLevel < 4 && state.coins >= barCost) return true;
+        for (const k of Object.keys(TRAP_DEFS)) if (!state.unlockedTraps.has(k) ? state.coins >= TRAP_DEFS[k].cost : (trapLvl(k) < 3 && state.coins >= TRAP_DEFS[k].cost * trapLvl(k))) return true;
         if (state.slots) for (const s of state.slots) { if (!s.type && state.coins >= TURRET_DEFS.mg.cost(0)) return true; if (s.type && s.lvl < 4 && state.coins >= TURRET_DEFS[s.type].cost(s.lvl)) return true; }
         return false;
       }
@@ -6793,7 +6978,7 @@ canvas#gameCanvas{cursor:crosshair}
       function openMenu() {
         if (!state.running || state.devouring || state.gameOver) return;
         state.paused = true;
-        releaseAllFire();
+        releaseAllFire(); exitBuild();
         menuModal.classList.add('active');
         renderModalTab();
       }
@@ -7036,6 +7221,22 @@ canvas#gameCanvas{cursor:crosshair}
             }
             container.appendChild(el);
           });
+          // csapdák: feloldás, fejlesztés (3 szint), javítás
+          for (const k of Object.keys(TRAP_DEFS)) {
+            const D = TRAP_DEFS[k], un = state.unlockedTraps.has(k), L = trapLvl(k), m = trapMult(L);
+            const st = k === 'spike' ? `${Math.round(D.dps * m)} sebzés/s • ${Math.round(D.hp * m)} HP` : k === 'fence' ? `${Math.round(D.zap * m)} sebzés + ${D.stun} s bénítás / ${D.every} s • ${Math.round(D.hp * m)} HP` : k === 'acid' ? '50% lassítás + sav • nem törik' : `${Math.round(D.dmg * m)} sebzés, ${D.r} sugár • egyszer`;
+            const el = document.createElement('div'); el.className = 'shop-item trap-card'; el.dataset.trap = k;
+            el.innerHTML = `<div><div class="wcard-top"><canvas class="wgun-hd" width="192" height="72"></canvas><div><div class="item-name">CSAPDA // ${D.name.toUpperCase()}${un ? ` (SZINT ${L}/3)` : ''}</div><div class="item-stats">${un ? st + ` • lerakás ${D.cost} Cr` : 'ZÁRVA'}</div></div></div><div class="item-desc">${D.desc} Lerakás: ÉPÍT gomb / B, a talajra koppintva (max ${TRAP_MAX}).</div></div><div class="item-actions"></div>`;
+            paintTrapIcon(el.querySelector('canvas'), k);
+            const act = el.querySelector('.item-actions');
+            if (!un) act.appendChild(mkBtn(`FELOLDÁS (${D.cost} Cr)`, state.coins < D.cost, () => { if (state.coins < D.cost) return; state.coins -= D.cost; state.unlockedTraps.add(k); state.trapLvl[k] = 1; AudioEngine.playBuy(); updateHud(); }));
+            else { const c = D.cost * L; act.appendChild(mkBtn(L >= 3 ? 'MAX SZINT' : `FEJLESZTÉS (${c} Cr)`, L >= 3 || state.coins < c, () => { if (L >= 3 || state.coins < c) return; state.coins -= c; state.trapLvl[k] = L + 1; for (const t of state.traps) if (t.type === k && t.maxHp !== Infinity) { const r = t.hp / t.maxHp; t.maxHp = Math.round(D.hp * trapMult(L + 1)); t.hp = Math.round(t.maxHp * r); } AudioEngine.playBuy(); updateHud(); })); }
+            container.appendChild(el);
+          }
+          const rc = trapRepairCost(), rel = document.createElement('div'); rel.className = 'shop-item trap-card';
+          rel.innerHTML = `<div><div class="item-name">CSAPDÁK JAVÍTÁSA</div><div class="item-stats">${state.traps.length}/${TRAP_MAX} csapda a talajon</div><div class="item-desc">Minden sérült csapda teljes életerőre (csapdánként az ár 25%-a).</div></div><div class="item-actions"></div>`;
+          rel.querySelector('.item-actions').appendChild(mkBtn(rc ? `JAVÍTÁS (${rc} Cr)` : 'NINCS SÉRÜLT', !rc || state.coins < rc, () => { const c = trapRepairCost(); if (!c || state.coins < c) return; state.coins -= c; for (const t of state.traps) if (t.maxHp !== Infinity) t.hp = t.maxHp; AudioEngine.playBuy(); updateHud(); }));
+          container.appendChild(rel);
         }
       }
 
@@ -7073,7 +7274,7 @@ canvas#gameCanvas{cursor:crosshair}
         joyBase.style.left = ''; joyBase.style.top = ''; joyBase.style.bottom = '';
         joyBase.classList.remove('floating');
       }
-      joyZone.addEventListener('pointerdown', e => { e.preventDefault(); joyState.active = true; joyState.id = e.pointerId; try { joyZone.setPointerCapture(e.pointerId); } catch (_) {} joyStart(e); });
+      joyZone.addEventListener('pointerdown', e => { e.preventDefault(); if (state.buildMode && state.running && !state.paused && buildTap(e)) return; joyState.active = true; joyState.id = e.pointerId; try { joyZone.setPointerCapture(e.pointerId); } catch (_) {} joyStart(e); });
       window.addEventListener('pointermove', e => { if (joyState.active && e.pointerId === joyState.id) updateJoystick(e.clientX, e.clientY); });
       window.addEventListener('pointerup', e => { if (joyState.active && e.pointerId === joyState.id) resetJoystick(); });
       window.addEventListener('pointercancel', e => { if (joyState.active && e.pointerId === joyState.id) resetJoystick(); });
@@ -7112,6 +7313,7 @@ canvas#gameCanvas{cursor:crosshair}
       }
       canvas.addEventListener('pointerdown', e => {
         if (!state.running || state.paused) return;
+        if (state.buildMode) { e.preventDefault(); if (!buildTap(e)) addFloatingText(toWorld(e).x, toWorld(e).y, 'A RONCS ELÉ, A TALAJRA', '#f87171', 0.8, 12); return; } // v19: építési mód
         const p = toWorld(e);
         if (e.pointerType === 'mouse') {
           if (e.button === 0) { state.mouseFire = true; Object.assign(state.mouse, p, { t: state.time, kind: 'mouse' }); AudioEngine.init(); fireWeapon(); }
@@ -7167,6 +7369,8 @@ canvas#gameCanvas{cursor:crosshair}
       function toggleAuto() { state.autoFire = !state.autoFire; syncAutoBtn(); }
       autoBtn.addEventListener('click', toggleAuto);
       for (const id of ['btn-grenade', 'pill-grenade']) { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); throwGrenade(); }); }
+      document.getElementById('btn-build').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); toggleBuild(); });
+      document.getElementById('bb-exit').addEventListener('click', () => exitBuild());
       for (const id of ['btn-adren', 'pill-adren']) { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); activateAdrenaline(); }); }
 
       document.getElementById('btn-open-shop').addEventListener('click', openMenu);
@@ -7190,7 +7394,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.paused = on; pauseScreen.classList.toggle('active', on); if (on && typeof syncMenuAudio === 'function') syncMenuAudio();
         document.getElementById('btn-pause').classList.toggle('open', on);
         showPauseView('pv-main');
-        if (on) releaseAllFire();
+        if (on) { releaseAllFire(); exitBuild(); }
       }
       async function hardRefresh() {
         try {
@@ -7315,6 +7519,7 @@ canvas#gameCanvas{cursor:crosshair}
         if (e.repeat) return;
         if (e.code === 'KeyP') { setPause(!pauseScreen.classList.contains('active')); return; }
         if (e.code === 'Escape') {
+          if (state.buildMode) { exitBuild(); return; }
           if (menuModal.classList.contains('active')) closeMenu();
           else if (pauseScreen.classList.contains('active')) setPause(false);
           else if (state.running && !state.paused) openMenu();
@@ -7328,7 +7533,7 @@ canvas#gameCanvas{cursor:crosshair}
         else if (e.code === 'KeyE') toggleAuto();
         else if (e.code === 'KeyG') throwGrenade();
         else if (e.code === 'KeyF') activateAdrenaline();
-        else if (e.code === 'KeyB') openMenu();
+        else if (e.code === 'KeyB') toggleBuild(); // v19: építési mód (a bolt: ESC / BOLT gomb)
         else if (/^(Digit|Numpad)[0-9]$/.test(e.code)) {
           const n = parseInt(e.code.slice(-1), 10), w = ownedWeapons()[n === 0 ? 9 : n - 1];
           if (w) selectWeapon(w.id);
@@ -7437,6 +7642,8 @@ canvas#gameCanvas{cursor:crosshair}
         const rawDt = (now - lastTs) / 1000;
         lastTs = now;
         let dt = Math.min(0.05, Math.max(0.001, rawDt));
+        if (state.buildMode && buildBlocked()) exitBuild(); // v19: szünet, bolt, menü, játék vége, főellenség-intró -> kilép
+        dt *= state.timeScale || 1; // v19: építési módban 1/3 sebesség
         if (state.hitStop > 0) { state.hitStop -= dt; dt *= 0.15; } // "hit-stop": rövid lassítás nagy öléseknél
         state.dt = dt;
         const live = state.running && !state.paused && !document.hidden;
@@ -7530,7 +7737,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, ENEMY_TYPES, damageEnemy, dismember, enemyGoreSprite, muzzlePoint, shoulderPoint, heroAnim, fireWeapon, drawPlayer, deckY, wreckRect, AIM_MIN, AIM_MAX, floorBotY, TURRET_DEFS, buySlot, upgradeSlot, sellSlot, migrateSlots, slotPos, turretMuzzle, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, decalCv, getEnemySprite, spawnEnemy, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, ENEMY_TYPES, damageEnemy, dismember, enemyGoreSprite, muzzlePoint, shoulderPoint, heroAnim, fireWeapon, drawPlayer, deckY, wreckRect, AIM_MIN, AIM_MAX, floorBotY, floorTopY, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, getBarricadeX, TURRET_DEFS, buySlot, upgradeSlot, sellSlot, migrateSlots, slotPos, turretMuzzle, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

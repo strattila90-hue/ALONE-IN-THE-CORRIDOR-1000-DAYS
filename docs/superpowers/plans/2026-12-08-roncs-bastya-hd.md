@@ -296,7 +296,7 @@
   - **Szörnyek a csapdánál:** a `spike` és a `fence` úgy működik, mint a barikád: a szörny megáll, és a `barDmg`-vel üti. Ha a csapda életereje 0, összeroppan (szikra, törmelék-gib), és kikerül a listából. A `wraith` átmegy rajtuk, ugyanúgy, mint a barikádon.
   - **Javítás a boltban:** a csapda `cost × 0.25`, és teljes életerőre állítja.
 
-- [ ] **Step 1: Bővítsd a smoke-tesztet:**
+- [x] **Step 1: Bővítsd a smoke-tesztet:**
   - `csapda lerakás`: `unlockedTraps.add('spike')`, `coins = 1000`, `placeTrap('spike', barX + 100, floorMid)` → `true`, a kredit 120-szal csökken.
   - `csapda limit`: a 7. lerakás `false`.
   - `csapda tiltott hely`: `x = 10` → `false`; a roncs mögé sem rakható.
@@ -306,10 +306,12 @@
   - `ÉPÍT gomb`: a gomb látható, legalább 44×44 px, és nem fedi a TŰZ gombot.
   
   A `__c1k` objektumba bekerül a `placeTrap`, `TRAP_DEFS`, `enterBuild`, `exitBuild`.
-- [ ] **Step 2: Futtasd** → FAIL.
-- [ ] **Step 3: Valósítsd meg.** Ha még nincs `state.timeScale` a fő ciklusban, add hozzá: a `dt` szorzója legyen, és a `hitStop` előtt alkalmazódjon. HD rajz: `trap_*` képek, a kerítésen animált villám, a savtón buborék. Lebegő életerő-csík jelenik meg, ha `hp < maxHp`.
-- [ ] **Step 4: Futtasd** → PASS.
-- [ ] **Step 5: Commit:** `feat: talajcsapdák, építési mód, ÉPÍTÉS fül bővítése`.
+- [x] **Step 2: Futtasd** → FAIL.
+- [x] **Step 3: Valósítsd meg.** Ha még nincs `state.timeScale` a fő ciklusban, add hozzá: a `dt` szorzója legyen, és a `hitStop` előtt alkalmazódjon. HD rajz: `trap_*` képek, a kerítésen animált villám, a savtón buborék. Lebegő életerő-csík jelenik meg, ha `hp < maxHp`.
+- [x] **Step 4: Futtasd** → PASS.
+- [x] **Step 5: Commit:** `feat: talajcsapdák, építési mód, ÉPÍTÉS fül bővítése`.
+
+> **Megvalósítási jegyzet (Task 8):** a `B` billentyű mostantól az építési módot kapcsolja (a bolt az ESC/BOLT gombon marad). Az ÉPÍT gomb az alsó sávban van; asztalon a `zoom: var(--ui)` miatt a magassága `max(46px, 46px/ui)`, így mindig ≥ 44 px. A kerítés/akna smoke-lépések idejére az AUTO tűz ki van kapcsolva, hogy a hátralökés ne torzítsa a mérést. Lerakási tilalom: a roncs mögött, x > 70% szélesség, a padló szélein és 40 px-en belül egy másik csapdától.
 
 ### Task 9: Lezárás – dokumentáció, verzió, teljes ellenőrzés
 
