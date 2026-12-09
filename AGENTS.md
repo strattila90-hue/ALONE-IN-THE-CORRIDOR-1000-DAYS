@@ -74,16 +74,16 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **APK:** `download/alone-corridor-1000d-v20.apk` (versionCode 12 / 2.1), signed with a NEW key kept by the owner (never commit `*.jks`; see `.gitignore`); old installs must be uninstalled once.
   - **Self-update (owner request, APK 2.1+):** `MainActivity` re-downloads `index.html` from `main` on start, on every resume and every 10 min while running (ETag / `If-None-Match`, so unchanged = 304, no 5 MB download) and reloads it on the main menu (toast "Játék frissítve"); it reads `download/apk-version.json` (written by `android-wrapper/build.sh`) and offers the newer APK. **Every bug fix pushed to `main` reaches installed apps on its own** – keep `index.html` self-contained and starting with `ALONE IN THE CORRIDOR` in the head; when the wrapper changes, bump `versionCode` and rebuild so `apk-version.json` updates.
   - **Clean combat screen (owner request: "I can barely see the game"):** FPS meter off by default (`settings.uiClean` one-time migration, can be enabled in settings), touch hint and desktop key help only in the first 3 games (`c1k_hints`), story line small at the bottom (desktop: under the top bar) for 4.5 s, combo in the top-right corner under MENÜ, faint idle joystick; on phone the left pad shields are smaller and show icon + state only (names hidden), ÉPÍT/RAKÉTA smaller. Keep it uncluttered.
-- v21 **1000 NAP – 1000 AJTÓ** (owner decision; spec: `docs/superpowers/specs/2026-12-10-1000-ajto-design.md`). Step 1 is done; steps 2–5 are pending:
-  - **Daily cycle (`state.phase`):** `defend` → `clear` → `descend` → `advance` → `seal` → `climb` → next day's `defend`.
-    - `defend`: the old gameplay, on the gantry of the last sealed gate.
-    - `clear`: the day's kill target is reached; no more spawns; leftovers flee after 16 s.
-    - `descend`: day 1 down the wreck's cargo ramp (`drawRamp`), afterwards a ladder slide with sparks.
-    - `advance`: free 2.5D floor movement, `dayLen(day)` screens (2 → 6, boss day 1.25), screen change with a slide (`flipShot`); pickups left behind are credited.
-    - `seal`: through the next gate, then it closes behind the soldier.
-    - `climb`: back up to the gantry.
-    - `state.gate` = number of sealed doors (0 = the wreck).
-  - **What runs only in `defend`/`clear`:** turrets, traps, missile salvo and build mode (`onDeckPhase()`). Spawning, surges, blackouts and twists run only in `defend` (`onDefend()`).
-  - **Gates are 3D bunker blocks** (owner request: they must fit into the space, with depth). The front face is cached (`gateBody`) and carries the ladder. The top face (`gateTop`) runs back in perspective, with the railing at its back edge; the soldier stands on it. The side face (`gateSide`, a sheared transform) is the gate plane across the corridor, slanting back toward the screen center. On the gate behind you, the right side face shows; on the gate ahead, the left one shows. `gateDoorCenter()` gives the passage; on the deck `maxX` reaches the front face edge.
-  - **Gates are big toothed industrial bunker gates** (owner request): code-drawn for now (`drawGate`, `gateBody`, `gateDoor`; HD gate images come in step 4). Two armored jaws pulled by hydraulic pistons; their teeth bite together when closing. Painted door number, amber/red/green warning lights, damage stages from the wreck HP. The gate ahead is drawn mirrored and open, with toxic green light.
-  - **Debug and test:** `__c1k.endDay()` ends the day at once. The smoke step "1000 ajtó" checks the whole cycle; the test sets `waveTargetKills = 1e9` at start so the day doesn't end on its own.
+- v22 **1000 NAP – 1000 AJTÓ, single-lane 2D** (owner decisions, 2026-12-10). Supersedes the v21 3D gate and the 2.5D floor. Spec: `docs/superpowers/specs/2026-12-10-1000-ajto-design.md`.
+  - **Single lane:** every monster walks on one line (`clampEnemyY` → `laneFootY()`), and traps sit on that lane.
+  - **Day 1 is on the wreck (Roncs):** the old deck play. Turrets, traps, build mode and the missile salvo work **only here** (owner choice; `onDeckPhase()` = gate 0 and defend/clear).
+  - **From day 2:** R. Voss stands on the floor (`heroFloorY()`), on the near side of a classic spaceship gate (`drawGate2D`):
+    - The gate is a thick frame with a beveled header, big hydraulic cylinders, and an upper and a lower wing that meet in the middle with hazard stripes. Lights: green = open, blinking red = closing, red = closed.
+    - The lever (`leverPull`, `#btn-seal` NYIT/ZÁR button, L key) works only when he stands next to it.
+    - Open: the swarm comes through (`floorAI`).
+    - Closed (`doorBlocked()`, door < 0.38): the monsters pound on it. Gate HP = `barricadeHp`; when it reaches 0 the gate breaks and stays forced open until repaired in the shop. The closed gate stops bullets and spit; grenades and mortars fly over it.
+    - Anything caught in the gap when the wings slam together gets crushed.
+    - Rest: behind the closed gate, with no monster on his side, he heals 3 HP/s.
+    - Upgrades: the wreck/barricade level makes the gate close faster (`doorCloseTime`) and adds an armor plate at level 2 and spikes at level 3.
+  - **Phases:** `defend` → `clear` → (day 1: `descend` down the cargo ramp) → `advance` (open the gate and walk through it to the right edge) → `arriveAtGate()` (screen change, `state.gate++`, the next closed gate) → `arrive`. Pulling the lever there starts the next day.
+  - **Debug and test:** `__c1k.endDay()`, `__c1k.leverPull()`, `__c1k.gateGeom()`. The smoke step "1000 ajtó (v22)" runs after the resize step.
