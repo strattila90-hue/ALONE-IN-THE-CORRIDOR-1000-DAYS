@@ -51,7 +51,7 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 
 ## v20 frissítés
 
-- **Új ikon és főképernyő:** sisakos katona és Leviathan az ikonon. A főképernyőn monitor-keretes illusztráció és nagy menücsempék (JÁTÉK, napló, irányítás, beállítások, INTRÓ, APK letöltés, frissítés, telepítés).
+- **Új ikon és főképernyő:** az ikon a játék pajzsformája R. Voss sisakjával, véres karmolással és a játék nevével. A főképernyőn monitor-keretes illusztráció és nagy menücsempék (JÁTÉK, napló, irányítás, beállítások, INTRÓ, APK letöltés, frissítés, telepítés).
 - **Bevezető animáció** a koncepcióképekből (folyosó, sikoltó, kraken, boss), feliratokkal. Első indításkor magától indul, a KIHAGYÁS gombbal átugorható, később az INTRÓ csempével újranézhető.
 - **Futurisztikus betűk:** Audiowide a címekhez és számokhoz, Oxanium a szövegekhez. Beágyazva, offline is működnek. Nagyobb betűk és számjegyek.
 - **Gyors bolt:** bal oldalt a fegyverlista egy érintéses vásárlással, jobb oldalt a kiválasztott fegyver adatai és fejlesztései. Gyors fejlesztés (a legolcsóbb következő szint), a MESTER fegyvereknek 50 szintes TÚLTÖLTÉS (szintenként +4% sebzés).
