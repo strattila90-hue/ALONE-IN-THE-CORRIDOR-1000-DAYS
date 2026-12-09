@@ -1332,6 +1332,12 @@ body:has(#menu-modal.active) #btn-build,body:has(#pause-screen.active) #btn-buil
 #btn-salvo.busy{background:linear-gradient(180deg,#b45309,#451a03)}
 #btn-salvo:active{transform:translateY(2px) scale(.95)}
 @media (hover:hover) and (pointer:fine){#btn-salvo{right:18px;bottom:162px}}
+/* v22: álló helyzetben kérjük a fekvőt (telefon) */
+#rotate-hint{display:none;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#10201a,#020404 70%);color:#e8f5ec;text-align:center;padding:24px;font:600 15px "Oxanium",sans-serif}
+#rotate-hint .ic{font-size:72px;width:72px;height:72px;transform:rotate(90deg);animation:rotHint 1.8s ease-in-out infinite;color:#4ade80}
+#rotate-hint b{font:700 22px "Audiowide",monospace;letter-spacing:.06em;color:#fde68a}
+@keyframes rotHint{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#rotate-hint{display:flex}}
 /* v21: LEZÁR – a fogazott bunkerkapu bezárása, nyomva tartva */
 #btn-seal{position:fixed;right:12px;bottom:12px;z-index:41;display:none;align-items:center;gap:10px;min-width:190px;height:64px;padding:0 22px 0 14px;border-radius:20px;border:3px solid #040506;
   background:linear-gradient(180deg,#b45309,#451a03);color:#fff7e0;font:700 20px "Audiowide",monospace;letter-spacing:.06em;box-shadow:0 0 0 2px #e0a81c inset,0 6px 18px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -1632,6 +1638,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
     </div>
     <button id="btn-build" type="button" title="Építési mód: csapdák lerakása (B)" aria-label="Építés"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span id="ps-build">ÉPÍT</span></button>
     <button id="btn-salvo" type="button" title="Rakéta-sorozatvető a roncs rakteréből (R)" aria-label="Rakéta-sorozatvető"><svg class="ic" aria-hidden="true"><use href="#i-salvo"/></svg><span id="ps-salvo">RAKÉTA</span><i class="sv-ring"></i></button>
+    <div id="rotate-hint" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>FORDÍTSD EL A TELEFONT</b><span>A játék fekvő módban fut – így nagyobb a játéktér.</span></div>
     <button id="btn-seal" type="button" title="A kapu karja: nyit / zár (L)" aria-label="A kapu karja: nyitás vagy zárás"><svg class="ic" aria-hidden="true"><use href="#i-seal"/></svg><span>NYIT <b class="sl-key">L</b></span><i class="sl-bar"></i></button>
 
     <div class="overlay-screen" id="menu-modal">
@@ -1781,7 +1788,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v22.0';
+      const GAME_VERSION = 'v22.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -8379,8 +8386,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         try {
           if (window.matchMedia('(pointer:coarse)').matches) {
             const el = document.documentElement;
-            if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
-            if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+            const lock = () => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }; // v22: a teljes képernyő után zárható
+            if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().then(lock, lock); else lock();
           }
         } catch (_) {}
       });
