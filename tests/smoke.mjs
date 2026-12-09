@@ -583,7 +583,8 @@ async function run(browser, prof) {
       await document.fonts.ready;
       const ok1 = document.fonts.check('16px "HollowMary"'), ok2 = document.fonts.check('16px "HollowMary Text"');
       const txt = document.body.innerText;
-      const emo = [...txt].filter(ch => /[\u2600-\u27BF\u2B00-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF]/.test(ch) || /\p{Extended_Pictographic}/u.test(ch));
+      const own = '\u25B6\u25C0\u27A4\u2192\u2190\u2191\u2193\u21E7\u21E9'; // a saját betűkészletben megrajzolt nyilak
+      const emo = [...txt].filter(ch => !own.includes(ch) && /[\u2600-\u27BF\u2B00-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF]/.test(ch) || /\p{Extended_Pictographic}/u.test(ch));
       const fam = getComputedStyle(document.body).fontFamily;
       return { ok1, ok2, emo: [...new Set(emo)].join(''), fam };
     });
