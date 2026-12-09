@@ -562,6 +562,31 @@ async function run(browser, prof) {
     const ok = adv.ph === 'advance' && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
     return { ok, info: `kar-gomb ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
   });
+  await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state;
+      s.phase = 'arrive'; s.coins = 4321; c.saveCheckpoint();
+      const d = c.loadCheckpoint(); if (!d) return { ok: false, info: 'nincs mentés' };
+      s.coins = 1; s.hp = 1;
+      c.continueGame();
+      const btn = getComputedStyle(document.getElementById('btn-continue')).display !== 'none';
+      return { ok: s.running && s.phase === 'arrive' && s.wave === d.wave && s.gate === d.gate && s.coins === 4321 && s.hp === s.maxHp && btn && s.unlockedWeapons.length === d.unlockedWeapons.length,
+        info: `nap ${d.wave}, kapu ${d.gate}, kredit ${s.coins}, hp ${s.hp}/${s.maxHp}, menü-csempe ${btn}` };
+    });
+    return r;
+  });
+  await step('koppintás-tűz (v22.6): a cső azonnal az ujj felé fordul, és tüzel', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, cv = document.getElementById('gameCanvas'), b = cv.getBoundingClientRect();
+      const tx = s.width * 0.8, ty = s.height * 0.5, p0 = s.projectiles.length;
+      s.fireCooldown = 0; s.weaponHeat = 0;
+      cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 77, pointerType: 'touch', clientX: b.left + tx * b.width / s.width, clientY: b.top + ty * b.height / s.height }));
+      const want = Math.atan2(ty - (s.player.y - 10), tx - s.player.x), got = s.aimAngle, fired = s.projectiles.length > p0 || s.muzzleFlash > 0;
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 77, pointerType: 'touch' }));
+      return { ok: Math.abs(got - Math.max(-0.5, Math.min(0.5, want))) < 0.2 && fired, info: `cél ${want.toFixed(2)} rad, cső ${got.toFixed(2)} rad, lövés ${fired}` };
+    });
+    return r;
+  });
   rec('nincs konzol/oldal hiba', errors.length === 0, errors.slice(0, 3).join(' | ').slice(0, 300));
   await ctx.close();
 }
