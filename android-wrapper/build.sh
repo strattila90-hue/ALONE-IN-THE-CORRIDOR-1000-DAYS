@@ -14,3 +14,9 @@ dalvik-exchange --dex --min-sdk-version=21 --output="$OUT/classes.dex" "$OUT/obj
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 apksigner sign --ks "$KS" --ks-key-alias corridor --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out ../download/alone-corridor-1000d-v20.apk "$OUT/aligned.apk"
 echo "Kész: download/alone-corridor-1000d-v20.apk"
+# az app ebből látja, hogy van-e újabb APK (önálló frissítés-ajánlat)
+VC=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' AndroidManifest.xml)
+VN=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+printf '{"versionCode":%s,"versionName":"%s","url":"https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk"}\n' "$VC" "$VN" > ../download/apk-version.json
+rm -f ../download/*.idsig
+echo "Kész: download/apk-version.json ($VN / $VC)"

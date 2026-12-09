@@ -14,7 +14,10 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 2. Koppints rá, és engedélyezd a „telepítés ismeretlen forrásból” opciót a böngésződnek / fájlkezelődnek.
 3. Telepítés után a **Corridor 1000D** ikonnal indul, fekvő teljes képernyőn, internet nélkül is.
 
-**Automatikus frissítés:** az app minden induláskor letölti a legújabb játékverziót ebből a repóból (`main` ág). Ha a főmenüben vagy, azonnal frissül, különben a következő indításkor. Új APK-t csak akkor kell telepíteni, ha maga az Android-burkoló változik (`android-wrapper/`).
+**Önálló frissítés (2.1-es apptól):**
+- **A játék** magától frissül a repóból (`main` ág): induláskor, minden visszatéréskor, és játék közben 10 percenként ellenőriz. Ha változott, a főmenüben azonnal betölti („Játék frissítve”), játék közben pedig akkor, amikor a főmenübe lépsz. Csak akkor tölt le, ha tényleg van új verzió (ETag), így nem fogyaszt fölöslegesen mobiladatot.
+- **Maga az app** (ikon, Android-burkoló): ha a repóban újabb APK van (`download/apk-version.json`), induláskor felajánlja a letöltést. Letöltés után a fájlra koppintva a mostani fölé telepíthető, a mentés megmarad. Az Android a telepítést mindig megerősítteti.
+- A 2.1 előtti appokat egyszer kézzel kell frissíteni erre a verzióra, utána már magától megy.
 
 ## Mit tartalmaz a repó?
 
