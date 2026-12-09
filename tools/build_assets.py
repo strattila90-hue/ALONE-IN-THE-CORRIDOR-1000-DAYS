@@ -796,15 +796,17 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
         previews.append(('decor ' + dset, imgs, []))
     log('dekor kész')
 
-    # --- v22.3: kapu-darabok (saját RGBA rajzok, csak méretezés)
-    for key, spec in cfg.get('gate', {}).items():
-        im = Image.open(os.path.join(src_dir, spec['src'])).convert('RGBA')
-        hh = spec.get('height', im.size[1]) * scale
-        im = _resize(im, im.size[0] * hh / im.size[1], hh)
-        r = put(im)
-        manifest['gate'][key] = {'frames': {'main': [r]}, 'w': im.size[0], 'h': im.size[1]}
-        previews.append(('gate ' + key, [im], []))
-    log('kapu kész')
+    # --- v22.3: kapu-darabok, v22.5: biom-kellékek (saját RGBA rajzok, csak méretezés)
+    for grp in ('gate', 'props'):
+        manifest.setdefault(grp, {})
+        for key, spec in cfg.get(grp, {}).items():
+            im = Image.open(os.path.join(src_dir, spec['src'])).convert('RGBA')
+            hh = spec.get('height', im.size[1]) * scale
+            im = _resize(im, im.size[0] * hh / im.size[1], hh)
+            r = put(im)
+            manifest[grp][key] = {'frames': {'main': [r]}, 'w': im.size[0], 'h': im.size[1]}
+            previews.append(('%s %s' % (grp, key), [im], []))
+        log('%s kész' % grp)
 
     # --- atlaszok
     atl_imgs, rects = packer.pack()

@@ -534,6 +534,16 @@ async function run(browser, prof) {
     const ok = out.every(o => o.y === o.d && o.wb === o.fb) && out[0].d !== out[1].d;
     return { ok, info: out.map(o => `h${o.h}: y ${o.y}/deck ${o.d}, roncs alja ${o.wb}/${o.fb}`).join('; ') };
   });
+  await step('biomok (v22.5): 7 helyszín 10 naponként, körben + romlás; háttér újraépül, nincs hiba', async () => {
+    const r = await page.evaluate(async () => {
+      const c = window.__c1k, keys = new Set(), errs0 = c.state.errors ? c.state.errors.length : 0;
+      const map = [1, 10, 11, 21, 61, 70, 71, 141].map(d => { const b = c.biomeOf(d); return b.i + '.' + b.cyc; }).join(' ');
+      for (let i = 0; i < c.BIOMES.length; i++) for (const cy of [0, 1]) { c.setBiome(i, cy); await new Promise(r => setTimeout(r, 120)); if (c.hdBg) keys.add(c.hdBg.key); }
+      c.setBiome(0, 0); await new Promise(r => setTimeout(r, 150));
+      return { map, n: c.BIOMES.length, keys: keys.size, err: (c.state.errors ? c.state.errors.length : 0) - errs0 };
+    });
+    return { ok: r.n === 7 && r.map === '0.0 0.0 1.0 2.0 6.0 6.0 0.1 0.2' && r.err <= 0, info: JSON.stringify(r) };
+  });
   await step('1000 ajtó (v22): napvég → rámpa → előre → kapu → kar: nyit (új nap) → kar: zár → szárnyak összezárnak', async () => {
     const st = () => S(() => { const s = window.__c1k.state; return { ph: s.phase, w: s.wave, g: s.gate, x: s.player.x, door: s.door || 0, lx: window.__c1k.gateGeom ? window.__c1k.gateGeom().leverX : 0 }; });
     const until = async (cond, ms) => { const t0 = Date.now(); let o; while (Date.now() - t0 < ms) { o = await st(); if (cond(o)) return o; await sleep(150); } return o; };

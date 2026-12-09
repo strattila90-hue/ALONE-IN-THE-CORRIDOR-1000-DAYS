@@ -309,6 +309,11 @@ GATE = {
     'mount_base': dict(src='gate_mount_base.png', height=36),
 }
 
+# v22.5: a biomok kellékei – saját rajz (tools/build_biome_props.py), RGBA
+PROPS = {k: dict(src='prop_%s.png' % k, height=h) for k, h in (
+    ('pipes', 150), ('gauge', 110), ('cryopod', 190), ('hook', 200), ('growtank', 190), ('bunk', 130),
+    ('lockers', 150), ('tendril', 210), ('reactor', 260))}
+
 CONFIG = {
     'quality': QUALITY,
     'scale': 1.0,
@@ -327,4 +332,5 @@ CONFIG = {
     'bg_width': 1280,
     'decor': DECOR,
     'gate': GATE,
+    'props': PROPS,
 }
