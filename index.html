@@ -1765,7 +1765,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v20.1';
+      const GAME_VERSION = 'v20.2';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -6245,6 +6245,71 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (state.running || state.devouring) { const L = getLamp(); hdGlow(L.x, L.y, 16, '#7fe3ff', 0.5 + 0.1 * Math.sin(state.time * 4)); } // vizor
         ctx.restore();
       }
+      // ===================== v20.2: SÖTÉT FÉNYHANGULAT (saját kivitel) =====================
+      // Poros fénynyalábok a mennyezeti lámpákból, bennük lassan szálló porszem; a vészjelzők forgó vörös csóvája;
+      // szívverés-ritmusban lüktető vörös húsfény a jobb oldali sötétből (a félelemmel erősödik); erős sötét képszél.
+      // Minden előre megrajzolt sprite-ból megy (nincs képkockánkénti gradiens), nagy terhelésnél (state.heavy) ritkítva.
+      const beamCache = new Map();
+      function beamSprite(col) {
+        let c = beamCache.get(col); if (c) return c;
+        c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+        x.beginPath(); x.moveTo(52, 0); x.lineTo(76, 0); x.lineTo(128, 256); x.lineTo(0, 256); x.closePath();
+        let g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, col); g.addColorStop(0.35, col + '88'); g.addColorStop(1, col + '00');
+        x.fillStyle = g; x.fill();
+        x.globalCompositeOperation = 'destination-in';
+        g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 128, 256);
+        beamCache.set(col, c); return c;
+      }
+      let moodVig = null, moodVigKey = "";
+      function drawMood(w, h) {
+        const t = state.time, off = -camX * HD_PAR_MID, bo = state.blackout > 0 ? 0.25 : 1, fb = floorBotY();
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        // 1) fénynyalábok + por (csak a meleg mennyezeti lámpák, nem a terminálok)
+        let nb = 0;
+        for (const l of hdBg.lights) {
+          if (l.beacon || l.r < 44 || l.col[1] !== 'f' || nb > 4) continue; nb++; // meleg lámpák
+          const x = l.x + off, y = l.y, len = Math.max(80, fb - y), bw = Math.min(w * 0.32, l.r * 3.4);
+          const fl = (Math.sin(t * 13 + l.x) > 0.985 ? 0.35 : 1) * (0.8 + 0.2 * Math.sin(t * 1.7 + l.x * 0.01)); // ritka villódzás
+          ctx.globalAlpha = 0.3 * fl * bo;
+          ctx.drawImage(beamSprite(l.col), x - bw / 2, y, bw, len);
+          if (!state.heavy) {
+            ctx.fillStyle = l.col;
+            for (let k = 0; k < 9; k++) {
+              const ph = (t * (0.035 + k * 0.004) + k * 0.137 + l.x * 0.001) % 1, yy = y + ph * len;
+              const xx = x + Math.sin(k * 12.9 + t * 0.6 + l.x) * bw * 0.42 * ph;
+              ctx.globalAlpha = 0.75 * Math.sin(Math.PI * ph) * fl * bo; ctx.fillRect(xx, yy, 2, 2);
+            }
+          }
+        }
+        // 2) vészjelzők forgó vörös csóvája (két lebeny, lassan körbe)
+        for (const l of hdBg.lights) {
+          if (!l.beacon) continue;
+          const x = l.x + off, y = l.y, spr = beamSprite('#ff2a1a');
+          for (let k = 0; k < 2; k++) {
+            const a = t * 2.4 + k * Math.PI + l.x, sw = Math.cos(a); // a forgás oldalnézetből: a csóva ki-be fordul
+            if (sw < 0) continue;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(a) * 1.25);
+            ctx.globalAlpha = 0.26 * sw * (state.blackout > 0 ? 1.6 : 1); ctx.drawImage(spr, -70, 0, 140, h * 0.55); ctx.restore();
+          }
+        }
+        // 3) lüktető húsfény a jobb oldali sötétből – kettős szívverés, a félelemmel erősebb
+        const hb = (t * (1.0 + state.fear * 0.012)) % 1, beat = Math.max(Math.exp(-hb * 14), 0.7 * Math.exp(-Math.abs(hb - 0.22) * 16));
+        const fa = (0.1 + 0.16 * state.fear / 100) * (0.55 + 0.45 * beat);
+        hdGlow(w * 1.02, h * 0.62, h * 0.55, '#b3001b', fa);
+        hdGlow(w * 0.7, h * 1.05, h * 0.45, '#8a0016', fa * 0.8);
+        ctx.restore();
+        // 4) sötét képszél (vignetta) – méretváltáskor egyszer rajzolva
+        const vk = w + 'x' + h;
+        if (moodVigKey !== vk) {
+          moodVigKey = vk; moodVig = moodVig || document.createElement("canvas"); moodVig.width = 320; moodVig.height = Math.max(90, Math.round(320 * h / w));
+          const vx = moodVig.getContext("2d"), W = moodVig.width, H = moodVig.height;
+          const g = vx.createRadialGradient(W * 0.5, H * 0.52, Math.min(W, H) * 0.3, W * 0.5, H * 0.52, Math.hypot(W, H) * 0.58);
+          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.6, 'rgba(4,0,2,.35)'); g.addColorStop(1, 'rgba(2,0,1,.88)');
+          vx.clearRect(0, 0, W, H); vx.fillStyle = g; vx.fillRect(0, 0, W, H);
+        }
+        ctx.drawImage(moodVig, -8, -8, w + 16, h + 16);
+      }
       // ---- víztükör: floorBotY()-tól a képernyő aljáig, a felette lévő ugyanilyen magas sáv tükrözve, szeletekben hullámozva ----
       const wCv = document.createElement('canvas'), wctx = wCv.getContext('2d'); let wFrame = 0, waterSheen = null;
       function drawWater(w, h) {
@@ -6454,6 +6519,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (hd) drawFog(state.dt);
         drawDarkness(w, h);
         if (hd) drawHdLights(w, h);
+        if (hd) drawMood(w, h); // v20.2: fénynyalábok, por, forgó vészfény, lüktető húsfény, sötét képszél
         drawScreenBlood(); // v18
 
         for (const rg of state.rings) {
@@ -6560,14 +6626,14 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function drawDarkness(w, h) {
         const base = state.blackout > 0 ? 0.93
           : (state.blackoutPre > 0 ? (Math.sin(state.time * 40) > 0 ? 0.86 : 0.45)
-            : Math.min(0.66, 0.44 + state.wave * 0.012)) * (hdMode && state.blackout <= 0 ? 0.85 : 1); // HD: a rajzolt háttér olvasható marad
+            : Math.min(0.72, (hdMode ? 0.52 : 0.44) + state.wave * 0.012)) * (hdMode && state.blackout <= 0 ? 0.97 : 1); // v20.2: mélyebb sötét, a fények viszik a képet
         // HD: fél eszközfelbontású fénytérkép; nagy terhelésnél (LOD) negyed felbontás
         const ld = hdMode ? (state.heavy ? 4 : 2) : 0, lk = hdMode ? HD.scale / ld : 0.5 / PX;
         if (hdMode && lightCv.width !== Math.ceil(buf.width / ld)) { lightCv.width = Math.ceil(buf.width / ld); lightCv.height = Math.ceil(buf.height / ld); }
         lctx.setTransform(1, 0, 0, 1, 0, 0);
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, lightCv.width, lightCv.height);
-        lctx.fillStyle = `rgba(3,0,6,${base})`;
+        lctx.fillStyle = hdMode ? `rgba(5,0,3,${base})` : `rgba(3,0,6,${base})`;
         lctx.fillRect(0, 0, lightCv.width, lightCv.height);
         lctx.setTransform(lk, 0, 0, lk, lk * (state.shx || 0), lk * (state.shy || 0));
         lctx.globalCompositeOperation = 'destination-out';
