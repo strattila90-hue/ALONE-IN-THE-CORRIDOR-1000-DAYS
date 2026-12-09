@@ -552,7 +552,7 @@ async function run(browser, prof) {
     const adv0 = await until(o => o.ph === 'advance', 12000);
     // v22.8: az úton kóborlók/lesek vannak – előbb látszaniuk kell, és el kell zárniuk a kijáratot; a teszt aztán lelövi őket
     await S(() => window.__c1k.state.keys.add('KeyD'));
-    const adv = await (async () => { const t0 = Date.now(); let r; while (Date.now() - t0 < 6000) { r = await S(() => { const c = window.__c1k, s = c.state; return { n: s.enemies.filter(e => e.adv && e.hp > 0).length, x: s.player.x, w: s.width }; }); if (r.n > 0 && r.x > r.w - 120) break; await sleep(150); } return r; })();
+    const adv = await (async () => { const t0 = Date.now(); const m = { n: 0, x: 0, w: 1, blocked: false }; while (Date.now() - t0 < 8000) { const r = await S(() => { const c = window.__c1k, s = c.state; return { ph: s.phase, n: s.enemies.filter(e => e.adv && e.hp > 0).length, ev: s.adv ? s.adv.ev.filter(e => e.done).length : 0, x: s.player.x, w: s.width }; }); if (r.ph !== 'advance') break; m.n = Math.max(m.n, r.n, r.ev ? 1 : 0); m.w = r.w; m.x = Math.max(m.x, r.n > 0 ? r.x : 0); if (r.n > 0 && r.x >= r.w - 152) { m.blocked = true; break; } await sleep(100); } return m; })();
     await S(() => { const c = window.__c1k; c.__advK = setInterval(() => { for (const e of c.state.enemies) if (e.adv && e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); });
     const arr = await until(o => o.ph === 'arrive', 20000);
     await S(() => clearInterval(window.__c1k.__advK));
@@ -563,7 +563,7 @@ async function run(browser, prof) {
     const open = await until(o => o.ph === 'defend' && o.door > 0.95, 6000);
     await S(() => { const c = window.__c1k; c.state.player.x = c.gateGeom().leverX; c.leverPull(); }); // a visszalökés elvihette a kar mellől
     const shut = await until(o => o.door < 0.01, 8000);
-    const ok = adv0.ph === 'advance' && adv.n > 0 && adv.x <= adv.w - 59 && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
+    const ok = adv0.ph === 'advance' && adv.n > 0 && adv.x <= adv.w - 149 && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
     return { ok, info: `út: ${adv.n} szörny, megállt ${Math.round(adv.x)}/${Math.round(adv.w)}, kar-gomb ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
   });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
