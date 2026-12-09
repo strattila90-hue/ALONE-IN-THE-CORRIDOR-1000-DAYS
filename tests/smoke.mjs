@@ -158,7 +158,7 @@ async function run(browser, prof) {
     await page.waitForFunction(() => getComputedStyle(document.getElementById('alert-banner')).display !== 'none', null, { timeout: 2000 }).catch(() => {});
     const r = await S(() => { const el = document.getElementById('alert-banner'); return { vis: getComputedStyle(el).display !== 'none', t: el.textContent.trim(), emoji: /[\u2600-\u27bf\u{1F300}-\u{1FAFF}]/u.test(el.textContent), svg: !!el.querySelector('svg') }; });
     await shot('3c_alert');
-    await S(h => { window.__c1k.state.barricadeHp = h; }, hp0);
+    await page.evaluate(h => { window.__c1k.state.barricadeHp = h; }, hp0);
     await page.waitForFunction(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none', null, { timeout: 2000 }).catch(() => {});
     const off = await S(() => getComputedStyle(document.getElementById('alert-banner')).display === 'none');
     return { ok: r.vis && /RONCS/.test(r.t) && r.svg && !r.emoji && off, info: `látszik=${r.vis}, szöveg "${r.t}", svg=${r.svg}, visszaállás után rejtve=${off}` };
@@ -230,6 +230,54 @@ async function run(browser, prof) {
     await page.waitForFunction(() => window.__c1k.useHD(), null, { timeout: 3000 }).catch(() => {});
     const errs = errors.slice(e0);
     return { ok: !r.hd && r.run && errs.length === 0, info: `useHD=${r.hd}, puffer szél. ${r.w}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+
+  await step('minden szörny: 19 típus HD-ben látszik, megölve gibek, nincs hiba', async () => {
+    const e0 = errors.length;
+    await S(() => window.__c1k.setQuality('high'));
+    await page.waitForFunction(() => window.__c1k.useHD(), null, { timeout: 3000 }).catch(() => {});
+    const r0 = await S(() => {
+      const c = window.__c1k, s = c.state, ks = Object.keys(c.ENEMY_TYPES), miss = ks.filter(k => !c.HD.frame('monsters', k, 'walk', 0));
+      for (const e of s.enemies) e.hp = 0;
+      ks.forEach((k, i) => { const e = c.spawnEnemy(k); e.x = s.width * (0.42 + 0.55 * ((i % 7) / 6)); e.y = s.height * (0.3 + 0.2 * Math.floor(i / 7)); e.hp = e.maxHp * (i % 2 ? 0.4 : 1); if (k === 'boss') e.x = s.width * 0.8; });
+      return { n: ks.length, miss };
+    });
+    await sleep(1000);
+    await shot('5c_monsters');
+    const ov = await S(() => {
+      const bh = document.getElementById('boss-hud'), r = bh.getBoundingClientRect(), out = [];
+      if (!bh.classList.contains('active')) return ['boss-hud nem aktív'];
+      for (const el of document.querySelectorAll('#hud-top .hud-panel, #hud-top button, #alert-banner')) {
+        const q = el.getBoundingClientRect(); if (!q.width || getComputedStyle(el).display === 'none') continue;
+        if (r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5) out.push('boss-hud átfed ' + (el.id || el.className));
+      }
+      return out;
+    });
+    rec('főellenség-csík nem fedi a felső HUD-ot és a riasztást', ov.length === 0, ov.join(', ') || 'rendben');
+    const r1 = await S(() => {
+      const c = window.__c1k, s = c.state, g0 = s.gibs.length + s.corpses.length;
+      let hd = 0; for (const e of s.enemies) if (e._eyes && e._eyes.length) hd++;
+      const orig = s.enemies.filter(e => e.hp > 0);
+      for (const e of orig) c.damageEnemy(e, 1e6, true);
+      return { g0, g1: s.gibs.length + s.corpses.length, left: orig.filter(e => e.hp > 0).length, hd: c.useHD() };
+    });
+    await sleep(600);
+    await shot('5d_gore');
+    const errs = errors.slice(e0);
+    return { ok: r0.n === 19 && !r0.miss.length && r1.hd && r1.g1 > r1.g0 && r1.left === 0 && errs.length === 0, info: `${r0.n} típus, hiányzó frame: ${r0.miss.join(',') || '-'}, gib+tetem ${r1.g0}->${r1.g1}, élő ${r1.left}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
+  await step('darabolás: swarmer + spitter dismember HD gore-ral, hiba nélkül', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, out = [];
+      for (const k of ['swarmer', 'spitter']) {
+        const e = c.spawnEnemy(k); e.x = c.state.width * 0.6;
+        const sp = c.enemyGoreSprite(e); let ok = false;
+        for (let i = 0; i < 60 && !ok; i++) ok = c.dismember(e, sp, 1, '#a00010');
+        e.hp = 0; out.push(k + ':' + ok + ':' + sp.width + 'x' + sp.height);
+      }
+      return out;
+    });
+    return { ok: r.every(x => x.split(':')[1] === 'true'), info: r.join(', ') };
   });
 
   await step('hibakereső (F3) + stresszteszt + FPS', async () => {
