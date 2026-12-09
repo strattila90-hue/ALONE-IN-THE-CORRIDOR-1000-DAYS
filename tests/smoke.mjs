@@ -590,6 +590,23 @@ async function run(browser, prof) {
     });
     return { ok: r.ok1 && r.ok2 && !r.emo && /HollowMary/.test(r.fam), info: JSON.stringify(r) };
   });
+  await step('Leviathan (v23.1): kapus napon is feldühödik (50%), haláltusa (25%), üvöltés/csáp/ivadék hiba nélkül, lassított halál', async () => {
+    const g0 = await S(() => { const s = window.__c1k.state, g = { gate: s.gate, phase: s.phase }; s.gate = Math.max(1, s.gate); return g; });
+    await S(() => { const c = window.__c1k, s = c.state; const e = c.spawnEnemy('boss'); e.x = s.width * 0.75; e.hp = e.maxHp * 0.4; window.__bossT = e; });
+    await new Promise(r => setTimeout(r, 400)); // a valódi játékhurok (padlós ág) futtatja
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, e = window.__bossT, out = { en: e.enraged, kinds: [] };
+      const B = s.bfx; B.arrive = 0;
+      for (let k = 0; k < 6; k++) { B.roar = null; e.ablT = 0; e.x = s.player.x + 200; e.stun = 0; const t0 = B.tents.length, l0 = s.enemies.length; c.bossUpdate(e, 0.016); out.kinds.push(B.roar ? 'roar' : B.tents.length > t0 ? 'slam' : s.enemies.length > l0 ? 'brood' : '-'); for (let j = 0; j < 40; j++) c.bossFxUpdate(0.05); }
+      e.hp = e.maxHp * 0.2; c.bossUpdate(e, 0.016); out.th = !!e.throes; out.fear = Math.round(s.fear);
+      c.damageEnemy(e, 1e9, true, {}); out.death = !!(s.bfx && s.bfx.death);
+      for (let j = 0; j < 50; j++) c.bossFxUpdate(0.05); out.deathDone = !s.bfx.death;
+      return out;
+    });
+    await page.evaluate(g => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.gate = g.gate; s.phase = g.phase; }, g0);
+    const kinds = new Set(r.kinds);
+    return { ok: r.en && r.th && r.death && r.deathDone && kinds.has('slam') && kinds.has('roar') && kinds.has('brood') && r.fear >= 60, info: JSON.stringify(r) };
+  });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;

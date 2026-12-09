@@ -1841,7 +1841,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v23.0';
+      const GAME_VERSION = 'v23.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -4107,7 +4107,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.player.y = deckY();
         state.player.invulnTimer = 0;
         state.hush = false; state.hushOver = null; state.salvo = null;
-        Object.assign(state, { fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0 });
+        Object.assign(state, { fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0, bfx: null });
         releaseAllFire();
         state.autoFire = Boolean(settings.autoDefault); syncAutoBtn();
         clearDecals();
@@ -4198,7 +4198,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       }
       // a raj a padlón (kapus napokon): a katona felé, a zárt kapun dörömböl
       function floorAI(e, dt) {
-        const pl = state.player, G = gateGeom(), sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1) * (e.frenzy > 0 ? 1.7 : 1);
+        const pl = state.player, G = gateGeom(), sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1) * (e.frenzy > 0 ? 1.7 : 1) * (e.enraged ? 1.35 : 1);
         const wall = state.gate > 0 && doorBlocked() && e.x >= G.x1 - 4, stopX = G.x1 + e.hw + 2;
         e.y = clampEnemyY(e, e.y);
         if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
@@ -4217,7 +4217,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (e.spitType) { // köpők: távolságot tartanak, a nyitott kapun át lőnek
           if (d < 170) v = -v * 0.6; else if (d < 270) v = 0;
           const clearShot = !(state.gate > 0) || !doorBlocked() || e.x < G.x0;
-          if (clearShot && (e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1)) <= 0 && e.stun <= 0 && e.x < state.width - 20) { e.attackCooldown = e.isBoss ? 1.4 : 2.3; spawnEnemyProjectile(e); }
+          if (clearShot && (e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1)) <= 0 && e.stun <= 0 && e.x < state.width - 20) { e.attackCooldown = e.isBoss ? (e.throes ? 0.7 : e.enraged ? 0.95 : 1.4) : 2.3; spawnEnemyProjectile(e); }
         }
         e.x -= v * dt;
         if (wall) e.x = Math.max(e.x, stopX);
@@ -5219,6 +5219,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           AudioEngine.bossRoar();
           triggerShake(6, 0.6);
           triggerJumpScare('boss');
+          bossArrive(e); // v23.1: sötét, szívverés, izzó szemek
           bark('boss', true);
         } else if (Math.random() < 0.12) AudioEngine.monVoice(e, 'idle'); // v22.7: a saját hangján jelentkezik
         return e;
@@ -6057,6 +6058,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           document.getElementById('boss-hud').classList.remove('active');
           showWaveBanner(' A LEVIATHAN SZÉTDARÁLVA');
           state.fear = 0;
+          bossDeathFx(enemy); // v23.1: lassított, többszörös szétrobbanás
         }
 
         const mult = comboMult();
@@ -6193,6 +6195,180 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         triggerShake(6, 0.5);
         AudioEngine.playScream();
         for (let k = 0; k < Math.min(5, n); k++) setTimeout(() => { if (state.running) AudioEngine.playMonsterGrowl(); }, 120 + k * 170);
+      }
+      // ===================== v23.1: félelmetesebb Leviathan – érkezés, üvöltés, csápcsapás, ivadékok, haláltusa =====================
+      const redGlow = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,70,40,1)'); gr.addColorStop(0.35, 'rgba(220,20,20,.55)'); gr.addColorStop(1, 'rgba(120,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
+      function bfx() { return state.bfx || (state.bfx = { tents: [], roar: null, dark: 0, arrive: 0, hbT: 0, death: null }); }
+      function bossArrive(e) { // sötétbe borul a csarnok, csak a szívverés és két izzó szem
+        const B = bfx(); B.arrive = 2.6; B.hbT = 0; e.ablT = 5;
+        state.fear = Math.min(100, Math.max(state.fear, 60));
+      }
+      function bossUpdate(e, dt) {
+        const B = bfx(), r = e.hp / e.maxHp, pl = state.player;
+        if (!e.enraged && r < 0.5) { // v23.1 javítás: a kapus napokon (minden főellenség-nap) eddig sosem dühödött fel
+          e.enraged = true; e._ablT = state.time; e.ablT = Math.min(e.ablT == null ? 1 : e.ablT, 1.2);
+          showWaveBanner(' A LEVIATHAN FELDÜHÖDÖTT!');
+          AudioEngine.bossRoar(); triggerShake(8, 0.5);
+          for (let k = 0; k < 5; k++) { const l = spawnEnemy(k < 3 ? 'larva' : 'swarmer'); l.hushFree = true; l.x = e.x + 20; l.y = clampEnemyY(l, e.y + (k - 2) * 26); }
+        }
+        if (!e.throes && r < 0.25) { // haláltusa: szinte teljes sötét, gyorsabb képességek
+          e.throes = true; e._ablT = state.time; e.ablT = Math.min(e.ablT == null ? 1 : e.ablT, 1);
+          showWaveBanner(' HALÁLTUSA – A LEVIATHAN MINDENT BEDOB!');
+          AudioEngine.bossRoar(); AudioEngine.stinger(1); triggerShake(10, 0.7);
+          B.dark = Math.max(B.dark, 1.6); state.fear = Math.min(100, state.fear + 20);
+        }
+        state.fear = Math.max(state.fear, e.throes ? 68 : 52); // amíg él, a félelem nem csillapodik
+        if (B.arrive > 0 || B.roar || e.stun > 0 || e.dropZ || state.gameOver || state.devouring) return;
+        e.ablT = (e.ablT == null ? 4 : e.ablT) - dt;
+        if (e.ablT > 0) return;
+        e.abl = (e.abl || 0) + 1;
+        const near = Math.abs(e.x - pl.x) < 330;
+        const kind = e.enraged && e.abl % 3 === 0 ? 'brood' : (near && e.abl % 2 === 0 ? 'roar' : 'slam');
+        e._ablT = state.time;
+        if (kind === 'roar') { // 0,9 s felvezetés (feltáruló, izzó torok), utána lökéshullám
+          B.roar = { e, t: 0.9 };
+          AudioEngine.bossBreath(true);
+          addFloatingText(e.x - e.hw, e.y - e.hh - 16, '‼', '#ff3344', 0.9, 22);
+        } else if (kind === 'slam') { // csáp tör fel a katona alatt – a repedés figyelmeztet
+          const n = e.throes ? 4 : e.enraged ? 3 : 1;
+          for (let k = 0; k < n; k++) B.tents.push({ d: k * 0.42, x: null, tel: 0.95, life: 0, hit: false, seed: Math.random() * 10, dmg: e.dmg * 0.9 });
+          AudioEngine.metalGroan();
+        } else { // ivadékok a sebeiből
+          addFloatingText(e.x, e.y - e.hh - 10, 'IVADÉKOK!', '#ff5a66', 1.1, 15);
+          AudioEngine.burst(); spawnParticles(e.x - e.hw * 0.3, e.y - e.hh * 0.2, 18, bloodOf(e), 60, 220, 0.6, 3, { gravity: 420 });
+          for (let k = 0; k < (e.throes ? 4 : 3); k++) { const l = spawnEnemy('larva'); l.hushFree = true; l.frenzy = 2; l.x = e.x - e.hw * 0.4; l.y = clampEnemyY(l, e.y); l.kx = -60 - k * 40; }
+        }
+        e.ablT = (e.throes ? 2.4 : e.enraged ? 3.4 : 5) + Math.random() * 1.2;
+      }
+      function bossFxUpdate(dt) {
+        const B = state.bfx; if (!B) return;
+        const pl = state.player;
+        if (B.arrive > 0) {
+          B.arrive -= dt; B.hbT -= dt;
+          if (B.hbT <= 0) { B.hbT = 0.62; AudioEngine.heartbeat(1); buzz(25); }
+        }
+        if (B.dark > 0) B.dark = Math.max(0, B.dark - dt);
+        if (B.roar) {
+          const R = B.roar, e = R.e;
+          if (e.hp <= 0) B.roar = null;
+          else if ((R.t -= dt) <= 0) {
+            B.roar = null;
+            AudioEngine.bossRoar(); triggerShake(9, 0.55); buzz(80);
+            const mx = e.x - e.hw * 1.2, my = e.y - e.hh * 0.3;
+            for (let k = 0; k < 3; k++) state.rings.push({ x: mx, y: my, r: 12 + k * 26, max: 430 + k * 60, life: 0.55 + k * 0.12, maxLife: 0.55 + k * 0.12, color: k ? '#ff7a85' : '#ff2a3a' });
+            spawnParticles(mx, my, 24, '#c8d88a', 80, 300, 0.5, 3, { gravity: 200 });
+            state.fear = Math.min(100, state.fear + 12); B.dark = Math.max(B.dark, 1.1); // a lökéshullám kioltja a fényeket
+            if (Math.abs(pl.x - e.x) < 330) {
+              state.lastHitBy = e.name; damagePlayer(e.dmg * 0.5);
+              if (!onDeckPhase()) pl.x = Math.max(40, pl.x - 46); // hátralöki
+            }
+          }
+        }
+        for (let i = B.tents.length - 1; i >= 0; i--) {
+          const T = B.tents[i];
+          if (T.d > 0) { T.d -= dt; continue; }
+          if (T.x == null) { T.x = Math.max(20, Math.min(state.width - 20, pl.x + (T.seed > 5 ? (Math.random() - 0.5) * 50 : 0))); AudioEngine.boneCrack(0.6); }
+          if (T.tel > 0) {
+            T.tel -= dt;
+            if (Math.random() < dt * 30 && state.particles.length < pCap()) state.particles.push({ x: T.x + (Math.random() - 0.5) * 40, y: laneFootY() - 2, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 70, life: 0.5, maxLife: 0.5, color: Math.random() < 0.5 ? '#6b5a45' : '#3f342a', size: 2 + Math.random() * 2, gravity: 300 });
+            if (T.tel <= 0 && !T.hit) {
+              T.hit = true; triggerShake(6, 0.25); AudioEngine.meatSlap(0, 1); AudioEngine.boneCrack(1);
+              spawnParticles(T.x, laneFootY() - 6, 16, '#7a1f2b', 70, 260, 0.6, 3, { gravity: 500 });
+              addDecal(T.x, laneFootY() + 4, 'rgba(122,31,43,0.6)', 18);
+              if (Math.abs(pl.x - T.x) < 34) { state.lastHitBy = 'Leviathan'; damagePlayer(T.dmg); }
+            }
+          } else if ((T.life += dt) > 0.85) B.tents.splice(i, 1);
+        }
+        if (B.death) { // lassított, többszörös szétrobbanás
+          const D = B.death; D.t += dt;
+          while (D.n < 6 && D.t > D.n * 0.24) {
+            const x = D.x + (Math.random() - 0.5) * D.hw * 2.4, y = D.y - Math.random() * D.hh;
+            D.n++; AudioEngine.burst(); if (D.n % 2) AudioEngine.playExplosion(); triggerShake(6 + D.n, 0.25);
+            spawnParticles(x, y, state.heavy ? 12 : 30, D.blood, 90, 360, 0.8, 4, { gravity: 520 });
+            spawnGuts(x, y, state.heavy ? 1 : 3, Math.random() < 0.5 ? -1 : 1, D.blood);
+            addDecal(x, laneFootY() + 2, D.blood, 22);
+            state.rings.push({ x, y, r: 8, max: 160, life: 0.4, maxLife: 0.4, color: '#ff4d5e' });
+            addLight(x, y, 140, 0.35);
+          }
+          if (D.t > 2) B.death = null;
+        }
+      }
+      function bossDeathFx(e) {
+        const B = bfx(); B.tents.length = 0; B.roar = null; B.arrive = 0; B.dark = 0;
+        B.death = { x: e.x, y: e.y, hw: e.hw, hh: e.hh, t: 0, n: 0, blood: bloodOf(e) };
+        state.hitStop = Math.max(state.hitStop, 0.6);
+        AudioEngine.bossRoar(true);
+      }
+      function drawTentacle(x, fy, H, seed, t) { // tüskés, nedves húscsáp
+        const sw = Math.sin(t * 9 + seed) * 12, W = 22;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x - W, fy);
+        ctx.bezierCurveTo(x - W * 0.8, fy - H * 0.4, x + sw - 6, fy - H * 0.75, x + sw * 1.4, fy - H);
+        ctx.bezierCurveTo(x + sw + 6, fy - H * 0.72, x + W * 0.8, fy - H * 0.4, x + W, fy);
+        ctx.closePath();
+        const g = ctx.createLinearGradient(x - W, 0, x + W, 0);
+        g.addColorStop(0, '#2a0c10'); g.addColorStop(0.45, '#8c2c34'); g.addColorStop(0.6, '#c0545a'); g.addColorStop(1, '#3a1016');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#0b0406'; ctx.stroke();
+        ctx.fillStyle = '#e9dcc0';
+        for (let k = 1; k < 6; k++) { // csonttüskék
+          const q = k / 6, cx = x + sw * q * q * 1.2, cy = fy - H * q, wq = W * (1 - q * 0.8), s = k % 2 ? -1 : 1;
+          ctx.beginPath(); ctx.moveTo(cx + s * wq, cy); ctx.lineTo(cx + s * (wq + 9 - q * 4), cy - 7); ctx.lineTo(cx + s * wq * 0.6, cy - 4); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,220,220,.35)'; ctx.fillRect(x - 3, fy - H * 0.7, 2, H * 0.5); // nedves csillanás
+        ctx.restore();
+      }
+      function drawBossFx(w, h) { // a sötétség fölött: a csápok és a figyelmeztető repedés mindig látszik
+        const B = state.bfx, boss = state.enemies.find(e => e.isBoss && e.hp > 0);
+        if (boss && boss._eyes) { // izzó szemek – a sötétben is
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const k = boss.throes ? 1.5 : boss.enraged ? 1.2 : 1, p = 0.75 + 0.25 * Math.sin(state.time * (boss.enraged ? 9 : 4));
+          for (const q of boss._eyes) { ctx.globalAlpha = 0.55 * p; ctx.drawImage(redGlow, q[0] - 22 * k, q[1] - 22 * k, 44 * k, 44 * k); ctx.globalAlpha = 0.9 * p; ctx.fillStyle = '#ff5a3a'; ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4); }
+          ctx.restore();
+        }
+        if (!B) return;
+        const fy = laneFootY();
+        for (const T of B.tents) {
+          if (T.x == null) continue;
+          if (T.tel > 0) {
+            const k = 1 - T.tel / 0.95, p = 0.5 + 0.5 * Math.sin(state.time * 30);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = 0.35 + 0.45 * k * p; ctx.drawImage(redGlow, T.x - 46, fy - 26, 92, 40);
+            ctx.restore();
+            ctx.strokeStyle = `rgba(255,${60 + 80 * p | 0},60,${0.5 + 0.5 * k})`; ctx.lineWidth = 2;
+            ctx.beginPath(); // repedés a padlón
+            for (let j = -3; j <= 3; j++) { const L = (12 + 22 * k) * (1 - Math.abs(j) * 0.18); ctx.moveTo(T.x, fy); ctx.lineTo(T.x + j * 6 + Math.sin(T.seed + j) * 4, fy - 2 - Math.abs(Math.cos(T.seed * j)) * 3); ctx.lineTo(T.x + Math.sign(j || 1) * L, fy - 1); }
+            ctx.stroke();
+          } else {
+            const u = T.life < 0.12 ? T.life / 0.12 : Math.max(0, 1 - (T.life - 0.45) / 0.4);
+            drawTentacle(T.x, fy + 2, 130 * u, T.seed, state.time);
+          }
+        }
+        if (B.roar) { // feltáruló, izzó torok
+          const e = B.roar.e, k = 1 - B.roar.t / 0.9;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 + 0.6 * k;
+          const r = 30 + 50 * k; ctx.drawImage(redGlow, e.x - e.hw * 1.2 - r, e.y - e.hh * 0.3 - r, r * 2, r * 2);
+          ctx.restore();
+        }
+      }
+      function drawBossOverlay(w, h) { // érkezés-sötét, kioltott fények, haláltusa-vinyetta
+        const B = state.bfx, boss = state.enemies.find(e => e.isBoss && e.hp > 0);
+        let dark = 0, red = 0;
+        if (B && B.arrive > 0) { const a = B.arrive; dark = 0.82 * Math.min(1, a / 0.6); red = 0.5 + 0.5 * Math.max(0, Math.sin(a * 10.1)); }
+        if (B && B.dark > 0) dark = Math.max(dark, 0.55 * Math.min(1, B.dark));
+        if (boss && boss.throes) { dark = Math.max(dark, 0.3); red = Math.max(red, 0.35 + 0.25 * Math.sin(state.time * 6)); }
+        if (dark > 0) { ctx.fillStyle = `rgba(0,0,0,${dark})`; ctx.fillRect(-20, -20, w + 40, h + 40); }
+        if (red > 0) {
+          const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.7);
+          g.addColorStop(0, 'rgba(120,0,0,0)'); g.addColorStop(1, `rgba(150,0,10,${0.55 * red})`);
+          ctx.fillStyle = g; ctx.fillRect(-20, -20, w + 40, h + 40);
+        }
+        if (B && B.arrive > 0 && boss && boss._eyes) { // csak a szemek látszanak a sötétben
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const q of boss._eyes) { ctx.globalAlpha = 0.9; ctx.drawImage(redGlow, q[0] - 30, q[1] - 30, 60, 60); ctx.fillStyle = '#ff7050'; ctx.fillRect(q[0] - 2, q[1] - 2, 5, 4); }
+          ctx.restore();
+        }
       }
       function bossSfx(e, dt, moving) {
         e.stepT = (e.stepT == null ? 0.3 : e.stepT) - dt * (moving ? 1 : 0.3);
@@ -6450,6 +6626,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           updateSalvo(dt); // v20: rakéta-sorozatvető
         }
         phaseUpdate(dt); // v22: 1000 ajtó – kapu, kar, szakaszok
+        bossFxUpdate(dt); // v23.1: Leviathan-képességek és halál
 
         directorUpdate(dt);
         if (onDefend()) twistUpdate(dt); // v18: váratlan fordulatok
@@ -6595,7 +6772,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           e.animTimer += dt * (e.speed / 22) * animK;
           if (state.enemies.length < 60) gaitFx(e, gph0);
           e.animFrame = Math.floor(e.animTimer) % 4;
-          if (offDeck) { floorAI(e, dt); if (e.isBoss) bossSfx(e, dt, Math.abs(e.x - x0) > 0.05); continue; }
+          if (offDeck) { floorAI(e, dt); if (e.isBoss) { bossSfx(e, dt, Math.abs(e.x - x0) > 0.05); bossUpdate(e, dt); } continue; }
           let mult = enemyBehavior(e, dt, barX);
 
           if (e.typeKey === 'wraith') {
@@ -6616,12 +6793,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
               for (const o of state.enemies) if (o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 240) o.buff = 3;
             }
           }
-          if (e.isBoss && !e.enraged && e.hp < e.maxHp * 0.5) {
-            e.enraged = true; e._ablT = state.time;
-            showWaveBanner(' A LEVIATHAN FELDÜHÖDÖTT!');
-            AudioEngine.bossRoar(); triggerShake(8, 0.5);
-            for (let k = 0; k < 5; k++) { const l = spawnEnemy(k < 3 ? 'larva' : 'swarmer'); l.hushFree = true; l.x = e.x + 20; l.y = clampEnemyY(l, e.y + (k - 2) * 26); }
-          }
+          if (e.isBoss) bossUpdate(e, dt); // v23.1: dühroham, haláltusa, képességek
 
           if (e.spitType && e.x < state.width - 50 && e.x > barX + 30 && e.stun <= 0) {
             e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1);
@@ -7532,6 +7704,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (hd) drawFog(state.dt);
         drawDarkness(w, h);
         if (hd) drawHdLights(w, h);
+        drawBossFx(w, h); // v23.1: csápok, repedés, izzó szemek
         if (hd) drawMood(w, h); // v20.2: fénynyalábok, por, forgó vészfény, lüktető húsfény, sötét képszél
         drawScreenBlood(); // v18
 
@@ -7613,6 +7786,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 
         if (hd) { drawDust(state.dt); drawWater(w, h); drawFgDecor(w, h); }
         drawPhaseFx(w, h); // v22: irányjelző, kapufény, képernyőváltás
+        drawBossOverlay(w, h); // v23.1
 
         if (state.mouse.kind === 'mouse' && state.running && !state.paused && state.time - state.mouse.t < 2.5) {
           const mx = Math.round(state.mouse.x), my = Math.round(state.mouse.y);
@@ -9721,7 +9895,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, bossUpdate, bossFxUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

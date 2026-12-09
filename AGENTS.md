@@ -144,3 +144,15 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - **Never put emoji in UI text.** Add a pictogram to `ICONS`, rebuild, and use its code point. Buttons keep the SVG sprite icons (`#ico-sprite`).
   - **App icon:** `tools/build_icon.py` sets the title plate in HollowMary (web icons + Android mipmaps). The APK shows the new launcher icon after the next APK build.
   - Smoke step "saját betűk (v23)": both fonts load, and the visible UI text contains no emoji.
+- v23.1 **Scarier Leviathan + bug fix** (owner request):
+  - **Bug fixed:** on gate days (day ≥ 2, so every boss day) the floor branch (`floorAI` + `continue`) skipped the enrage check, so the Leviathan never enraged. Both paths now call `bossUpdate(e, dt)`. On the floor the enraged boss walks 1.35× faster and spits faster (1.4 → 0.95 → 0.7 s).
+  - **Arrival:** `bossArrive()` – 2.6 s of near-darkness, a pulsing red vignette, heartbeat thumps with vibration, and only its glowing eyes visible.
+  - **Fear:** stays at ≥ 52 while it lives (≥ 68 in the death throes).
+  - **Abilities** (`bossUpdate`, timer `e.ablT`):
+    - ROAR: 0.9 s glowing-throat telegraph, then a shockwave (3 rings), the lights go out (`bfx.dark`); within 330 px it deals damage and pushes the hero back.
+    - TENTACLE SLAM: a glowing crack under the hero for 0.95 s, then a spiked tentacle bursts up. It hits within ±34 px, so it can be dodged. 1 tentacle normally, 3 when enraged, 4 in the throes.
+    - BROOD (when enraged): larvae from its wounds.
+  - **Phases:** enrage at 50%, **HALÁLTUSA** at 25% (darker screen, red vignette, faster abilities).
+  - **Death:** `bossDeathFx()` – slow motion (`hitStop` 0.6) and 6 staggered bursts over ~1.5 s.
+  - **State and drawing:** `state.bfx` (reset in `resetGame`); `drawBossFx` (after the lights: tentacles, crack, eye glows) and `drawBossOverlay` (after `drawPhaseFx`).
+  - **Debug and test:** `__c1k.bossUpdate/bossFxUpdate`; smoke step "Leviathan (v23.1)".
