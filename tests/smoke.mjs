@@ -243,6 +243,57 @@ async function run(browser, prof) {
     const between = mid.y < mid.y0 - 1 && mid.y > mid.d + 1;
     return { ok: between && r.alive && r.y <= r.d + 2 && r.on && r.x <= r.bx + 1, info: `0,6 s: y=${mid.y.toFixed(1)} (start ${mid.y0.toFixed(1)}, deck ${mid.d}, climb ${mid.cl.toFixed(2)}); 2 s: e.y=${r.y.toFixed(1)} deckY=${r.d} x=${r.x.toFixed(1)} (fal ${r.bx}) fedélzeten=${r.on} él=${r.alive}` };
   });
+  // T7: hajótornyok – 4 ágyúhely, 4 típus, mentésmigráció, ÉPÍTÉS fül
+  await step('régi mentés: v18 (turretLevel 3, nincs slots) betöltve -> slots[0] = {mg, 3}', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state;
+      localStorage.setItem('c1k_save', JSON.stringify({ v: 18, turretLevel: 3, coins: 900, wave: 4 }));
+      const ok = c.loadGame();
+      const s0 = JSON.stringify(s.slots[0]), n = s.slots.length, rest = s.slots.slice(1).every(x => x.type === null && x.lvl === 0);
+      localStorage.removeItem('c1k_save'); for (let i = 0; i < 4; i++) s.slots[i] = { type: null, lvl: 0 };
+      return { ok, s0, n, rest };
+    });
+    return { ok: r.ok && r.s0 === '{"type":"mg","lvl":3}' && r.n === 4 && r.rest, info: `loadGame=${r.ok} slots[0]=${r.s0} hossz=${r.n} többi üres=${r.rest}` };
+  });
+  await step('torony vásárlás: buySlot(1,tesla)+upgradeSlot(1) -> lvl 2, kredit -(320+520)', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state; s.coins = 5000;
+      const b = c.buySlot(1, 'tesla'), again = c.buySlot(1, 'mg'), u = c.upgradeSlot(1);
+      const out = { b, again, u, lvl: s.slots[1].lvl, type: s.slots[1].type, spent: 5000 - s.coins, defs: Object.keys(c.TURRET_DEFS).join(',') };
+      s.slots[1].lvl = 4; out.u5 = c.upgradeSlot(1); s.slots[1] = { type: null, lvl: 0 };
+      return out;
+    });
+    return { ok: r.b && !r.again && r.u && r.lvl === 2 && r.type === 'tesla' && r.spent === 840 && !r.u5 && r.defs === 'mg,laser,tesla,flame', info: JSON.stringify(r) };
+  });
+  await step('torony lő: 4 típus a 4 helyen, 5 swarmer -> 3 s alatt HP csökken, mind a 4 lő, nincs hiba', async () => {
+    const e0 = errors.length;
+    const hp0 = await S(() => {
+      const c = window.__c1k, s = c.state, bx = c.getBarricadeX(), d = c.deckY(), fb = c.floorBotY();
+      s.enemies.length = 0; s.projectiles.length = 0; s.player.invulnTimer = 30; window.__t7auto = s.autoFire; s.autoFire = false;
+      ['mg', 'laser', 'tesla', 'flame'].forEach((t, i) => { s.slots[i] = { type: t, lvl: 2 }; });
+      c.turretRt.forEach(r => { r.shots = 0; });
+      for (let k = 0; k < 5; k++) { const e = c.spawnEnemy('swarmer'); e.hp = e.maxHp = 1e5; e.speed = 0; e.x = bx + 50 + k * 30; e.y = c.clampEnemyY(e, d + 30 + (fb - d - 60) * k / 4); }
+      return s.enemies.reduce((a, e) => a + e.hp, 0);
+    });
+    await sleep(1500); await shot('2f_turrets');
+    await sleep(1500);
+    const r = await S(() => { const c = window.__c1k, s = c.state; return { hp: s.enemies.reduce((a, e) => a + e.hp, 0), n: s.enemies.length, shots: c.turretRt.map(x => x.shots) }; });
+    await S(() => { const s = window.__c1k.state; s.enemies.length = 0; s.autoFire = window.__t7auto; for (let i = 0; i < 4; i++) s.slots[i] = { type: null, lvl: 0 }; });
+    const newErr = errors.slice(e0);
+    return { ok: r.hp < hp0 && r.shots.every(x => x > 0) && newErr.length === 0, info: `HP ${hp0}->${r.hp} (${r.n} szörny), lövések/hely ${r.shots.join(',')}` + (newErr.length ? '; ' + newErr[0].slice(0, 160) : '') };
+  });
+  await step('bolt fül: #tab-build kattintásra 4 helykártya (.slot-card)', async () => {
+    await page.click('#btn-open-shop'); await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
+    await S(() => { window.__c1k.state.coins = 2000; window.__c1k.state.slots[2] = { type: 'laser', lvl: 1 }; });
+    await page.click('#tab-build'); await sleep(200);
+    const r = await S(() => ({ n: document.querySelectorAll('#modal-items .slot-card').length, t: document.getElementById('modal-items').textContent }));
+    await shot('4c_build');
+    await page.click('#menu-modal .tab-btn[data-tab="weapons"]');
+    await page.click('#btn-back-game');
+    await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active'), null, { timeout: 3000 });
+    await S(() => { window.__c1k.state.slots[2] = { type: null, lvl: 0 }; });
+    return { ok: r.n === 4 && /Géppuska/.test(r.t), info: `kártyák: ${r.n}` };
+  });
   await step('riasztás szöveg: RONCS a sávban, „Roncs” a HUD-címkén és a bolt kártyáin', async () => {
     const r = await S(() => {
       const v = document.getElementById('hud-bar-txt').closest('.vit');
@@ -311,11 +362,11 @@ async function run(browser, prof) {
     return { ok: paused, info: paused ? 'játék szünetel a boltban' : 'a bolt nem állította meg a játékot' };
   });
 
-  await step('betűméret: nyitott #menu-modal (mind a 3 fül)', async () => {
+  await step('betűméret: nyitott #menu-modal (mind a 4 fül)', async () => {
     await page.click('#btn-open-shop');
     await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
     const bad = [];
-    for (const tab of ['weapons', 'armor', 'barricade']) {
+    for (const tab of ['weapons', 'armor', 'barricade', 'build']) {
       await page.click(`#menu-modal .tab-btn[data-tab="${tab}"]`); await sleep(150);
       const f = await S(`(${FONT_PROBE.toString()})('#menu-modal', ${touch ? 13 : 15}, 12)`);
       if (f.length) bad.push(`${tab}: ` + f.slice(0, 6).join(', '));
