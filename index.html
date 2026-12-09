@@ -1294,7 +1294,7 @@ canvas#gameCanvas{cursor:crosshair}
       <div id="hud-bl" class="tac-panel">
         <div class="vit" title="Életerő"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span class="hud-value" id="hud-hp-txt">100/100</span><span class="bar-track"><span class="bar-fill" id="hp-fill"></span></span></div>
         <div class="vit" title="Pajzs"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="hud-value" id="hud-shd-txt">0/0</span><span class="bar-track"><span class="bar-fill" id="shield-fill"></span></span></div>
-        <div class="vit" title="Barikád"><svg class="ic" aria-hidden="true"><use href="#i-barr"/></svg><span class="hud-value" id="hud-bar-txt">400/400</span><span class="bar-track"><span class="bar-fill" id="barricade-fill"></span></span></div>
+        <div class="vit" title="Roncs" aria-label="Roncs"><svg class="ic" aria-hidden="true"><use href="#i-barr"/></svg><span class="hud-value" id="hud-bar-txt">400/400</span><span class="bar-track"><span class="bar-fill" id="barricade-fill"></span></span></div>
         <div class="vit" title="Fegyver / hő"><svg class="ic" aria-hidden="true"><use href="#i-fire"/></svg><span class="hud-value" id="hud-weap-txt" style="color:#7dd3fc;">CSŐPUSKA</span><span class="bar-track"><span class="bar-fill" id="heat-fill"></span></span></div>
       </div>
       <div id="bottom-bar">
@@ -1369,7 +1369,7 @@ canvas#gameCanvas{cursor:crosshair}
         <div class="tab-bar">
           <button class="tab-btn active" data-tab="weapons" type="button" title="Fegyvertár"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-gun"/></svg></span>FEGYVER</button>
           <button class="tab-btn" data-tab="armor" type="button" title="Páncélzat &amp; exosuit"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>PÁNCÉL</button>
-          <button class="tab-btn" data-tab="barricade" type="button" title="Barikád &amp; rendszerek"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-barr"/></svg></span>BÁZIS</button>
+          <button class="tab-btn" data-tab="barricade" type="button" title="Roncs &amp; rendszerek"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-barr"/></svg></span>BÁZIS</button>
         </div>
 
         <div class="modal-body" id="modal-items"></div>
@@ -1459,7 +1459,7 @@ canvas#gameCanvas{cursor:crosshair}
             </div>
             <div>
               <h4>☠ TÚLÉLÉS</h4>
-              <p class="ctl-list">A barikád mögül védekezel. Minden 5. nap a <b>Leviathan</b> ébred. Az áramszünetekben csak a lámpád fénye és a <b>szemük</b> látszik. A <b>Lidérc</b> csak a fényben lassul le.</p>
+              <p class="ctl-list">A lezuhant hajó roncsának tetejéről védekezel; ha a roncs áttörik, a szörnyek felmásznak hozzád. Minden 5. nap a <b>Leviathan</b> ébred. Az áramszünetekben csak a lámpád fénye és a <b>szemük</b> látszik. A <b>Lidérc</b> csak a fényben lassul le.</p>
             </div>
           </div>
           <button class="hbtn small back-btn" data-view="mv-main" type="button"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>VISSZA</button>
@@ -3409,6 +3409,13 @@ canvas#gameCanvas{cursor:crosshair}
       function getCurrentWeapon() { return WEAPONS.find(w => w.id === state.currentWeaponId) || WEAPONS[0]; }
       function getArmorConfig() { return ARMOR_TIERS[Math.min(state.armorTier, ARMOR_TIERS.length - 1)]; }
       function getBarricadeX() { return Math.max(195, Math.min(state.width * 0.27, 330)); }
+      // T6: roncs-bástya. A katona a lezuhant hajó fedélzetén áll (fix magasság), a roncs elülső fala ott van, ahol a régi barikád.
+      const DECK_Y_FRAC = 0.30;
+      function deckY() { return Math.round(state.height * DECK_Y_FRAC); }
+      function wreckRect() { return { x0: 0, x1: getBarricadeX() + 20, top: deckY() + 14, bottom: floorBotY() }; }
+      // Célzási tartomány (canvas-konvenció: pozitív szög = lefelé): 15°-kal a vízszintes fölé, 60°-kal alá – a fedélzetről le a fal tövéig.
+      const AIM_MIN = -Math.PI * 15 / 180, AIM_MAX = Math.PI * 60 / 180;
+      function deckSpan() { return { min: 48, max: Math.max(88, getBarricadeX() - 34) }; }
 
       function triggerShake(amount, duration = 0.14) {
         if (amount <= 0 || !settings.shake) return;
@@ -3466,8 +3473,9 @@ canvas#gameCanvas{cursor:crosshair}
         setupDecals();
         const floorTop = Math.floor(state.height * 0.19);
         const floorBottom = Math.floor(state.height * 0.90);
-        state.player.x = Math.max(54, Math.min(state.player.x, getBarricadeX() - 36));
-        state.player.y = Math.max(floorTop + 20, Math.min(state.player.y, floorBottom - 16));
+        const dsp = deckSpan();
+        state.player.x = Math.max(dsp.min, Math.min(state.player.x, dsp.max));
+        state.player.y = deckY(); // T6: mindig a fedélzeten
         if (state.rainDrops.length === 0) {
           for (let i = 0; i < 65; i++) {
             state.rainDrops.push({ x: Math.random() * w, y: Math.random() * h, len: 10 + Math.random() * 14, spd: 460 + Math.random() * 240 });
@@ -3533,7 +3541,7 @@ canvas#gameCanvas{cursor:crosshair}
         state.corpses = [];
         state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55;
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
-        state.player.y = Math.floor(state.height * 0.58);
+        state.player.y = deckY(); // T6: a roncs fedélzetén
         state.player.invulnTimer = 0;
         Object.assign(state, { heroFireT: -99, heroHitT: -99, heroGrenT: -99, fear: 0, combo: 0, comboTimer: 0, bestCombo: 0, adren: 0, adrenTime: 0, grenadeCd: 0, hitStop: 0, blackout: 0, blackoutPre: 0, blackoutCd: 45, surgeCd: 24, surgeQueue: [], firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareCd: 50, halluCd: 8, whisperCd: 14, barkCd: 3, flickT: 0, flashlight: 1, deathCause: '', lastHitBy: '', aimAngle: 0, storyTimer: 0 });
         releaseAllFire();
@@ -4110,19 +4118,21 @@ canvas#gameCanvas{cursor:crosshair}
       function getMuzzle() { return muzzlePoint(); } // T5: a lövedékek, a fény és a torkolattűz innen indul
       function computeAim() {
         const p = gunPivot();
-        if (state.padAim != null) return clamp(state.padAim, -0.75, 0.75);
+        // T6: a katona a fedélzetről ferdén lefelé lő – a szög mindig [AIM_MIN, AIM_MAX] között (pozitív = lefelé)
+        if (state.padAim != null) return clamp(state.padAim, AIM_MIN, AIM_MAX);
         const m = state.mouse;
         const mouseOk = (m.kind === 'mouse' && state.time - m.t < 2.5) || (m.kind === 'touch' && m.touchId != null);
-        if (mouseOk && m.x > p.x + 30) return clamp(Math.atan2(m.y - p.y, m.x - p.x), -0.75, 0.75);
+        if (mouseOk && m.x > p.x + 30) return clamp(Math.atan2(m.y - p.y, m.x - p.x), AIM_MIN, AIM_MAX);
         let best = null, bestScore = 1e9;
         for (const e of state.enemies) {
           if (e.hp <= 0 || e.x <= p.x + 20 || e.x > state.width + 10) continue;
-          const dy = Math.abs(e.y - p.y); if (dy > 170) continue;
-          const score = (e.x - p.x) * 0.6 + dy * 2.2 - (e.isBoss ? 140 : 0) - (e.typeKey === 'bomber' ? 60 : 0);
+          const ty = e.y - e.hh * 0.1, a = Math.atan2(ty - p.y, e.x - p.x);
+          const out = a < AIM_MIN - 0.02 || a > AIM_MAX + 0.02; // a tartományon kívüli célpont csak végső esetben
+          const score = (e.x - p.x) * 0.6 + Math.abs(ty - p.y) * 0.3 - (e.isBoss ? 140 : 0) - (e.typeKey === 'bomber' ? 60 : 0) - (e.onDeck || e.climb > 0 ? 400 : 0) + (out ? 900 : 0);
           if (score < bestScore) { bestScore = score; best = e; }
         }
-        if (!best) return 0;
-        return clamp(Math.atan2(best.y - p.y, best.x - p.x), -0.62, 0.62);
+        if (!best) return clamp(0.22, AIM_MIN, AIM_MAX); // nyugalmi helyzet: enyhén lefelé, a talaj felé
+        return clamp(Math.atan2(best.y - best.hh * 0.1 - p.y, best.x - p.x), AIM_MIN, AIM_MAX);
       }
 
       function fireWeapon() {
@@ -4417,7 +4427,7 @@ canvas#gameCanvas{cursor:crosshair}
         AudioEngine.playSpit(type);
         if (type === 'acid') goreVomit(enemy, 6); // v18: epés hányás a köpéssel
         const dx = (state.player.x + 10) - enemy.x;
-        const dy = state.player.y - enemy.y;
+        const dy = (state.player.y - 6) - (enemy.y - enemy.hh * 0.3); // T6: felfelé, a fedélzeten álló katona felé
         const dist = Math.max(1, Math.hypot(dx, dy));
         const speed = type === 'sonic' ? 235 : (type === 'phase' ? 290 : 215);
         state.enemyProjectiles.push({
@@ -4707,20 +4717,17 @@ canvas#gameCanvas{cursor:crosshair}
 
         const gp = pollGamepad();
         let ix = joyState.vx + gp.x;
-        let iy = joyState.vy + gp.y;
+        // T6: a fedélzeten csak vízszintes mozgás – a függőleges bemenet (W/S, joystick, kar) figyelmen kívül marad
         if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) ix -= 1;
         if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) ix += 1;
-        if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) iy -= 1;
-        if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) iy += 1;
-        const mag = Math.hypot(ix, iy);
-        if (mag > 1) { ix /= mag; iy /= mag; }
+        ix = clamp(ix, -1, 1);
+        const mag = Math.abs(ix);
         const armor = getArmorConfig();
         const moveSpeed = 225 * armor.speedMult * (1 + 0.03 * Math.min(5, state.aUp.m || 0) + 0.015 * Math.max(0, (state.aUp.m || 0) - 5)) * (state.adrenTime > 0 ? 1.15 : 1);
         const ft = floorTopY(), fb = floorBotY();
-        const minX = 48;
-        const maxX = Math.max(minX + 40, getBarricadeX() - 34);
-        state.player.x = Math.max(minX, Math.min(maxX, state.player.x + ix * moveSpeed * dt));
-        state.player.y = Math.max(ft + 18, Math.min(fb - 12, state.player.y + iy * moveSpeed * dt));
+        const dsp = deckSpan();
+        state.player.x = Math.max(dsp.min, Math.min(dsp.max, state.player.x + ix * moveSpeed * dt));
+        state.player.y = deckY();
         state.player.moving = mag > 0.08;
         if (mag > 0.08) {
           state.player.walkTimer += dt * (8 + mag * 5);
@@ -4741,6 +4748,7 @@ canvas#gameCanvas{cursor:crosshair}
           for (const e of state.enemies) { if (e.hp > 0 && e.x > tx + 30 && e.x < state.width + 10 && e.x < bd) { bd = e.x; tgt = e; } }
           const wantY = tgt ? tgt.y : (ft + fb) / 2;
           state.turretY += Math.max(-260 * dt, Math.min(260 * dt, wantY - state.turretY));
+          state.turretY = clamp(state.turretY, deckY() + 40, fb - 10); // T6: a sín a roncs elülső falán fut
           if (tgt && state.turretCd <= 0) {
             const ang = Math.atan2(tgt.y - state.turretY, tgt.x - (tx + 22));
             state.projectiles.push({ kind: 'bullet', x: tx + 22, y: state.turretY, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, damage: 8 + state.turretLevel * 5, splash: 0, pierceLeft: 1, color: '#9ff0d6', rot: 0, hitIds: new Set(), life: 2, maxLife: 2, knock: 10 });
@@ -4897,11 +4905,26 @@ canvas#gameCanvas{cursor:crosshair}
               spawnEnemyProjectile(e); e.atkT = 0.45;
             }
           }
-          if (e.holdX && barActive && e.x <= e.holdX) mult = 0;
+          if (e.holdX && barActive && e.x <= e.holdX && !e.onDeck) mult = 0;
 
           if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
           e.x = Math.min(e.x, state.width + 160);
 
+          // T6: ha a roncs áttört (a lidérc mindig), a falat elérő szörny 1,2 s alatt felmászik a fedélzetre, ott balra, a katona felé megy
+          if (!e.onDeck && !(e.climb > 0) && e.x < barX - 4) { e.onDeck = 1; e.y = deckY(); } // a fedélzeten jött létre (pl. ott hasadt ketté)
+          if (!e.onDeck && !(e.climb > 0) && (!barActive || e.typeKey === 'wraith') && (e.x - e.hw) <= barX + 12) { e.climb = 1.2; e.cy0 = e.y; e.kx = 0; e.abT = 0.5; }
+          if (e.climb > 0 || e.onDeck) {
+            e.atBar = false;
+            if (e.climb > 0) {
+              if (e.stun <= 0) e.climb = Math.max(0, e.climb - dt);
+              e.x = barX; e.y = e.cy0 + (deckY() - e.cy0) * (1 - e.climb / 1.2);
+              if (e.climb <= 0) { e.onDeck = 1; e.y = deckY(); }
+            } else {
+              const sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1);
+              e.x = clamp(e.x - e.speed * mult * sm * dt, 12, barX);
+              e.y = deckY();
+            }
+          } else {
           const stopAtBar = barActive && e.typeKey !== 'wraith' && (e.x - e.hw) <= barX + 12;
           e.atBar = stopAtBar;
           if (stopAtBar) {
@@ -4918,13 +4941,14 @@ canvas#gameCanvas{cursor:crosshair}
                 if (Math.random() < 0.3) AudioEngine.playTone(90, 50, 0.08, 'square', 0.05);
                 if (e.typeKey === 'bomber') { damageEnemy(e, 99999, false, { dot: true }); continue; }
                 if (state.barricadeLevel >= 2) damageEnemy(e, 7 * (state.barricadeLevel - 1), false, { dot: true });
-                if (state.barricadeHp <= 0) { showWaveBanner('⚠ A BARIKÁD ÁTSZAKADT!'); triggerShake(8, 0.4); AudioEngine.playExplosion(); bark('low', true); }
+                if (state.barricadeHp <= 0) { showWaveBanner('⚠ A RONCS ÁTSZAKADT!'); triggerShake(8, 0.4); AudioEngine.playExplosion(); bark('low', true); }
               }
             }
           } else {
             const sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1);
             e.x -= e.speed * mult * sm * dt;
             e.y = clampEnemyY(e, e.y + e.vy * dt * (e.stun > 0 ? 0 : 1));
+          }
           }
           // v17: nyál / nyálka csöpög a pofából (ritka, csak könnyű terhelésnél)
           if (!state.heavy && e._eyes && e._eyes.length && Math.random() < dt * 0.7 && state.particles.length < pCap() * 0.6) {
@@ -4955,7 +4979,7 @@ canvas#gameCanvas{cursor:crosshair}
           ep.y += ep.vy * dt;
           ep.life -= dt;
           if (ep.life <= 0 || ep.x < -40 || ep.x > state.width + 40) { state.enemyProjectiles.splice(i, 1); continue; }
-          if (barActive && ep.type !== 'sonic' && ep.x <= barX + 10 && ep.x >= barX - 10) {
+          if (barActive && ep.type !== 'sonic' && ep.x <= barX + 10 && ep.x >= barX - 10 && ep.y > deckY() + 14) { // T6: a roncs fala csak a fedélzet alatt fog fel
             state.barricadeHp = Math.max(0, state.barricadeHp - Math.round(ep.dmg * 0.5));
             spawnParticles(ep.x, ep.y, 5, ep.type === 'acid' ? '#84cc16' : '#f43f5e', 30, 120, 0.22, 3, { glow: true });
             state.enemyProjectiles.splice(i, 1);
@@ -4965,7 +4989,7 @@ canvas#gameCanvas{cursor:crosshair}
             state.lastHitBy = ep.src || '';
             damagePlayer(ep.dmg);
             if (ep.type === 'acid') state.acidPools.push({ x: ep.x, y: ep.y + 8, radius: 26, life: 4.5 });
-            else if (ep.type === 'egg') { const l = spawnEnemy('larva'); l.x = ep.x + 10; l.y = clampEnemyY(l, ep.y); }
+            else if (ep.type === 'egg') { const l = spawnEnemy('larva'); l.x = ep.x + 10; l.y = clampEnemyY(l, ep.y); if (l.x < barX - 4) { l.onDeck = 1; l.y = deckY(); } }
             else if (ep.type === 'phase') state.shieldRegenDelay = Math.max(state.shieldRegenDelay, 5.5);
             else if (ep.type === 'sonic') state.fear = Math.min(100, state.fear + 8);
             state.enemyProjectiles.splice(i, 1);
@@ -4988,7 +5012,7 @@ canvas#gameCanvas{cursor:crosshair}
           const dy = state.player.y - pk.y;
           const dist = Math.hypot(dx, dy);
           const isCurrency = pk.kind === 'blood_shard' || pk.kind === 'coin_gold' || pk.kind === 'coin_bronze';
-          const pullRadius = isCurrency ? Math.hypot(state.width, state.height) : magnetRadius;
+          const pullRadius = isCurrency ? Math.hypot(state.width, state.height) : magnetRadius + Math.abs(dy); // T6: a fedélzetről nem lehet lelépni – csak a vízszintes távolság számít
           const pullSpeed = isCurrency ? 760 : 260;
           if (dist < pullRadius && dist > 1) {
             pk.x += (dx / dist) * pullSpeed * dt;
@@ -5468,6 +5492,7 @@ canvas#gameCanvas{cursor:crosshair}
       const wCv = document.createElement('canvas'), wctx = wCv.getContext('2d'); let wFrame = 0, waterSheen = null;
       function drawWater(w, h) {
         const S = HD.scale, fb = floorBotY(), bandH = h - fb;
+        state._waterTop = fb; // T6: a víz sávjának teteje (teszt: átméretezés után is floorBotY())
         if (bandH <= 2) return;
         const dy0 = Math.round(fb * S), dH = buf.height - dy0, src0 = Math.max(0, dy0 - dH);
         if (dH <= 2) return;
@@ -5646,7 +5671,7 @@ canvas#gameCanvas{cursor:crosshair}
         drawWorms();
         if (state.turretLevel > 0) {
           const tx = getBarricadeX() - 30, ty = state.turretY;
-          ctx.fillStyle = '#2b2018'; ctx.fillRect(tx - 2, floorTop, 4, floorBottom - floorTop);
+          ctx.fillStyle = '#2b2018'; ctx.fillRect(tx - 2, deckY() + 30, 4, floorBotY() - deckY() - 30); // T6: sín a roncs falán
           ctx.fillStyle = '#14100c'; ctx.fillRect(tx - 11, ty - 10, 22, 20);
           ctx.fillStyle = '#6b5238'; ctx.fillRect(tx - 9, ty - 8, 18, 16);
           ctx.fillStyle = '#9ff0d6'; ctx.fillRect(tx - 3, ty - 3, 6, 6);
@@ -6002,40 +6027,214 @@ canvas#gameCanvas{cursor:crosshair}
         }
       }
 
-      function drawBarricade(barX, ft, fb) {
-        const K = '#12040a', lvl = state.barricadeLevel;
-        if (state.barricadeHp <= 0) {
-          for (let i = 0; i < 7; i++) {
-            const y = ft + 20 + i * (fb - ft) / 7, ox = (i * 7) % 12;
-            ctx.fillStyle = K; ctx.fillRect(barX - 14 + ox, y + 12, 22, 9);
-            ctx.fillStyle = i % 2 ? '#3a3f45' : '#5a3a22'; ctx.fillRect(barX - 13 + ox, y + 13, 20, 7);
+      // ===================== T6: roncs-bástya (a régi barikád helyén) =====================
+      // Állapot a barricadeHp/barricadeMaxHp arányból: 0 ép (>70%), 1 sérült (40–70%), 2 kritikus (0–40%), 3 áttört (0).
+      function wreckStage() { const r = state.barricadeHp / Math.max(1, state.barricadeMaxHp); return state.barricadeHp <= 0 ? 3 : r < 0.4 ? 2 : r <= 0.7 ? 1 : 0; }
+      const wrRnd = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; // determinisztikus (a matricák nem ugrálnak)
+      const WRECK_DECK_IY = 88, WRECK_FRONT_IX = 1155; // a wreck_intact képen: a fedélzet hátsó éle és az elülső fal jobb széle
+      // A roncs képének helye logikai koordinátában: a fedélzet a wreckRect().top-on, az alja a talajon (floorBotY), az elülső fal a getBarricadeX()+20-on.
+      function wreckGeo() {
+        const R = wreckRect(), IM = HD_DATA.m.wreck && HD_DATA.m.wreck.intact; if (!IM) return null;
+        const k = (R.bottom - R.top) / (IM.h - WRECK_DECK_IY);
+        return { R, IM, k, ox: R.x1 - WRECK_FRONT_IX * k, oy: R.top - WRECK_DECK_IY * k };
+      }
+      // A sérülés-matricák helye (a fal elülső részén); az első 6 a sérült, a következő 6 a kritikus állapotban jelenik meg.
+      function wreckMarks(R) {
+        const out = [], W = Math.min(R.x1 - 8, 150), H = R.bottom - R.top;
+        for (let i = 0; i < 12; i++) out.push({ x: R.x1 - 12 - wrRnd(i) * W, y: R.top + H * (0.2 + 0.6 * wrRnd(i + 40)), r: (i < 6 ? 3.5 : 5) + wrRnd(i + 80) * (i < 6 ? 3.5 : 5), i });
+        return out;
+      }
+      const wreckCv = document.createElement('canvas'); let wreckKey = '';
+      // A statikus rész (kép + szint + sérülés) egyszer rajzolódik egy gyorsítótár-vászonra; képkockánként csak a mozgó effektek.
+      function buildWreck(G, st, lvl) {
+        const S = HD.scale, R = G.R, x1c = Math.max(R.x1 + 24, G.ox + G.IM.w * G.k), top = G.oy - 6;
+        wreckCv.width = Math.max(1, Math.ceil(x1c * S)); wreckCv.height = Math.max(1, Math.ceil((R.bottom + 4 - top) * S));
+        const c = wreckCv.getContext('2d'); c.setTransform(S, 0, 0, S, 0, -top * S); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+        const r = HD.frame('wreck', 'intact', 'main', 0);
+        c.drawImage(HD.bmps[r[0]], r[1], r[2], r[3], r[4], G.ox, G.oy, r[3] * G.k, r[4] * G.k);
+        // sötétítés hátrafelé (a bal szél a ködbe vész) – a figyelem a fedélzeten és az elülső falon marad
+        c.globalCompositeOperation = 'source-atop';
+        const gr = c.createLinearGradient(0, 0, R.x1, 0); gr.addColorStop(0, 'rgba(6,8,10,.55)'); gr.addColorStop(0.45, 'rgba(6,8,10,.12)'); gr.addColorStop(1, 'rgba(6,8,10,0)');
+        c.fillStyle = gr; c.fillRect(0, top, x1c, R.bottom - top + 4);
+        c.globalCompositeOperation = 'source-over';
+        const fx = R.x1, H = R.bottom - R.top;
+        // 2. szinttől: ráhegesztett páncéllemezek (szegecsek, varrat)
+        if (lvl >= 2) {
+          const plates = [[fx - 44, R.top + H * 0.16, 40, H * 0.2], [fx - 70, R.top + H * 0.4, 66, H * 0.16], [fx - 38, R.top + H * 0.6, 36, H * 0.18]];
+          if (lvl >= 4) plates.push([fx - 96, R.top + H * 0.08, 92, H * 0.1], [fx - 60, R.top + H * 0.8, 58, H * 0.1]);
+          plates.forEach(([x, y, w, h], i) => {
+            c.save(); c.translate(x + w / 2, y + h / 2); c.rotate((wrRnd(i + 150) - 0.5) * 0.06); c.translate(-w / 2, -h / 2);
+            c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(2, 2.5, w, h); // vetett árnyék
+            const pg = c.createLinearGradient(0, 0, 0, h); pg.addColorStop(0, lvl >= 4 ? '#45433d' : '#3f3c35'); pg.addColorStop(1, '#22201c');
+            c.fillStyle = pg; c.fillRect(0, 0, w, h);
+            c.fillStyle = 'rgba(122,62,24,.35)'; for (let k = 0; k < 3; k++) c.fillRect(w * (0.15 + 0.3 * k + 0.1 * wrRnd(i * 7 + k)), h * 0.35, 2 + wrRnd(i + k) * 3, h * (0.4 + 0.3 * wrRnd(i * 3 + k))); // rozsdafolyás
+            c.fillStyle = 'rgba(255,240,210,.16)'; c.fillRect(0, 0, w, 1); c.fillRect(0, 0, 1, h);
+            c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, h - 1.2, w, 1.2); c.fillRect(w - 1.2, 0, 1.2, h);
+            for (let k = 3; k < w - 2; k += 8) for (const ry of [2.5, h - 3.5]) { c.fillStyle = '#0d0b09'; c.fillRect(k + 0.6, ry + 0.6, 1.5, 1.5); c.fillStyle = '#8c8574'; c.fillRect(k, ry, 1.3, 1.3); }
+            c.strokeStyle = 'rgba(255,170,90,.22)'; c.lineWidth = 1.2; c.setLineDash([2, 1.5]); c.strokeRect(-0.5, -0.5, w + 1, h + 1); c.setLineDash([]); // hegesztési varrat
+            c.restore();
+          });
+          // veszélycsík az elülső fal tövén
+          const hy = R.top + H * 0.82; c.save(); c.beginPath(); c.rect(fx - 40, hy, 38, 9); c.clip();
+          c.fillStyle = '#d6a52c'; c.fillRect(fx - 40, hy, 38, 9); c.fillStyle = '#16120c'; for (let k = -10; k < 40; k += 8) { c.beginPath(); c.moveTo(fx - 40 + k, hy + 9); c.lineTo(fx - 36 + k, hy); c.lineTo(fx - 32 + k, hy); c.lineTo(fx - 36 + k, hy + 9); c.fill(); }
+          c.restore();
+        }
+        // 3. szinttől: tüskék és pengék az elülső falon (a falat ütő szörnyet sebzik)
+        if (lvl >= 3) {
+          for (let y = R.top + H * 0.14, i = 0; y < R.bottom - H * 0.1; y += Math.max(12, H * 0.065), i++) {
+            const L = 13 + (i % 3) * 5, wy = 3 + (i % 2);
+            c.fillStyle = '#1a1612'; c.beginPath(); c.moveTo(fx - 3, y - wy - 1); c.lineTo(fx + L + 1.5, y + (i % 2 ? -2 : 2)); c.lineTo(fx - 3, y + wy + 1); c.fill();
+            c.fillStyle = i % 2 ? '#80847f' : '#6c706b'; c.beginPath(); c.moveTo(fx - 2, y - wy); c.lineTo(fx + L, y + (i % 2 ? -2 : 2)); c.lineTo(fx - 2, y + wy); c.fill();
+            c.fillStyle = 'rgba(255,250,235,.35)'; c.fillRect(fx, y - 1, L * 0.6, 0.8);
+            if (i % 3 === 0) { c.fillStyle = 'rgba(120,10,18,.8)'; c.fillRect(fx + L * 0.55, y - 1, L * 0.45, 2.5); }
           }
-          if (Math.sin(state.time * 17) > 0.6) { ctx.fillStyle = '#ffe14a'; ctx.fillRect(barX + (Math.random() - 0.5) * 20, ft + Math.random() * (fb - ft), 2, 2); }
-          return;
         }
-        const ratio = state.barricadeHp / state.barricadeMaxHp;
-        ctx.fillStyle = K; ctx.fillRect(barX - 13, ft - 8, 26, fb - ft + 18);
-        let k = 0;
-        for (let y = ft - 6; y < fb + 8; y += 24, k++) {
-          const ph = Math.min(24, fb + 8 - y) - 2;
-          ctx.fillStyle = state.barricadeZapTimer > 0 ? '#e8dcc4' : (k % 3 === 1 ? '#5a3a22' : '#3a3f45');
-          ctx.fillRect(barX - 11, y + 1, 22, ph);
-          ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fillRect(barX - 11, y + 1, 22, 2);
-          ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(barX - 11, y + ph - 1, 22, 2);
-          if (k % 3 === 0 && ph > 14) for (let sx = 0; sx < 22; sx += 6) { ctx.fillStyle = '#e0a02f'; ctx.fillRect(barX - 11 + sx, y + 8, 3, 6); ctx.fillStyle = '#111'; ctx.fillRect(barX - 8 + sx, y + 8, 3, 6); }
-          ctx.fillStyle = '#b09468'; ctx.fillRect(barX - 9, y + 3, 2, 2); ctx.fillRect(barX + 7, y + 3, 2, 2);
-          ctx.fillStyle = 'rgba(122,60,20,.6)'; ctx.fillRect(barX - 6 + (k * 5) % 10, y + 12, 4, 5);
-          if (ratio < 0.6 && k % 2 === 0) { ctx.fillStyle = K; ctx.fillRect(barX - 4 + (k * 3) % 8, y + 6, 1, 10); ctx.fillRect(barX - 3 + (k * 3) % 8, y + 15, 4, 1); }
-          if (ratio < 0.3 && k % 3 === 1) { ctx.fillStyle = K; ctx.fillRect(barX - 3, y + 7, 7, 6); ctx.fillStyle = '#f97316'; ctx.fillRect(barX - 1, y + 9, 3, 2); }
-          if (lvl >= 2) { ctx.fillStyle = K; ctx.fillRect(barX + 11, y + 9, 10, 4); ctx.fillStyle = '#cfc3b2'; ctx.fillRect(barX + 11, y + 10, 9, 2); ctx.fillStyle = '#7a1018'; ctx.fillRect(barX + 17, y + 10, 3, 2); }
-          if (1 - ratio > (k % 5) * 0.18) { ctx.fillStyle = 'rgba(90,14,22,.75)'; ctx.fillRect(barX + 4, y + 4, 7, 3); ctx.fillRect(barX + 8, y + 6, 2, 9); }
+        // 4. szint: nehéz ostromburkolat – vastag gerenda a fedélzet élén, reflektor-ház
+        if (lvl >= 4) {
+          c.fillStyle = '#121010'; c.fillRect(fx - 120, R.top + 8, 122, 8); c.fillStyle = '#5b5850'; c.fillRect(fx - 119, R.top + 9, 120, 6);
+          c.fillStyle = '#d6a52c'; for (let k = 0; k < 120; k += 14) c.fillRect(fx - 118 + k, R.top + 10, 6, 4);
+          const lx = fx - 22, ly = R.top - 6; // reflektor
+          c.fillStyle = '#121010'; c.fillRect(lx - 2, ly + 2, 4, 14); c.fillRect(lx - 9, ly - 7, 18, 11);
+          c.fillStyle = '#4a4d4a'; c.fillRect(lx - 8, ly - 6, 16, 9); c.fillStyle = '#fff6d8'; c.fillRect(lx + 5, ly - 5, 3, 7);
         }
-        const energyAlpha = 0.22 + 0.14 * Math.sin(state.time * 10);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${energyAlpha})`;
-        ctx.lineWidth = 2 + Math.min(3, lvl);
-        ctx.beginPath(); ctx.moveTo(barX + 12, ft + 2); ctx.lineTo(barX + 12, fb); ctx.stroke();
-        if (lvl >= 3) { ctx.strokeStyle = `rgba(127,227,194,${energyAlpha})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(barX + 22, ft + 2); ctx.lineTo(barX + 22, fb); ctx.stroke(); }
-        if (lvl >= 4) for (let y = ft + 10; y < fb; y += 48) { ctx.fillStyle = K; ctx.fillRect(barX - 4, y, 8, 8); ctx.fillStyle = Math.sin(state.time * 8 + y) > 0 ? '#7fe3c2' : '#38bdf8'; ctx.fillRect(barX - 3, y + 1, 6, 6); }
+        // sérülés: horpadások (sérült), átütött lyukak izzó peremmel és kilátszó belső vázzal (kritikus)
+        const marks = wreckMarks(R), n = st >= 2 ? 12 : st >= 1 ? 6 : 0;
+        const blob = (m, sc, seed) => { c.beginPath(); for (let a = 0; a < 12; a++) { const t = a / 12 * 6.283, rr = m.r * sc * (0.72 + 0.4 * wrRnd(seed + a)); c[a ? 'lineTo' : 'moveTo'](m.x + Math.cos(t) * rr * 1.15, m.y + Math.sin(t) * rr); } c.closePath(); };
+        for (let j = 0; j < n; j++) {
+          const m = marks[j], big = j >= 6;
+          c.fillStyle = big ? 'rgba(8,6,5,.55)' : 'rgba(8,6,5,.3)'; blob(m, big ? 1.9 : 1.5, m.i * 13); c.fill(); // korom / árnyék
+          if (!big) { // horpadás: sötét mélyedés, felül-balra csillanó perem
+            c.fillStyle = '#262119'; blob(m, 1, m.i * 7); c.fill();
+            c.strokeStyle = 'rgba(225,215,190,.45)'; c.lineWidth = 0.9; c.beginPath(); c.arc(m.x, m.y, m.r * 1.05, 3.4, 5.2); c.stroke();
+            c.strokeStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.arc(m.x, m.y, m.r * 1.05, 0.3, 2.0); c.stroke();
+          } else { // lyuk
+            c.fillStyle = '#040202'; blob(m, 1, m.i * 7); c.fill();
+            c.save(); blob(m, 1, m.i * 7); c.clip();
+            c.fillStyle = 'rgba(255,96,24,.45)'; c.beginPath(); c.ellipse(m.x, m.y + m.r * 0.75, m.r * 1.1, m.r * 0.55, 0, 0, 6.283); c.fill(); // izzás belül, alul
+            c.strokeStyle = '#3e332a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(m.x - m.r * 1.3, m.y - m.r * 0.15); c.lineTo(m.x + m.r * 1.3, m.y + m.r * 0.1); c.moveTo(m.x - m.r * 0.3, m.y - m.r); c.lineTo(m.x - m.r * 0.2, m.y + m.r); c.stroke(); // belső váz
+            c.restore();
+            c.strokeStyle = 'rgba(255,150,60,.6)'; c.lineWidth = 0.8; blob(m, 1, m.i * 7); c.stroke();
+            c.fillStyle = '#5d584e'; // kifelé hajló, szakadt lemezszirmok
+            for (let q = 0; q < 3; q++) { const t = (q / 3 + wrRnd(m.i + q * 5) * 0.2) * 6.283, ex = m.x + Math.cos(t) * m.r * 1.1, ey = m.y + Math.sin(t) * m.r * 0.95; c.beginPath(); c.moveTo(ex - Math.sin(t) * 2, ey + Math.cos(t) * 2); c.lineTo(ex + Math.cos(t) * 3.5, ey + Math.sin(t) * 3.5); c.lineTo(ex + Math.sin(t) * 2, ey - Math.cos(t) * 2); c.fill(); }
+          }
+          c.strokeStyle = 'rgba(12,8,6,.65)'; c.lineWidth = 0.9; c.beginPath(); // karmolások
+          for (let q = 0; q < 3; q++) { c.moveTo(m.x + m.r * 1.4, m.y - 4 + q * 3); c.lineTo(m.x + m.r * 2.8 + q, m.y - 1 + q * 3.5); }
+          c.stroke();
+        }
+        if (st >= 2) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(20,6,4,.22)'; c.fillRect(fx - 160, R.top, 160, H); c.globalCompositeOperation = 'source-over'; } // korom
+        // áttört: az elülső fal beszakadt – sötét belső tér, kilátszó bordák, kifelé hajló lemezek, törmelék a tövében
+        if (st >= 3) {
+          const bw = Math.min(76, fx * 0.34), bx0 = fx - bw * 1.1, cx = fx - bw * 0.42, cy = R.top + H * 0.47, rx = bw * 0.72, ry = H * 0.2, y0 = cy - ry, y1 = cy + ry;
+          const pts = [];
+          for (let q = 0; q <= 22; q++) { // szakadt, csipkés szélű beszakadás, jobbra (a front felé) nyitott
+            const t = -Math.PI / 2 - q / 22 * Math.PI, j = q % 2 ? 0.78 + 0.12 * wrRnd(q + 3) : 0.98 + 0.14 * wrRnd(q + 11);
+            pts.push([Math.min(fx + 2, cx + Math.cos(t) * rx * j), cy + Math.sin(t) * ry * j]);
+          }
+          pts.reverse(); pts.unshift([fx + 2, y0 + ry * 0.12]); pts.push([fx + 2, y1 - ry * 0.1]);
+          const path = () => { c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); };
+          c.fillStyle = 'rgba(6,4,3,.6)'; c.save(); c.translate(-4, 0); path(); c.fill(); c.restore(); // korom a szél körül
+          path(); const ig = c.createLinearGradient(0, y0, 0, y1); ig.addColorStop(0, '#0a0706'); ig.addColorStop(0.7, '#120806'); ig.addColorStop(1, '#3a1206'); c.fillStyle = ig; c.fill();
+          c.save(); path(); c.clip();
+          c.strokeStyle = '#5a4a3c'; c.lineWidth = 2.4; // belső bordák és merevítők
+          for (let q = 1; q < 4; q++) { const y = y0 + (y1 - y0) * q / 4; c.beginPath(); c.moveTo(bx0 - 6, y - 3); c.quadraticCurveTo(cx, y + 6, fx + 4, y + 2 + q * 2); c.stroke(); } // elgörbült bordák
+          c.lineWidth = 3; for (let q = 0; q < 2; q++) { const x = bx0 + 14 + q * bw * 0.38; c.beginPath(); c.moveTo(x, y0 - 6); c.lineTo(x + 7 - q * 12, y1 + 6); c.stroke(); }
+          c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; for (let q = 1; q < 4; q++) { const y = y0 + (y1 - y0) * q / 4 + 2.5; c.beginPath(); c.moveTo(bx0 - 6, y - 3); c.quadraticCurveTo(cx, y + 6, fx + 4, y + 2 + q * 2); c.stroke(); }
+          c.strokeStyle = '#2a2a26'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx0 + 4, y0 + 10); c.bezierCurveTo(bx0 + 20, y0 + 40, fx - 10, y0 + 20, fx - 6, y1 - 20); c.stroke(); // lelógó kábel
+          c.restore();
+          c.strokeStyle = 'rgba(255,130,40,.55)'; c.lineWidth = 1; c.beginPath(); pts.slice(1, -1).forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.stroke(); // izzó tépett perem
+          // kifelé hajló, szakadt lemezek
+          c.fillStyle = '#5b574d'; c.strokeStyle = '#15110d'; c.lineWidth = 1.1;
+          for (const [py, d, L] of [[y0 + 8, -1, 20], [y1 - 8, 1, 16], [(y0 + y1) / 2, 1, 12]]) { c.beginPath(); c.moveTo(fx - 1, py - 6); c.lineTo(fx + L, py + 6 * d); c.lineTo(fx + L - 5, py + 11 * d); c.lineTo(fx - 3, py + 6); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(fx, py - 5, L * 0.6, 1); c.fillStyle = '#5b574d'; }
+          // törmelékhalom a fal tövében
+          for (let q = 0; q < 11; q++) { const w = 6 + wrRnd(q + 60) * 12, x = fx - 24 + wrRnd(q + 70) * 56, y = R.bottom - 5 - wrRnd(q + 90) * 14; c.fillStyle = '#0e0b09'; c.fillRect(x - 1, y - 1, w + 2, w * 0.55 + 2); c.fillStyle = q % 3 ? '#3b3730' : '#4b453b'; c.fillRect(x, y, w, w * 0.55); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, y, w, 1.1); }
+        }
+      }
+      function drawWreck() { // HD
+        const G = wreckGeo(); if (!G) return false;
+        const st = wreckStage(), lvl = state.barricadeLevel, R = G.R, S = HD.scale;
+        const key = [state.width, state.height, S.toFixed(3), st, lvl].join('|');
+        if (key !== wreckKey) { wreckKey = key; buildWreck(G, st, lvl); }
+        const top = G.oy - 6;
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(state.shx * S), Math.round(state.shy * S));
+        ctx.drawImage(wreckCv, 0, Math.round(top * S));
+        ctx.restore();
+        wreckFx(R, st, lvl, true);
+        return true;
+      }
+      // Mozgó effektek (HD és pixeles úton is): szikra, tűz, füst, ütés-villanás, plazma-védővonal, reflektor.
+      function wreckFx(R, st, lvl, hd) {
+        const T = state.time, fx = R.x1, H = R.bottom - R.top, marks = wreckMarks(R);
+        if (st < 3) { // plazma-védővonal az elülső fal előtt (a régi barikád energiavonala)
+          ctx.globalAlpha = 0.22 + 0.14 * Math.sin(T * 10);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(fx + 1, R.top + H * 0.12, 1 + Math.min(3, lvl), H * 0.86);
+          if (lvl >= 3) { ctx.fillStyle = '#7fe3c2'; ctx.fillRect(fx + 6, R.top + H * 0.12, 1.5, H * 0.86); }
+          ctx.globalAlpha = 1;
+        }
+        if (state.barricadeZapTimer > 0) { ctx.fillStyle = 'rgba(255,236,200,.3)'; ctx.fillRect(fx - 16, R.top + H * 0.1, 16, H * 0.88); }
+        const glow = (x, y, r, col, a) => { if (!hd) return; const g = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; hdGlow(x, y, r, col, a); ctx.globalCompositeOperation = g; ctx.globalAlpha = 1; };
+        if (st >= 1) for (let j = 0; j < (st >= 2 ? 4 : 3); j++) { // szikrázó kábelek
+          const m = marks[j * 2 + 1], ph = Math.sin(T * (9 + j * 3) + j * 2);
+          if (ph > 0.55) {
+            ctx.strokeStyle = j % 2 ? 'rgba(170,225,255,.95)' : 'rgba(255,230,110,.95)'; ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + 3 + ph * 3, m.y + 4); ctx.lineTo(m.x - 1, m.y + 8 + ph * 4); ctx.stroke();
+            ctx.fillStyle = '#fff3b0'; for (let q = 0; q < 3; q++) ctx.fillRect(m.x + Math.sin(T * 40 + q * 2) * 6, m.y + 4 + q * 3 + Math.cos(T * 33 + q) * 3, 1.5, 1.5);
+            glow(m.x, m.y + 4, 9, '#ffd27a', 0.55);
+          }
+        }
+        if (st >= 2) { // füst a lyukakból (felfelé, enyhén balra sodródva), alatta tűz
+          for (let j = 0; j < (state.heavy ? 4 : 9); j++) {
+            const m = marks[6 + (j % 6)], u = (T * 0.28 + j * 0.31) % 1, rr = 4 + u * 20;
+            ctx.globalAlpha = 0.4 * (1 - u) * Math.min(1, u * 5); ctx.fillStyle = j % 2 ? '#3a3632' : '#4d4843';
+            ctx.beginPath(); ctx.arc(m.x - u * 18 + Math.sin(T * 1.3 + j) * 4, m.y - 6 - u * H * 0.5, rr, 0, 6.283); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          for (let j = 6; j < (st >= 3 ? 12 : 10); j++) {
+            const m = marks[j], f = 0.65 + 0.35 * Math.abs(Math.sin(T * 11 + j * 1.7)), hgt = m.r * 2.4 * f, sw = Math.sin(T * 7 + j) * 2;
+            glow(m.x, m.y - hgt * 0.3, m.r * 3.4, '#ff7a1a', 0.5 * f);
+            ctx.fillStyle = '#e8480c'; ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.75, m.y + 1); ctx.quadraticCurveTo(m.x - m.r * 0.6, m.y - hgt * 0.55, m.x + sw, m.y - hgt); ctx.quadraticCurveTo(m.x + m.r * 0.6, m.y - hgt * 0.5, m.x + m.r * 0.75, m.y + 1); ctx.fill();
+            ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.45, m.y + 1); ctx.quadraticCurveTo(m.x, m.y - hgt * 0.7, m.x + m.r * 0.45 + sw * 0.3, m.y + 1); ctx.fill();
+            ctx.fillStyle = '#fff1a8'; ctx.beginPath(); ctx.ellipse(m.x, m.y - 0.5, m.r * 0.22, m.r * 0.4 * f, 0, 0, 6.283); ctx.fill();
+          }
+        }
+        if (st >= 3) { // áttört: izzó parázs a résben
+          const bx = fx - Math.min(64, fx * 0.3) * 0.5, by = R.bottom - H * 0.16;
+          glow(bx, by, 34, '#ff5a14', 0.45 + 0.15 * Math.sin(T * 5));
+          ctx.fillStyle = '#ffb347'; for (let q = 0; q < 6; q++) { const u = (T * 0.6 + q * 0.17) % 1; ctx.globalAlpha = 1 - u; ctx.fillRect(bx - 20 + q * 8 + Math.sin(T * 3 + q) * 4, by - u * 50, 1.6, 1.6); }
+          ctx.globalAlpha = 1;
+        }
+        if (lvl >= 4 && st < 3) { // reflektor: lassan pásztázó fénykúp a talajon
+          const lx = fx - 14, ly = R.top - 8, a = 0.42 + Math.sin(T * 0.6) * 0.16, L = state.width * 0.6;
+          ctx.globalAlpha = 0.1; ctx.fillStyle = '#fff2c4';
+          ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(a - 0.09) * L, ly + Math.sin(a - 0.09) * L); ctx.lineTo(lx + Math.cos(a + 0.09) * L, ly + Math.sin(a + 0.09) * L); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(a - 0.03) * L, ly + Math.sin(a - 0.03) * L); ctx.lineTo(lx + Math.cos(a + 0.03) * L, ly + Math.sin(a + 0.03) * L); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 1;
+          glow(lx + 4, ly - 2, 14, '#fff6d8', 0.8);
+        }
+      }
+      // Pixeles (LOW) út: egyszerűsített, kódból rajzolt roncs-sziluett, ugyanazokkal az állapotokkal és szintekkel.
+      function drawWreckLow() {
+        const R = wreckRect(), fx = R.x1, H = R.bottom - R.top, st = wreckStage(), lvl = state.barricadeLevel, K = '#12040a';
+        ctx.fillStyle = K; ctx.fillRect(0, R.top - 2, fx + 2, H + 2);
+        ctx.fillStyle = '#2f2c27'; ctx.fillRect(0, R.top, fx, H);
+        ctx.fillStyle = '#4b4740'; ctx.fillRect(0, R.top, fx, 8); // fedélzet
+        ctx.fillStyle = '#6a655b'; ctx.fillRect(0, R.top, fx, 2);
+        for (let x = 6; x < fx - 4; x += 22) { ctx.fillStyle = '#5a564d'; ctx.fillRect(x, R.top - 12, 2, 12); } // korlát
+        ctx.fillStyle = '#5a564d'; ctx.fillRect(0, R.top - 12, fx - 4, 2);
+        for (let y = R.top + 16; y < R.bottom - 8; y += 26) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, y, fx, 2); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(0, y + 2, fx, 1); }
+        ctx.fillStyle = '#3a3f45'; ctx.fillRect(fx - 18, R.top + 8, 18, H - 8); // elülső fal
+        const hy = R.top + H * 0.55; for (let k = 0; k < 18; k += 6) { ctx.fillStyle = '#e0a02f'; ctx.fillRect(fx - 18 + k, hy, 3, 8); ctx.fillStyle = '#111'; ctx.fillRect(fx - 15 + k, hy, 3, 8); }
+        ctx.fillStyle = '#1a1612'; ctx.fillRect(12, R.top + H * 0.3, 26, 26); ctx.fillStyle = '#2a2622'; ctx.fillRect(15, R.top + H * 0.3 + 3, 20, 20); // hajtómű
+        if (lvl >= 2) for (let y = R.top + 14; y < R.bottom - 20; y += 40) { ctx.fillStyle = K; ctx.fillRect(fx - 30, y, 26, 16); ctx.fillStyle = '#54524a'; ctx.fillRect(fx - 29, y + 1, 24, 14); ctx.fillStyle = '#b09468'; ctx.fillRect(fx - 27, y + 3, 2, 2); ctx.fillRect(fx - 9, y + 3, 2, 2); }
+        if (lvl >= 3) for (let y = R.top + 16; y < R.bottom - 10; y += 18) { ctx.fillStyle = K; ctx.fillRect(fx, y - 2, 12, 5); ctx.fillStyle = '#cfc3b2'; ctx.fillRect(fx, y - 1, 11, 3); ctx.fillStyle = '#7a1018'; ctx.fillRect(fx + 7, y - 1, 4, 3); }
+        if (lvl >= 4) { ctx.fillStyle = K; ctx.fillRect(fx - 26, R.top - 14, 14, 10); ctx.fillStyle = '#fff6d8'; ctx.fillRect(fx - 16, R.top - 12, 3, 6); }
+        const marks = wreckMarks(R), n = st >= 2 ? 12 : st >= 1 ? 6 : 0;
+        for (let j = 0; j < n; j++) { const m = marks[j], r = Math.round(m.r); ctx.fillStyle = j >= 6 ? '#060404' : '#1c1915'; ctx.fillRect(m.x - r, m.y - r * 0.7, r * 2, r * 1.4); if (j >= 6) { ctx.fillStyle = '#f97316'; ctx.fillRect(m.x - r, m.y + r * 0.5, r * 2, 2); } }
+        if (st >= 3) { const bx0 = fx - Math.min(60, fx * 0.3); ctx.fillStyle = '#060404'; ctx.fillRect(bx0, R.top + H * 0.22, fx - bx0 + 2, H * 0.66); ctx.fillStyle = '#2e2620'; for (let q = 1; q < 5; q++) ctx.fillRect(bx0, R.top + H * 0.22 + H * 0.66 * q / 5, fx - bx0, 2); }
+        wreckFx(R, st, lvl, false);
+      }
+      function drawBarricade() { // T6: a barikád helyén a roncs (az állapotmodell változatlan: barricadeHp, barricadeLevel, barBlood)
+        if (hdMode && HD.ready && drawWreck()) return;
+        drawWreckLow();
       }
 
       function drawPlayer() { // T5: HD-ban a rajzolt R. Voss forgó fegyveres karral; LOW minőségben a régi pixeles hős
@@ -6162,6 +6361,20 @@ canvas#gameCanvas{cursor:crosshair}
           if (M && !M.puppet) for (const a of ['body', 'walk', 'idle', 'hit', 'grenade', 'fear', 'adren', 'death']) { const n = a === 'body' ? 1 : M.frames[a].length; for (let i = 0; i < n; i++) heroWarmJobs.push([a, i]); }
         }
         if (heroWarmJobs.length) { const j = heroWarmJobs.shift(); heroImg(t, j[0], j[1]); }
+        return heroWarmJobs.length;
+      }
+      // T6: az előmelegítés nem a rajzolásban fut (ott 10–30 ms-os döccenést okozott harc közben), hanem időszeletelve,
+      // nyugodt pillanatokban: főmenü, bolt, szünet, és a nap eleje (amíg nincs szörny a pályán). Páncélváltáskor magától újraindul.
+      function heroWarmTick() {
+        let left = 0;
+        try {
+          const calm = !state.running || state.paused || state.gameOver || state.enemies.length === 0;
+          if (calm && HD.ready && hdMode) {
+            const t = Math.min(7, state.armorTier | 0), t0 = performance.now();
+            do { left = heroWarm(t); } while (left && performance.now() - t0 < 4);
+          }
+        } catch (err) { Dbg.report('W704', 'heroWarm: ' + (err && err.message)); }
+        setTimeout(heroWarmTick, left ? 40 : 250);
       }
       // Melyik fázis szól (a sorrend a terv szerint): halál, találat, félelem, adrenalin, gránát, lövés, járás, állás.
       function heroAnim() {
@@ -6330,7 +6543,6 @@ canvas#gameCanvas{cursor:crosshair}
       }
       function drawHeroHD() {
         const t = Math.min(7, state.armorTier | 0), M = heroMeta(t); if (!M) return false;
-        heroWarm(t);
         const pl = state.player, a = heroAnim(), g = heroGeo(pl.x, pl.y, a), aim = heroAimA();
         const flash = state.muzzleFlash > 0 ? 1 : 0, blink = pl.invulnTimer > 0 && Math.sin(state.time * 60) > 0;
         const hit = a.anim === 'hit' ? 1 - a.p : 0, adr = state.adrenTime > 0 && !(a.anim === 'adren' && !M.puppet) ? 0.25 + 0.15 * Math.sin(state.time * 14) : 0; // a 0–1. páncél adrenalin-képe magában mutatja
@@ -6970,7 +7182,7 @@ canvas#gameCanvas{cursor:crosshair}
           const cards = [
             {
               title: `🤖 Autonóm Gépfegyver-torony (SZINT ${state.turretLevel}/4)`,
-              desc: 'Sínen futó automata lövegtorony a barikád mögött: magától célozza és lövi a legközelebbi szörnyet. Magasabb szinten gyorsabb és erősebb.',
+              desc: 'Sínen futó automata lövegtorony a roncs elülső falán: magától célozza és lövi a legközelebbi szörnyet. Magasabb szinten gyorsabb és erősebb.',
               stats: `Tűzgyorsaság: ${state.turretLevel ? (1 / Math.max(0.07, 0.36 - 0.06 * state.turretLevel)).toFixed(1) : 0}/s • Sebzés: ${state.turretLevel ? 8 + state.turretLevel * 5 : 0}`,
               btnText: state.turretLevel >= 4 ? 'MAX SZINT' : `${state.turretLevel ? 'FEJLESZTÉS' : 'TELEPÍTÉS'} (${tCost} Cr)`,
               disabled: state.turretLevel >= 4 || state.coins < tCost,
@@ -6981,8 +7193,8 @@ canvas#gameCanvas{cursor:crosshair}
               }
             },
             {
-              title: `🚧 Barikád Fal (SZINT ${state.barricadeLevel}/4)`,
-              desc: 'Fizikai akadály és plazma-védővonal. Magasabb szinten elektromos ívvel sebzi a falat támadó szörnyeket.',
+              title: `🚧 Roncs-bástya (SZINT ${state.barricadeLevel}/4)`,
+              desc: 'A lezuhant hajó páncélozott roncsa és plazma-védővonala. 2. szinttől ráhegesztett lemezek és ív-sebzés, 3. szinttől tüskék az elülső falon, 4. szinten reflektor.',
               stats: `Max HP: ${state.barricadeMaxHp} • Ív-sebzés: ${state.barricadeLevel >= 2 ? 7 * (state.barricadeLevel - 1) : 0}`,
               btnText: state.barricadeLevel >= 4 ? 'MAX SZINT' : `SZINTLÉPÉS (${barUpgradeCost} Cr)`,
               disabled: state.barricadeLevel >= 4 || state.coins < barUpgradeCost,
@@ -6998,8 +7210,8 @@ canvas#gameCanvas{cursor:crosshair}
               }
             },
             {
-              title: '🔧 Barikád Javítás (+50% HP)',
-              desc: 'Gyors hegesztés és energiarács-visszatöltés a megrongálódott barikádon.',
+              title: '🔧 Roncs Javítás (+50% HP)',
+              desc: 'Gyors hegesztés és energiarács-visszatöltés a megrongálódott roncson.',
               stats: `Jelenlegi: ${Math.ceil(state.barricadeHp)} / ${state.barricadeMaxHp}`,
               btnText: `JAVÍTÁS (${repairCost} Cr)`,
               disabled: state.coins < repairCost || state.barricadeHp >= state.barricadeMaxHp,
@@ -7573,7 +7785,7 @@ canvas#gameCanvas{cursor:crosshair}
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, drawPlayer, heroAnim, shoulderPoint, muzzlePoint, fireWeapon, decalCv, getEnemySprite, spawnEnemy, damageEnemy, ENEMY_TYPES, enemyGoreSprite, puppetPose, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, Dbg, drawPlayer, heroAnim, shoulderPoint, muzzlePoint, fireWeapon, decalCv, getEnemySprite, spawnEnemy, damageEnemy, ENEMY_TYPES, enemyGoreSprite, puppetPose, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, deckY, AIM_MIN, AIM_MAX, wreckRect, wreckStage, floorBotY, getBarricadeX, clampEnemyY, computeAim, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); } };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
@@ -7582,7 +7794,8 @@ canvas#gameCanvas{cursor:crosshair}
         setTimeout(step, 300);
       })();
       if (settings.quality === 'low') lowQ = true;
-      HD.load().then(() => drawMenuBg()); // v19: főmenü háttér; a kész képek után a render() magától HD-re vált (addig a régi sprite-ok rajzolódnak)
+      HD.load().then(() => drawMenuBg());
+      setTimeout(heroWarmTick, 600); // T6: hős-képkockák előmelegítése nyugodt pillanatokban // v19: főmenü háttér; a kész képek után a render() magától HD-re vált (addig a régi sprite-ok rajzolódnak)
       document.querySelectorAll('.ver').forEach(el => { el.textContent = GAME_VERSION; });
       resizeCanvas();
       initMenus();

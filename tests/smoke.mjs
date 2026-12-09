@@ -168,6 +168,93 @@ async function run(browser, prof) {
     return { ok: r.hd && r.G > r.R, info: `useHD=${r.hd} puffer ${r.w}x${r.h} átlag R=${r.R.toFixed(1)} G=${r.G.toFixed(1)}` };
   });
 
+  // T6: roncs-bástya – a katona a fedélzeten, ferde célzás (canvas: pozitív szög = lefelé), felmászó szörnyek
+  await step('fedélzet: W 0,5 s, S 0,5 s után player.y === deckY(), D-re x nő', async () => {
+    await S(() => { const s = window.__c1k.state; s.enemies.length = 0; s.player.invulnTimer = 30; });
+    await page.keyboard.down('KeyW'); await sleep(500); await page.keyboard.up('KeyW');
+    const y1 = await S(() => ({ y: window.__c1k.state.player.y, d: window.__c1k.deckY && window.__c1k.deckY() }));
+    await page.keyboard.down('KeyS'); await sleep(500); await page.keyboard.up('KeyS');
+    const y2 = await S(() => ({ y: window.__c1k.state.player.y, d: window.__c1k.deckY && window.__c1k.deckY() }));
+    await page.keyboard.down('KeyA'); await sleep(300); await page.keyboard.up('KeyA');
+    const x0 = await S(() => window.__c1k.state.player.x);
+    await page.keyboard.down('KeyD'); await sleep(300); await page.keyboard.up('KeyD');
+    const x1 = await S(() => window.__c1k.state.player.x);
+    return { ok: y1.d != null && y1.y === y1.d && y2.y === y2.d && x1 > x0, info: `W után y=${y1.y} (deckY ${y1.d}), S után y=${y2.y}, x ${x0.toFixed(1)}->${x1.toFixed(1)}` };
+  });
+  await step('célzás határ: jobb felső sarok ~AIM_MIN (felfelé), jobb alsó sarok lefelé < 0,5 rad, a roncs tövénél <= AIM_MAX', async () => {
+    const aimAt = async (fx, fy) => {
+      for (let i = 0; i < 6; i++) {
+        await page.evaluate(([fx, fy]) => { const c = window.__c1k, s = c.state; s.enemies.length = 0; s.padAim = null;
+          const x = typeof fx === 'string' ? eval(fx) : fx * s.width, y = typeof fy === 'string' ? eval(fy) : fy * s.height;
+          Object.assign(s.mouse, { x, y, t: s.time, kind: 'mouse' }); }, [fx, fy]);
+        await sleep(100);
+      }
+      return S(() => window.__c1k.state.aimAngle);
+    };
+    const lim = await S(() => ({ mn: window.__c1k.AIM_MIN, mx: window.__c1k.AIM_MAX }));
+    const tr = await aimAt(1, 0), br = await aimAt(1, 1);
+    const ft = await aimAt('c.getBarricadeX() + 30', 'c.floorBotY() - 4');
+    await S(() => { window.__c1k.state.mouse.t = -99; });
+    const inR = a => a >= lim.mn - 1e-6 && a <= lim.mx + 1e-6;
+    const ok = lim.mn != null && Math.abs(lim.mn + Math.PI * 15 / 180) < 1e-9 && Math.abs(lim.mx - Math.PI * 60 / 180) < 1e-9
+      && inR(tr) && tr < 0 && tr <= lim.mn + 0.2 && inR(br) && br > 0 && br < 0.5 && inR(ft) && ft > 0.6;
+    return { ok, info: `AIM_MIN=${lim.mn && lim.mn.toFixed(3)} AIM_MAX=${lim.mx && lim.mx.toFixed(3)}; jobb felső ${tr.toFixed(3)}, jobb alsó ${br.toFixed(3)}, roncs töve ${ft.toFixed(3)}` };
+  });
+  await step('fal tövében álló szörny eltalálható a fedélzetről (auto-célzás, pulse_rifle)', async () => {
+    const r0 = await S(() => {
+      const c = window.__c1k, s = c.state; s.enemies.length = 0; s.projectiles.length = 0; s.mouse.t = -99; s.padAim = null;
+      if (!s.unlockedWeapons.includes('pulse_rifle')) s.unlockedWeapons.push('pulse_rifle');
+      c.selectWeapon('pulse_rifle'); s.player.x = 0; s.player.invulnTimer = 30; s.weaponHeat = 0;
+      const e = c.spawnEnemy('swarmer'); e.speed = 0; e.hp = e.maxHp = 1e5; e.x = c.getBarricadeX() + 12 + e.hw; e.y = c.clampEnemyY(e, 1e9);
+      window.__t6 = e; window.__t6auto = s.autoFire; s.autoFire = true;
+      return { x: e.x, y: e.y };
+    });
+    await sleep(1800);
+    const r = await S(() => { const c = window.__c1k, s = c.state, e = window.__t6; const out = { hp: e.hp, aim: s.aimAngle, px: s.player.x, alive: s.enemies.includes(e) }; s.autoFire = window.__t6auto; s.enemies.length = 0; return out; });
+    await shot('2d_wall_foot');
+    return { ok: r.hp < 1e5, info: `szörny (${r0.x.toFixed(0)},${r0.y.toFixed(0)}), hős x=${r.px.toFixed(0)}, célzás ${r.aim.toFixed(3)} rad, szörny HP 100000->${Math.round(r.hp)}` };
+  });
+  await step('átméretezés: 844x390 -> 1366x768 -> player.y === deckY(), a víz teteje floorBotY()', async () => {
+    await S(() => window.__c1k.setQuality('high')); // a víz a HD úton rajzolódik
+    const vp0 = page.viewportSize();
+    if (!touch) { // mobil (isMobile) kontextusban a Playwright nem tud ablakot méretezni – ott a saját méretén ellenőrzünk
+      await page.setViewportSize({ width: 844, height: 390 }); await sleep(500);
+      await page.setViewportSize({ width: 1366, height: 768 }); await sleep(600);
+    } else await sleep(300);
+    const r = await S(() => { const c = window.__c1k, s = c.state; return { y: s.player.y, d: c.deckY(), wt: s._waterTop, fb: c.floorBotY(), w: s.width, h: s.height }; });
+    if (!touch) { await page.setViewportSize(vp0); await sleep(500); }
+    const r2 = await S(() => { const c = window.__c1k, s = c.state; return { y: s.player.y, d: c.deckY() }; });
+    await S(() => window.__c1k.setQuality('auto'));
+    return { ok: r.y === r.d && r.wt === r.fb && r2.y === r2.d, info: `${r.w}x${r.h}: player.y=${r.y} deckY=${r.d}, víz teteje ${r.wt} floorBotY ${r.fb}; vissza: ${r2.y}/${r2.d}` };
+  });
+  await step('felmászás: barricadeHp=0, swarmer a falnál -> 2 s múlva e.y <= deckY()+2, a fedélzeten', async () => {
+    const hp0 = await S(() => window.__c1k.state.barricadeHp);
+    await S(() => {
+      const c = window.__c1k, s = c.state; s.enemies.length = 0; s.barricadeHp = 0; s.player.invulnTimer = 30; window.__t6auto = s.autoFire; s.autoFire = false;
+      const e = c.spawnEnemy('swarmer'); e.hp = e.maxHp = 1e5; e.x = c.getBarricadeX() + 14 + e.hw; e.y = c.clampEnemyY(e, 1e9); window.__t6 = e;
+    });
+    await sleep(700);
+    await shot('2e_climb');
+    await sleep(1300);
+    const r = await S(() => { const c = window.__c1k, s = c.state, e = window.__t6; return { y: e.y, x: e.x, d: c.deckY(), bx: c.getBarricadeX(), on: !!e.onDeck, alive: s.enemies.includes(e) }; });
+    await page.evaluate(h => { const s = window.__c1k.state; s.barricadeHp = h; s.autoFire = window.__t6auto; s.enemies.length = 0; }, hp0);
+    return { ok: r.alive && r.y <= r.d + 2 && r.on && r.x <= r.bx + 1, info: `e.y=${r.y.toFixed(1)} deckY=${r.d} x=${r.x.toFixed(1)} (fal ${r.bx}) fedélzeten=${r.on} él=${r.alive}` };
+  });
+  await step('riasztás szöveg: RONCS a sávban, „Roncs” a HUD-címkén és a bolt kártyáin', async () => {
+    const r = await S(() => {
+      const v = document.getElementById('hud-bar-txt').closest('.vit');
+      return { alert: document.getElementById('alert-txt').textContent, lbl: (v.getAttribute('title') || '') + ' ' + (v.getAttribute('aria-label') || '') };
+    });
+    await page.click('#btn-open-shop'); await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
+    await page.click('#menu-modal .tab-btn[data-tab="barricade"]'); await sleep(150);
+    const shop = await S(() => document.getElementById('menu-modal').textContent);
+    await page.click('#menu-modal .tab-btn[data-tab="weapons"]');
+    await page.click('#btn-back-game');
+    await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active'), null, { timeout: 3000 });
+    const ok = /RONCS/.test(r.alert) && /Roncs/.test(r.lbl) && /Roncs/.test(shop) && !/Barikád/i.test(shop);
+    return { ok, info: `sáv="${r.alert}" címke="${r.lbl.trim()}" bolt: Roncs=${/Roncs/.test(shop)} Barikád=${/Barikád/i.test(shop)}` };
+  });
+
   await step('felső HUD gombok: >=40x40, nem fednek át, képernyőn belül', async () => {
     const r = await page.evaluate(() => {
       const vw = innerWidth, vh = innerHeight;
