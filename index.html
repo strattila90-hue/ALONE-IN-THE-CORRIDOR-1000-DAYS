@@ -1844,7 +1844,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v22.6';
+      const GAME_VERSION = 'v22.7';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -3081,8 +3081,198 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             antimatter: () => { this.whomp(1.0, 0.34); T(900, 60, 0.7, 'triangle', 0.12); this.nz(0.6, 'lowpass', 400, 60, 0.2, { fx: 0.5 }); }
           };
           if (W[id]) W[id](); else v8PlayWeapon.call(this, id);
+          this.weaponTail(id);
         }
       });
+
+      // ===================== v22.7: ÉLETHŰ HANGOK – szörnyenként egyedi hang, fegyver-utóhangok, távoli hívások =====================
+      // Minden csak Web Audio szintézis (offline). A szörnyhang térben szól: a katonához képesti helyzet szerint balra/jobbra
+      // és halkabban, ha messze van; a hangkeret (voiceOk) és a fajonkénti időkorlát miatt hordában sem lesz hangzavar.
+      Object.assign(AudioEngine, {
+        vLast: {},
+        // általános oszcillátor-hang: hangmagasság-csúszás, vibrato, opcionális sávszűrő, térbeli elhelyezés, visszhang
+        osc(type, f0, f1, dur, vol, o = {}) {
+          if (!this.ok() || !this.voiceOk(o.w || 1)) return;
+          try {
+            const c = this.ctx, t = c.currentTime + (o.delay || 0), end = t + dur, s = c.createOscillator(), g = c.createGain();
+            s.type = type; s.frequency.setValueAtTime(Math.max(20, f0), t); s.frequency.exponentialRampToValueAtTime(Math.max(20, f1), end);
+            if (o.det) s.detune.value = o.det;
+            let n = s;
+            if (o.vib) { const l = c.createOscillator(), ld = c.createGain(); l.frequency.value = o.vibF || 6; ld.gain.value = f0 * o.vib; l.connect(ld); ld.connect(s.frequency); l.start(t); l.stop(end + 0.05); }
+            if (o.bp) { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = o.bp; f.Q.value = o.q || 3; n.connect(f); n = f; }
+            if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; n.connect(f); n = f; }
+            if (o.am) { const a = c.createGain(), l = c.createOscillator(), ld = c.createGain(); a.gain.value = 0.5; l.type = 'square'; l.frequency.value = o.am; ld.gain.value = 0.5; l.connect(ld); ld.connect(a.gain); n.connect(a); n = a; l.start(t); l.stop(end + 0.05); }
+            n.connect(g); this.env(g, t, o.a || Math.min(0.05, dur * 0.25), vol, dur);
+            this.route(g, o.pan || 0, o.fx || 0); s.start(t); s.stop(end + 0.05);
+          } catch (_) {}
+        },
+        chitter(n, f, vol, pan = 0, delay = 0, gap = 0.032) { for (let i = 0; i < n; i++) this.nz(0.02, 'bandpass', f * (0.85 + Math.random() * 0.3), 0, vol * (0.6 + Math.random() * 0.4), { q: 9, pan, delay: delay + i * gap * (0.7 + Math.random() * 0.6) }); },
+        shriekV(f0, f1, dur, vol, pan = 0, delay = 0, fx = 0.3) {
+          this.osc('sawtooth', f0, f1, dur, vol, { pan, delay, vib: 0.06, vibF: 11, bp: (f0 + f1) * 0.9, q: 2.5, fx, w: 2 });
+          this.osc('square', f0 * 1.07, f1 * 1.04, dur * 0.9, vol * 0.45, { pan, delay: delay + 0.02, vib: 0.08, vibF: 7, bp: f0 * 2.2, q: 4 });
+          this.nz(dur * 0.7, 'bandpass', f0 * 2.5, f1 * 2, vol * 0.5, { q: 3, pan, delay });
+        },
+        hissV(dur, vol, pan = 0, delay = 0) { this.nz(dur, 'highpass', 2600, 5200, vol, { a: dur * 0.3, pan, delay, sw: 0.6 }); },
+        moanV(f0, f1, dur, vol, pan = 0, delay = 0) { // szellemszerű, magánhangzós nyögés (két formáns), sok visszhanggal
+          this.osc('triangle', f0, f1, dur, vol, { pan, delay, vib: 0.03, vibF: 4.5, bp: 700, q: 4, fx: 0.7, a: dur * 0.35, w: 2 });
+          this.osc('sawtooth', f0 * 0.5, f1 * 0.5, dur, vol * 0.5, { pan, delay, bp: 1150, q: 6, fx: 0.5, a: dur * 0.4 });
+        },
+        servoV(dur, vol, pan = 0, delay = 0) { this.osc('square', 180, 420, dur * 0.5, vol, { pan, delay, bp: 900, q: 5 }); this.osc('square', 420, 160, dur * 0.5, vol, { pan, delay: delay + dur * 0.5, bp: 900, q: 5 }); },
+        buzzV(dur, f, vol, pan = 0, delay = 0) { this.osc('sawtooth', f, f * 0.94, dur, vol, { pan, delay, am: 38, bp: f * 3, q: 2 }); },
+        // --- a szörnyek hangjai: idle (járkálás közben), atk (támadás), hurt (találat), die (halál) ---
+        monVoice(e, kind) {
+          if (!this.ok() || !e) return;
+          const n = this.ctx.currentTime, key = e.typeKey + kind, gap = kind === 'die' ? 0.07 : kind === 'hurt' ? 0.16 : 0.35;
+          if (n - (this.vLast[key] || 0) < gap) return; this.vLast[key] = n;
+          const pl = state.player, W = state.width || 800, dx = e.x - pl.x;
+          const pan = Math.max(-0.9, Math.min(0.9, dx / (W * 0.55))), v = 1.8 * (e.far ? 0.35 : 1) * (0.42 + 0.58 * Math.max(0, 1 - Math.abs(dx) / (W * 1.1)));
+          const V = MON_VOICES[e.typeKey] || MON_VOICES.swarmer, f = V[kind] || V.idle;
+          const r = 0.9 + ((e.seed || 0) % 1) * 0.25; // egyedenként kicsit más hangfekvés
+          try { f.call(this, pan, v, r); } catch (_) {}
+        }
+      });
+      // A weaponTail: valósághű utóhang a fegyver típusa szerint – lőpornál a folyosó visszhangja + a kirepülő hüvely csengése,
+      // sörétesnél a műanyag töltényhüvely koppanása, energiafegyvernél a kondenzátor visszatöltő zümmögése, robbanófejnél távoli dörej
+      const W_TAIL = {
+        pipe_shotgun: 'shell', auto_shotgun: 'shell', dragon_breath: 'shell', revolver: 'gun', smg_9mm: 'auto', minigun: 'auto',
+        nail_gun: 'pneu', harpoon: 'pneu', laser_gatling: 'eauto', pulse_rifle: 'energy', plasma_cannon: 'energy', hyper_railgun: 'rail',
+        arc_lance: 'energy', cryo_burst: 'energy', chain_tesla: 'energy', ion_storm: 'energy', sun_lance: 'rail', singularity: 'heavyE',
+        antimatter: 'heavyE', rocket_launcher: 'boom', quad_rocket: 'boom', napalm_mortar: 'boom', cluster_mortar: 'boom', bio_cannon: 'wet', saw_launcher: 'pneu'
+      };
+      AudioEngine.weaponTail = function (id) {
+        if (!this.ok()) return;
+        const k = W_TAIL[id], n = this.ctx.currentTime, lim = k === 'auto' || k === 'eauto' ? 0.16 : 0;
+        if (lim) { if (n - (this.wLast['t' + id] || 0) < lim) return; this.wLast['t' + id] = n; }
+        const ping = (d) => { const f = 4200 + Math.random() * 1600; this.osc('triangle', f, f * 0.98, 0.05, 0.022, { delay: d, pan: -0.3 }); this.osc('triangle', f * 1.31, f * 1.3, 0.04, 0.014, { delay: d + 0.07, pan: -0.35 }); };
+        const room = (v, f) => this.nz(0.7, 'lowpass', f || 900, 160, v, { delay: 0.04, fx: 0.7, a: 0.05, sw: 0.9 });
+        switch (k) {
+          case 'gun': room(0.09); ping(0.32 + Math.random() * 0.08); break;
+          case 'auto': room(0.05, 700); if (Math.random() < 0.5) ping(0.25 + Math.random() * 0.15); break;
+          case 'shell': room(0.1, 650); this.nz(0.05, 'lowpass', 900, 300, 0.05, { delay: 0.42 + Math.random() * 0.06, q: 3 }); this.nz(0.04, 'lowpass', 800, 300, 0.03, { delay: 0.55, q: 3 }); break;
+          case 'pneu': this.nz(0.16, 'highpass', 2500, 4000, 0.05, { delay: 0.05 }); break;
+          case 'energy': this.osc('sine', 300, 1800, 0.35, 0.025, { delay: 0.08, vib: 0.02, vibF: 30 }); room(0.04, 2200); break;
+          case 'eauto': this.osc('sine', 900, 1100, 0.12, 0.015, { delay: 0.03 }); break;
+          case 'rail': this.osc('sine', 120, 2600, 0.9, 0.03, { delay: 0.15, vib: 0.01, vibF: 40 }); room(0.08, 1400); break;
+          case 'heavyE': this.osc('sine', 40, 28, 1.4, 0.12, { delay: 0.1, fx: 0.4 }); room(0.1, 400); break;
+          case 'boom': room(0.08, 500); break;
+          case 'wet': this.gurgle(0.25, 500, 0.04, 16, 0.12); break;
+        }
+      };
+      // Fajonkénti hangok. this = AudioEngine; p = térbeli helyzet (-1…1), v = távolság-hangerő, r = egyedi hangfekvés
+      const MON_VOICES = {
+        swarmer: {
+          idle(p, v, r) { this.growlV(190 * r, 120 * r, 0.32, 0.07 * v, { fa: 900, fb: 2200, trem: 18, pan: p, w: 2 }); this.chitter(4, 3200, 0.04 * v, p, 0.1); },
+          atk(p, v, r) { this.shriekV(700 * r, 420 * r, 0.25, 0.06 * v, p); },
+          hurt(p, v, r) { this.osc('sawtooth', 900 * r, 500 * r, 0.12, 0.12 * v, { pan: p, bp: 1400, q: 3 }); },
+          die(p, v, r) { this.shriekV(1100 * r, 260 * r, 0.3, 0.06 * v, p, 0, 0.2); this.gurgle(0.25, 700, 0.04 * v, 22, 0.15, p); }
+        },
+        spitter: {
+          idle(p, v, r) { this.growlV(85 * r, 60 * r, 0.6, 0.09 * v, { fa: 300, fb: 700, trem: 7, pan: p }); this.gurgle(0.5, 520, 0.06 * v, 12, 0.1, p); },
+          atk(p, v, r) { this.nz(0.28, 'bandpass', 400, 1800, 0.12 * v, { q: 4, pan: p, sw: 0.9 }); this.gurgle(0.3, 800, 0.06 * v, 26, 0.05, p); this.nz(0.06, 'bandpass', 1400, 600, 0.1 * v, { q: 2, pan: p, delay: 0.3 }); },
+          hurt(p, v, r) { this.gurgle(0.18, 600, 0.12 * v, 20, 0, p); this.osc('sawtooth', 220 * r, 150 * r, 0.15, 0.1 * v, { pan: p, bp: 600 }); },
+          die(p, v, r) { this.growlV(110 * r, 40, 0.9, 0.1 * v, { fa: 400, fb: 300, trem: 14, pan: p }); this.gurgle(0.9, 450, 0.08 * v, 10, 0.1, p); }
+        },
+        lurker: { // vak vadász: kattogó visszhangkeresés + sziszegés
+          idle(p, v) { this.chitter(7, 1900, 0.07 * v, p, 0, 0.06); this.hissV(0.5, 0.04 * v, p, 0.45); },
+          atk(p, v, r) { this.chitter(3, 1500, 0.1 * v, p, 0, 0.02); this.growlV(140 * r, 70 * r, 0.4, 0.1 * v, { fa: 500, fb: 1200, trem: 22, pan: p }); },
+          hurt(p, v, r) { this.chitter(5, 2400, 0.16 * v, p, 0, 0.018); this.osc('sawtooth', 500 * r, 300 * r, 0.12, 0.06 * v, { pan: p, bp: 700 }); },
+          die(p, v, r) { this.chitter(12, 1700, 0.06 * v, p, 0, 0.05); this.hissV(0.8, 0.05 * v, p, 0.1); this.boneCrack(0.6 * v); }
+        },
+        cyborg: { // gépesített hulla: szervók + torzított, recsegő gépi hörgés
+          idle(p, v, r) { this.servoV(0.4, 0.035 * v, p); this.osc('square', 70 * r, 55 * r, 0.5, 0.05 * v, { pan: p, am: 47, bp: 500, q: 3, delay: 0.3 }); },
+          atk(p, v, r) { this.servoV(0.25, 0.05 * v, p); this.zap(0.18, 0.05 * v); this.osc('square', 95 * r, 60 * r, 0.4, 0.07 * v, { pan: p, am: 62, bp: 700 }); },
+          hurt(p, v) { this.nz(0.06, 'highpass', 3500, 0, 0.16 * v, { pan: p }); this.osc('square', 1600, 900, 0.08, 0.07 * v, { pan: p }); this.zap(0.08, 0.05 * v); },
+          die(p, v) { this.osc('sawtooth', 300, 30, 1.2, 0.08 * v, { pan: p, bp: 400, q: 2 }); this.zap(0.4, 0.06 * v); this.nz(0.3, 'lowpass', 1500, 200, 0.08 * v, { pan: p, delay: 0.5 }); }
+        },
+        carrier: { // fertőzött, felpuffadt hordozó: fuldokló, gurgulázó nyögés
+          idle(p, v, r) { this.growlV(70 * r, 52 * r, 0.9, 0.09 * v, { fa: 260, fb: 520, trem: 5, pan: p }); this.gurgle(0.8, 380, 0.06 * v, 8, 0.2, p); },
+          atk(p, v, r) { this.growlV(120 * r, 70 * r, 0.5, 0.12 * v, { fa: 400, fb: 1000, trem: 11, pan: p }); },
+          hurt(p, v, r) { this.gurgle(0.2, 500, 0.12 * v, 18, 0, p); this.growlV(100 * r, 75 * r, 0.22, 0.08 * v, { fa: 350, fb: 700, pan: p }); },
+          die(p, v, r) { this.growlV(90 * r, 35, 1.1, 0.1 * v, { fa: 300, fb: 250, trem: 4, pan: p }); this.gurgle(1.0, 350, 0.09 * v, 7, 0.2, p); }
+        },
+        snail: { // nyálkás csúszás és cuppogás
+          idle(p, v) { this.gurgle(0.9, 260, 0.12 * v, 5, 0, p); this.nz(0.7, 'lowpass', 300, 700, 0.14 * v, { pan: p, a: 0.3, q: 3 }); },
+          atk(p, v, r) { this.nz(0.2, 'bandpass', 300, 900, 0.1 * v, { q: 6, pan: p }); this.growlV(60 * r, 45 * r, 0.5, 0.08 * v, { fa: 200, fb: 400, trem: 4, pan: p }); },
+          hurt(p, v, r) { this.nz(0.14, 'bandpass', 600, 300, 0.22 * v, { q: 5, pan: p }); this.growlV(55 * r, 45 * r, 0.25, 0.06 * v, { fa: 200, fb: 350, pan: p }); },
+          die(p, v) { this.nz(0.5, 'bandpass', 900, 150, 0.12 * v, { q: 5, pan: p }); this.gurgle(0.8, 300, 0.08 * v, 6, 0.1, p); this.meatSlap(0.3, v); }
+        },
+        screamer: { // sikoltó: távoli jajgatás, támadáskor fülsiketítő sikoly
+          idle(p, v, r) { this.shriekV(520 * r, 380 * r, 0.9, 0.035 * v, p, 0, 0.6); },
+          atk(p, v, r) { this.shriekV(1150 * r, 600 * r, 0.7, 0.09 * v, p, 0, 0.5); },
+          hurt(p, v, r) { this.shriekV(900 * r, 700 * r, 0.15, 0.05 * v, p, 0, 0.1); },
+          die(p, v, r) { this.shriekV(1300 * r, 180, 0.8, 0.09 * v, p, 0, 0.6); this.gurgle(0.4, 600, 0.06 * v, 24, 0.6, p); }
+        },
+        wraith: { // kísértet: sóhajtó nyögés, suttogó zaj, hosszú visszhang
+          idle(p, v, r) { this.moanV(210 * r, 160 * r, 1.4, 0.08 * v, p); this.nz(1.2, 'bandpass', 1800, 900, 0.025 * v, { q: 6, pan: p, a: 0.5, fx: 0.6 }); },
+          atk(p, v, r) { this.moanV(320 * r, 140 * r, 0.9, 0.08 * v, p); this.shriekV(700 * r, 300 * r, 0.6, 0.04 * v, -p, 0.15, 0.8); },
+          hurt(p, v, r) { this.moanV(260 * r, 220 * r, 0.3, 0.04 * v, p); },
+          die(p, v, r) { this.moanV(180 * r, 60, 2.2, 0.08 * v, p); this.nz(2, 'bandpass', 2400, 300, 0.03 * v, { q: 4, pan: -p, a: 0.8, fx: 0.8 }); }
+        },
+        hound: { // bőrtelen kopó: vicsorgás, ugatás, vonyítás
+          idle(p, v, r) { this.growlV(95 * r, 80 * r, 0.7, 0.08 * v, { fa: 480, fb: 900, trem: 26, pan: p }); },
+          atk(p, v, r) { for (let i = 0; i < 2; i++) this.growlV(240 * r, 120 * r, 0.16, 0.13 * v, { fa: 700, fb: 1500, trem: 30, pan: p, delay: i * 0.22, w: 2 }); },
+          hurt(p, v, r) { this.osc('sawtooth', 900 * r, 1500 * r, 0.14, 0.06 * v, { pan: p, bp: 1200, q: 3 }); },
+          die(p, v, r) { this.osc('sawtooth', 1100 * r, 300 * r, 0.7, 0.06 * v, { pan: p, bp: 1000, q: 3, vib: 0.05, vibF: 8 }); this.gurgle(0.4, 500, 0.05 * v, 16, 0.4, p); }
+        },
+        spider: { // pókanya: csáprágó-kattogás, lábdobogás, sziszegés
+          idle(p, v) { this.chitter(10, 2800, 0.12 * v, p, 0, 0.025); this.chitter(6, 900, 0.12 * v, p, 0.3, 0.05); },
+          atk(p, v) { this.hissV(0.4, 0.09 * v, p); this.chitter(8, 3200, 0.06 * v, p, 0.05, 0.02); },
+          hurt(p, v, r) { this.osc('sawtooth', 1800 * r, 2600 * r, 0.12, 0.1 * v, { pan: p, bp: 2400, q: 3 }); },
+          die(p, v, r) { this.shriekV(1600 * r, 500, 0.4, 0.08 * v, p, 0, 0.2); this.boneCrack(0.8 * v); this.chitter(14, 2200, 0.1 * v, p, 0.2, 0.04); }
+        },
+        kraken: { // polip-isten: mély, kórusszerű bömbölés és víz alatti bugyborékolás
+          idle(p, v, r) { this.growlV(48 * r, 40 * r, 1.6, 0.1 * v, { fa: 180, fb: 360, trem: 3, det: [-30, 0, 25], pan: p, fx: 1, w: 3 }); this.gurgle(1.4, 220, 0.06 * v, 6, 0.2, p); },
+          atk(p, v, r) { this.growlV(70 * r, 38 * r, 1.0, 0.15 * v, { fa: 220, fb: 600, trem: 6, det: [-40, -10, 20, 45], pan: p, fx: 1, w: 3 }); },
+          hurt(p, v, r) { this.gurgle(0.3, 300, 0.14 * v, 10, 0, p); this.growlV(60 * r, 48 * r, 0.3, 0.08 * v, { fa: 200, fb: 380, pan: p }); },
+          die(p, v, r) { this.growlV(60 * r, 25, 2.4, 0.15 * v, { fa: 200, fb: 160, trem: 2, det: [-50, 0, 50], pan: p, fx: 1, w: 3 }); this.gurgle(2, 180, 0.08 * v, 5, 0.3, p); }
+        },
+        boss: {
+          idle(p, v, r) { this.growlV(40, 32, 1.8, 0.12 * v, { fa: 150, fb: 300, trem: 2.5, det: [-35, 0, 30], pan: p, fx: 1, w: 3 }); },
+          atk() { this.bossRoar(); }, hurt(p, v) { this.growlV(70, 50, 0.4, 0.1 * v, { fa: 300, fb: 600, trem: 8, pan: p }); }, die() { this.bossRoar(true); }
+        },
+        tower: { // hústorony: mély, lüktető orgonazúgás, nyikorgó hús
+          idle(p, v, r) { this.osc('sawtooth', 44 * r, 40 * r, 2, 0.07 * v, { pan: p, lp: 260, vib: 0.02, vibF: 1.5, fx: 0.5, a: 0.6, w: 2 }); this.creak && Math.random() < 0.4 && this.creak(); },
+          atk(p, v, r) { this.growlV(55 * r, 40 * r, 1.2, 0.13 * v, { fa: 200, fb: 450, trem: 4, det: [-25, 0, 22], pan: p, fx: 1 }); },
+          hurt(p, v, r) { this.nz(0.2, 'lowpass', 400, 150, 0.2 * v, { pan: p }); this.growlV(50 * r, 42 * r, 0.3, 0.07 * v, { fa: 180, fb: 300, pan: p }); },
+          die(p, v, r) { this.osc('sawtooth', 60 * r, 22, 2.4, 0.1 * v, { pan: p, lp: 300, fx: 0.6 }); this.bodyThud(true, 0.6); this.boneCrack(v); }
+        },
+        brute: { // gorilla-szerű hústömeg: horkantás, üvöltés
+          idle(p, v, r) { this.growlV(62 * r, 48 * r, 0.45, 0.1 * v, { fa: 250, fb: 550, trem: 8, pan: p }); this.nz(0.25, 'lowpass', 600, 200, 0.05 * v, { pan: p, delay: 0.4 }); },
+          atk(p, v, r) { this.growlV(110 * r, 55 * r, 0.9, 0.16 * v, { fa: 350, fb: 1100, trem: 13, det: [-20, 0, 18], pan: p, fx: 0.5, w: 3 }); },
+          hurt(p, v, r) { this.growlV(80 * r, 60 * r, 0.2, 0.09 * v, { fa: 300, fb: 600, pan: p }); },
+          die(p, v, r) { this.growlV(90 * r, 30, 1.3, 0.14 * v, { fa: 300, fb: 200, trem: 5, pan: p }); this.bodyThud(true, 0.5); }
+        },
+        larva: {
+          idle(p, v) { this.nz(0.3, 'bandpass', 800, 1600, 0.14 * v, { q: 5, pan: p }); this.gurgle(0.3, 900, 0.08 * v, 30, 0.1, p); },
+          atk(p, v, r) { this.osc('sawtooth', 600 * r, 1200 * r, 0.2, 0.12 * v, { pan: p, bp: 1200, q: 3 }); },
+          hurt(p, v, r) { this.nz(0.1, 'bandpass', 1200, 600, 0.18 * v, { q: 4, pan: p }); this.osc('sawtooth', 900 * r, 1300 * r, 0.08, 0.06 * v, { pan: p, bp: 1200 }); },
+          die(p, v) { this.nz(0.15, 'bandpass', 1500, 300, 0.08 * v, { q: 6, pan: p }); this.meatSlap(0.05, v * 0.7); }
+        },
+        bomber: { // dagadt légy: zúgó szárnyak
+          idle(p, v, r) { this.buzzV(0.8, 150 * r, 0.05 * v, p); },
+          atk(p, v, r) { this.buzzV(0.5, 220 * r, 0.08 * v, p); },
+          hurt(p, v, r) { this.buzzV(0.15, 300 * r, 0.06 * v, p); },
+          die(p, v, r) { this.buzzV(0.3, 260 * r, 0.06 * v, p); this.gurgle(0.3, 700, 0.05 * v, 20, 0.1, p); }
+        },
+        twin: { // sziámi iker: két torok, kicsit elcsúszva, hamis harmóniában
+          idle(p, v, r) { this.growlV(80 * r, 60 * r, 0.8, 0.07 * v, { fa: 320, fb: 700, trem: 6, pan: p - 0.15 }); this.growlV(107 * r, 83 * r, 0.75, 0.06 * v, { fa: 450, fb: 950, trem: 7.5, pan: p + 0.15, delay: 0.12 }); },
+          atk(p, v, r) { this.shriekV(620 * r, 400 * r, 0.5, 0.05 * v, p - 0.2); this.shriekV(660 * r, 380 * r, 0.5, 0.05 * v, p + 0.2, 0.08); },
+          hurt(p, v, r) { this.growlV(150 * r, 120 * r, 0.2, 0.07 * v, { fa: 500, fb: 900, pan: p }); },
+          die(p, v, r) { this.shriekV(900 * r, 200, 0.7, 0.06 * v, p - 0.25); this.shriekV(950 * r, 190, 0.75, 0.06 * v, p + 0.25, 0.1); }
+        },
+        bloat: { // puffadt hulla: gázos böfögés, gyomorkorgás
+          idle(p, v, r) { this.gurgle(0.9, 200, 0.07 * v, 6, 0, p); this.osc('sawtooth', 55 * r, 70 * r, 0.6, 0.05 * v, { pan: p, lp: 300, am: 22, delay: 0.5 }); },
+          atk(p, v, r) { this.growlV(75 * r, 50 * r, 0.7, 0.1 * v, { fa: 220, fb: 500, trem: 9, pan: p }); this.gurgle(0.6, 300, 0.07 * v, 9, 0.1, p); },
+          hurt(p, v, r) { this.gurgle(0.25, 280, 0.14 * v, 12, 0, p); this.osc('sawtooth', 60 * r, 48 * r, 0.3, 0.07 * v, { pan: p, lp: 400, am: 18 }); },
+          die(p, v, r) { this.burst && this.burst(); this.nz(0.35, 'lowpass', 900, 120, 0.2 * v, { pan: p, q: 3 }); this.growlV(65 * r, 30, 0.9, 0.1 * v, { fa: 200, fb: 260, trem: 12, pan: p, delay: 0.1 }); this.gurgle(0.8, 260, 0.12 * v, 8, 0.1, p); }
+        },
+        stalker: { // lopakodó: halk dorombolás, sziszegés, ugrás előtt vicsorgás
+          idle(p, v, r) { this.growlV(55 * r, 50 * r, 1.0, 0.05 * v, { fa: 200, fb: 380, trem: 24, pan: p }); this.hissV(0.6, 0.03 * v, p, 0.7); },
+          atk(p, v, r) { this.hissV(0.25, 0.1 * v, p); this.growlV(160 * r, 80 * r, 0.45, 0.12 * v, { fa: 600, fb: 1500, trem: 28, pan: p, delay: 0.15 }); },
+          hurt(p, v) { this.hissV(0.15, 0.07 * v, p); },
+          die(p, v, r) { this.hissV(0.8, 0.06 * v, p); this.growlV(120 * r, 40, 0.8, 0.08 * v, { fa: 400, fb: 250, trem: 18, pan: p, delay: 0.1 }); }
+        }
+      };
 
       const spriteCache = new Map();
 
@@ -3973,6 +4163,10 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const w = state.width, h = state.height, gx = Math.round(w * 0.58), fw = 46, foot = laneFootY(), H = Math.max(110, Math.round(h * 0.3));
         return { gx, fw, x0: gx - fw / 2, x1: gx + fw / 2, top: foot - H, foot, H, leverX: gx - fw / 2 - 84 };
       }
+      // v22.7 (tulajdonosi kérés): a kapu ötször annyit bír, mint a roncs-fal – a sebzés ötöde éri, a kijelzés ötszörös
+      const GATE_HP_MULT = 5;
+      function barMult() { return state.gate > 0 ? GATE_HP_MULT : 1; }
+      function hitBarrier(dmg) { state.barricadeHp = Math.max(0, state.barricadeHp - dmg / barMult()); }
       function doorBlocked() { return state.gate > 0 && (state.door || 0) < 0.38; }
       function doorCloseTime() { return 4.6 / (1 + 0.22 * Math.max(0, (state.barricadeLevel || 1) - 1)); } // fejleszthető: gyorsabb zárás
       function leverPull() {
@@ -4012,7 +4206,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (wall && e.x <= stopX + 1) { // dörömböl a kapun
           e.x = stopX; e.atBar = true;
           if (e.stun <= 0 && (e.attackCooldown -= dt) <= 0) {
-            e.attackCooldown = 0.85; state.barricadeHp = Math.max(0, state.barricadeHp - e.barDmg); state.barricadeZapTimer = 0.14;
+            e.attackCooldown = 0.85; hitBarrier(e.barDmg); state.barricadeZapTimer = 0.14; if (Math.random() < 0.18) AudioEngine.monVoice(e, 'atk');
             spawnParticles(G.x1, e.y - e.hh * 0.3, 5, '#f59e0b', 40, 150, 0.25, 3, { glow: true });
             if (Math.random() < 0.35) AudioEngine.playTone(80 + Math.random() * 30, 45, 0.1, 'square', 0.05);
             if (e.typeKey === 'bomber') damageEnemy(e, 99999, false, { dot: true });
@@ -4955,7 +5149,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           triggerShake(6, 0.6);
           triggerJumpScare('boss');
           bark('boss', true);
-        } else if (Math.random() < 0.06) AudioEngine.playMonsterGrowl();
+        } else if (Math.random() < 0.12) AudioEngine.monVoice(e, 'idle'); // v22.7: a saját hangján jelentkezik
         return e;
       }
 
@@ -5551,6 +5745,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
         if (!src || !src.dot) {
           AudioEngine.playHit(isCrit);
+          if (enemy.hp > 0 && Math.random() < 0.3) AudioEngine.monVoice(enemy, 'hurt'); // v22.7: fajra jellemző fájdalomhang
           if (!state.heavy || (isCrit && state.floatingTexts.length < 30)) addFloatingText(enemy.x + (Math.random() - 0.5) * 12, enemy.y - enemy.hh - 6, isCrit ? `${dmg}!` : `${dmg}`, isCrit ? '#fde047' : '#f8fafc', 0.7, isCrit ? 16 : 12);
           const bl = bloodOf(enemy);
           const nb = state.particles.length > pCap() ? 0 : (state.heavy ? 2 : 6);
@@ -5615,6 +5810,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const blood = bloodOf(enemy);
         const big = enemy.isBoss || enemy.radius >= 24;
         AudioEngine.playSplat(overkill || big);
+        if (!enemy.isBoss) AudioEngine.monVoice(enemy, 'die'); // v22.7: fajra jellemző haláltusa
         paintSplat(enemy.x, enemy.y + enemy.foot * 0.8, blood, Math.min(40, enemy.radius * 1.4), dir);
         for (let q = 0; q < 3; q++) addDecal(enemy.x + (Math.random() - 0.5) * 50, enemy.y + enemy.foot * 0.75 + (Math.random() - 0.3) * 18, Math.random() < 0.7 ? '#5a0e16' : blood, 12 + Math.random() * 16);
         if (enemy.isBoss || ((overkill || Math.random() < 0.4) && (!state.heavy || Math.random() < 0.35))) {
@@ -5638,7 +5834,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (enemy.typeKey === 'bloat') { // savas szétdurranás
           explodeAt(enemy.x, enemy.y, 80, 20, { color: '#8fd12b', quiet: true }, enemy);
           for (let i = 0; i < 3; i++) state.acidPools.push({ x: enemy.x + (i - 1) * 30, y: enemy.y + enemy.foot * 0.6 + (Math.random() - 0.5) * 16, radius: 22 + Math.random() * 10, life: 5 });
-          if (Math.abs(enemy.x - getBarricadeX()) < 120 && state.barricadeHp > 0) state.barricadeHp = Math.max(0, state.barricadeHp - enemy.barDmg * 0.6);
+          if (Math.abs(enemy.x - getBarricadeX()) < 120 && state.barricadeHp > 0) hitBarrier(enemy.barDmg * 0.6);
           AudioEngine.playSplat(true);
         }
         if (enemy.typeKey === 'carrier') {
@@ -5646,7 +5842,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
         if (enemy.typeKey === 'bomber') {
           explodeAt(enemy.x, enemy.y, 95, enemy.dmg * 1.8 + 30, { color: '#fde047' }, enemy);
-          if (Math.abs(enemy.x - getBarricadeX()) < 110 && state.barricadeHp > 0) state.barricadeHp = Math.max(0, state.barricadeHp - enemy.barDmg);
+          if (Math.abs(enemy.x - getBarricadeX()) < 110 && state.barricadeHp > 0) hitBarrier(enemy.barDmg);
         }
         if (enemy.isBoss) {
           AudioEngine.playExplosion();
@@ -5683,7 +5879,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const type = enemy.spitType;
         if (!type) return;
         enemy._atkT = state.time; // v19: köpés-animáció a HD rajzon
-        AudioEngine.playSpit(type);
+        AudioEngine.playSpit(type); if (Math.random() < 0.5) AudioEngine.monVoice(enemy, 'atk');
         if (type === 'acid') goreVomit(enemy, 6); // v18: epés hányás a köpéssel
         const dx = (state.player.x + 10) - enemy.x;
         const dy = state.player.y - enemy.y;
@@ -5815,7 +6011,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             if (e.behT <= 0) {
               e.beh = e.beh === 'stalk' ? 'freeze' : (e.beh === 'freeze' ? 'lunge' : 'stalk');
               e.behT = e.beh === 'stalk' ? 0.9 + Math.random() : (e.beh === 'freeze' ? 0.45 : 0.55);
-              if (e.beh === 'lunge' && Math.random() < 0.4) AudioEngine.playMonsterGrowl();
+              if (e.beh === 'lunge' && Math.random() < 0.4) AudioEngine.monVoice(e, 'atk');
             }
             m = e.beh === 'stalk' ? 0.45 : (e.beh === 'freeze' ? 0 : 2.8);
             break;
@@ -5824,7 +6020,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             m = e.sprint ? 1.75 : 0.55; break;
           case 'wraith': e.lit = inFlashlight(e.x, e.y - e.hh * 0.3); m = e.lit ? 0.3 : 1.6; e.vy = Math.cos(state.time * 4 + e.seed) * 40; break;
           case 'brute':
-            if (!e.charged && e.x < barX + 220) { e.charged = true; e.charging = 1.3; AudioEngine.playMonsterGrowl(); addFloatingText(e.x, e.y - e.hh - 10, 'ROHAM!', '#f97316', 0.9, 13); }
+            if (!e.charged && e.x < barX + 220) { e.charged = true; e.charging = 1.3; AudioEngine.monVoice(e, 'atk'); addFloatingText(e.x, e.y - e.hh - 10, 'ROHAM!', '#f97316', 0.9, 13); }
             if (e.charging > 0) { e.charging -= dt; m = 2.5; }
             break;
           case 'bomber': e.vy = Math.sin(t * 5) * 75; break;
@@ -5844,7 +6040,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
               e.healCd = 4.5; e._ablT = state.time;
               state.rings.push({ x: e.x, y: e.y - e.hh * 0.3, r: 10, max: 170, life: 0.55, maxLife: 0.55, color: '#7fe3a2' });
               for (const o of state.enemies) if (o !== e && o.hp > 0 && !o.isBoss && Math.hypot(o.x - e.x, o.y - e.y) < 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.15); }
-              if (Math.random() < 0.5) AudioEngine.playMonsterGrowl();
+              if (Math.random() < 0.5) AudioEngine.monVoice(e, 'atk');
             }
             break;
         }
@@ -5869,7 +6065,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
         state.heartPulse = Math.max(0, (state.heartPulse || 0) - dt * 3);
         state.growlT = (state.growlT || 0) - dt;
-        if (state.growlT <= 0 && state.enemies.length && !state.hush) { AudioEngine.playMonsterGrowl(); state.growlT = 3 + Math.random() * 5; }
+        if (state.growlT <= 0 && !state.hush) { // v22.7: egy közeli szörny a saját hangján – ha nincs szörny, távoli hívás a sötétből
+          const al = state.enemies.filter(e => e.hp > 0 && !e.isBoss);
+          if (al.length) { const e = al[(Math.random() * Math.min(al.length, 8)) | 0]; AudioEngine.monVoice(e, Math.random() < 0.18 ? 'atk' : 'idle'); state.growlT = 1.6 + Math.random() * 3; }
+          else { const tk = pickEnemyTypeForWave(); AudioEngine.monVoice({ typeKey: tk, x: state.player.x + (Math.random() < 0.5 ? -1 : 1) * state.width * 1.2, seed: Math.random(), far: true }, 'idle'); state.growlT = 6 + Math.random() * 8; }
+        }
 
         if (settings.scares) {
           state.whisperCd -= dt;
@@ -6054,7 +6254,13 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (bossE && !state.hush && state.hushOver !== bossE) startHush();
         else if (state.hush && (!bossE || state.time - state.hushT > 60)) { if (bossE) state.hushOver = bossE; endHush(true); }
         state.spawnTimer -= dt;
-        if (state.spawnTimer <= 0 && state.enemies.length < cap && !state.hush && onDefend()) {
+        // v22.7 (tulajdonosi kérés): a raj a kapunál várakozás közben (zárt kapu, a kar meghúzása előtt) is folyamatosan jön és dörömböl
+        const waitAtGate = state.phase === 'arrive' && state.gate > 0 && state.running;
+        if (waitAtGate && state.spawnTimer <= 0 && state.enemies.length < Math.min(cap, 10 + state.wave * 2) && !state.hush) {
+          const t = pickEnemyTypeForWave(), n = t === 'hound' || Math.random() < 0.3 ? 2 : 1;
+          for (let i = 0; i < n; i++) { const e = spawnEnemy(t); e.x += i * 30; e.arrive = true; }
+          state.spawnTimer = Math.max(1.2, 3.4 - state.wave * 0.06) * (0.8 + Math.random() * 0.4);
+        } else if (state.spawnTimer <= 0 && state.enemies.length < cap && !state.hush && onDefend()) {
           const t = pickEnemyTypeForWave();
           const packable = ['swarmer', 'larva', 'stalker', 'bomber', 'hound', 'spider'].includes(t);
           const late = state.wave >= 8;
@@ -6241,7 +6447,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
                 e.attackCooldown = 0.85;
                 const bd = e.barDmg * (e.charging > 0 ? 2.2 : 1);
                 if (e.charging > 0) { e.charging = 0; triggerShake(5, 0.2); addFloatingText(barX + 20, e.y - e.hh, 'DÖNGETÉS!', '#f59e0b', 0.9, 14); AudioEngine.playExplosion(); }
-                state.barricadeHp = Math.max(0, state.barricadeHp - bd);
+                hitBarrier(bd);
                 state.barricadeZapTimer = 0.14;
                 spawnParticles(barX + 6, e.y, 6, '#f59e0b', 40, 150, 0.25, 3, { glow: true });
                 if (Math.random() < 0.3) AudioEngine.playTone(90, 50, 0.08, 'square', 0.05);
@@ -6289,7 +6495,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           if (ep.life <= 0 || ep.x < -40 || ep.x > state.width + 40) { state.enemyProjectiles.splice(i, 1); continue; }
           if (state.gate > 0 && doorBlocked() && ep.x <= gateGeom().x1 && ep.x >= gateGeom().x0 - 6) { spawnParticles(ep.x, ep.y, 4, '#f43f5e', 30, 120, 0.2, 3, { glow: true }); state.enemyProjectiles.splice(i, 1); continue; }
           if (barActive && ep.type !== 'sonic' && ep.x <= barX + 10 && ep.x >= barX - 10) {
-            state.barricadeHp = Math.max(0, state.barricadeHp - Math.round(ep.dmg * 0.5));
+            hitBarrier(Math.round(ep.dmg * 0.5));
             spawnParticles(ep.x, ep.y, 5, ep.type === 'acid' ? '#84cc16' : '#f43f5e', 30, 120, 0.22, 3, { glow: true });
             state.enemyProjectiles.splice(i, 1);
             continue;
@@ -8175,7 +8381,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const w = getCurrentWeapon();
         setTxt('hud-hp-txt', `${Math.ceil(state.hp)}/${state.maxHp}`); setW('hp-fill', (state.hp / state.maxHp) * 100);
         setTxt('hud-shd-txt', `${Math.ceil(state.shield)}/${state.maxShield}`); setW('shield-fill', state.maxShield > 0 ? (state.shield / state.maxShield) * 100 : 0);
-        setTxt('hud-bar-txt', `${Math.ceil(state.barricadeHp)}/${state.barricadeMaxHp}`); setW('barricade-fill', (state.barricadeHp / state.barricadeMaxHp) * 100);
+        setTxt('hud-bar-txt', `${Math.ceil(state.barricadeHp * barMult())}/${state.barricadeMaxHp * barMult()}`); setW('barricade-fill', (state.barricadeHp / state.barricadeMaxHp) * 100);
         setTxt('hud-weap-txt', w.name.split(' ').slice(-1)[0].toUpperCase()); setW('heat-fill', state.weaponHeat);
         if (hudCache.psWeap !== w.id) { hudCache.psWeap = w.id; const pc = document.getElementById('ps-weap'); if (pc) { const c2 = pc.getContext('2d'); c2.clearRect(0, 0, 48, 16); c2.drawImage(gunIcon(w.id), 0, 0); } }
         const f = state.fear;
@@ -8486,7 +8692,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             {
               title: `🚧 Roncs Fal (SZINT ${state.barricadeLevel}/4)`,
               desc: 'Fizikai akadály és plazma-védővonal. Magasabb szinten elektromos ívvel sebzi a falat támadó szörnyeket.',
-              stats: `Max HP: ${state.barricadeMaxHp} • Ív-sebzés: ${state.barricadeLevel >= 2 ? 7 * (state.barricadeLevel - 1) : 0}`,
+              stats: `Max HP: ${state.barricadeMaxHp * barMult()}${state.gate > 0 ? ' (kapu: 5×)' : ''} • Ív-sebzés: ${state.barricadeLevel >= 2 ? 7 * (state.barricadeLevel - 1) : 0}`,
               btnText: state.barricadeLevel >= 4 ? 'MAX SZINT' : `SZINTLÉPÉS (${barUpgradeCost} Cr)`,
               disabled: state.barricadeLevel >= 4 || state.coins < barUpgradeCost,
               onClick: () => {
@@ -8503,7 +8709,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             {
               title: '🔧 Roncs Javítás (+50% HP)',
               desc: 'Gyors hegesztés és energiarács-visszatöltés a megrongálódott roncson.',
-              stats: `Jelenlegi: ${Math.ceil(state.barricadeHp)} / ${state.barricadeMaxHp}`,
+              stats: `Jelenlegi: ${Math.ceil(state.barricadeHp * barMult())} / ${state.barricadeMaxHp * barMult()}`,
               btnText: `JAVÍTÁS (${repairCost} Cr)`,
               disabled: state.coins < repairCost || state.barricadeHp >= state.barricadeMaxHp,
               onClick: () => {
@@ -9309,7 +9515,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
