@@ -293,6 +293,19 @@ DECOR = {
                          scale=0.6),
 }
 
+# v22.3: a klasszikus űrhajós kapu darabjai – saját rajz (tools/build_gate.py), RGBA, háttér-eltávolítás nélkül
+# height: az atlaszban tárolt magasság (forráspixel → kicsinyítve); a játék HD.scaled-del méretezi
+GATE = {
+    'pillar': dict(src='gate_pillar.png', height=520),
+    'header': dict(src='gate_header.png', height=104),
+    'sill': dict(src='gate_sill.png', height=80),
+    'wing_top': dict(src='gate_wing_top.png', height=260),
+    'wing_bot': dict(src='gate_wing_bot.png', height=260),
+    'cylinder': dict(src='gate_cylinder.png', height=200),
+    'lever_base': dict(src='gate_lever_base.png', height=104),
+    'lever_rod': dict(src='gate_lever_rod.png', height=120),
+}
+
 CONFIG = {
     'quality': QUALITY,
     'scale': 1.0,
@@ -310,4 +323,5 @@ CONFIG = {
     'bg': BG,
     'bg_width': 1280,
     'decor': DECOR,
+    'gate': GATE,
 }

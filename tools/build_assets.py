@@ -667,7 +667,7 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
         return ref
 
     manifest = {'monsters': {}, 'hero': {}, 'weapons': {}, 'turrets': {}, 'traps': {},
-                'wreck': {}, 'bg': {}, 'decor': []}
+                'wreck': {}, 'bg': {}, 'decor': [], 'gate': {}}
     radius = cfg.get('radius') or _sizes_from_index()
 
     # --- szörnyek
@@ -795,6 +795,16 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
             manifest['decor'].append({'set': dset, 'i': i, 'r': r, 'w': t.size[0], 'h': t.size[1]})
         previews.append(('decor ' + dset, imgs, []))
     log('dekor kész')
+
+    # --- v22.3: kapu-darabok (saját RGBA rajzok, csak méretezés)
+    for key, spec in cfg.get('gate', {}).items():
+        im = Image.open(os.path.join(src_dir, spec['src'])).convert('RGBA')
+        hh = spec.get('height', im.size[1]) * scale
+        im = _resize(im, im.size[0] * hh / im.size[1], hh)
+        r = put(im)
+        manifest['gate'][key] = {'frames': {'main': [r]}, 'w': im.size[0], 'h': im.size[1]}
+        previews.append(('gate ' + key, [im], []))
+    log('kapu kész')
 
     # --- atlaszok
     atl_imgs, rects = packer.pack()

@@ -265,7 +265,7 @@ async function run(browser, prof) {
   });
   await step('csapda limit: a 7. lerakás false', async () => {
     const r = await S(() => { const c = window.__c1k, s = c.state; s.coins = 5000; const bx = c.getBarricadeX(), y0 = s.height * 0.2 + 40, y1 = c.floorBotY() - 30, res = [];
-      const spots = [[bx + 40, y0], [bx + 40, y1], [bx + 160, y0], [bx + 160, y1], [bx + 250, y1], [bx + 250, y0]];
+      const spots = [[bx + 35, y0], [bx + 145, y1], [bx + 190, y0], [bx + 235, y1], [bx + 280, y1], [bx + 325, y0]]; // egysávos: csak x számít
       for (const [x, y] of spots) res.push(c.placeTrap('spike', x, y)); return { res, n: s.traps.length }; });
     return { ok: r.n === 6 && r.res.slice(0, 5).every(Boolean) && r.res[5] === false, info: `eredmények ${r.res.join(',')}, ${r.n} csapda` };
   });
