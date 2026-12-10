@@ -185,6 +185,26 @@ await step('menedék képei HD/LOW hiba nélkül (v29.1)', async () => {
   await S(() => { window.__c1k.setQuality('auto'); window.__c1k.exitShelter(); }); await sleep(400);
   return { ok: true, info: 'képek: exp_shelter_hd.png, exp_shelter_low.png' };
 });
+await step('ostrom: HP fogy, szünet/bolt megállítja, kilépéskor kint várnak (v29.1)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    o.rates = [c.siegeRate(30, 1), c.siegeRate(200, 1), c.siegeRate(400, 2)];
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp;
+    const G = c.gateGeom(); for (let k = 0; k < 3; k++) { const e = c.spawnEnemy('swarmer'); e.x = G.x1 + 60 + k * 30; }
+    s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; c.doShelterAction();
+    o.n0 = s.siege && s.siege.n;
+    const hp0 = s.barricadeHp; for (let k = 0; k < 60; k++) c.siegeTick(1);
+    o.hpDrop = s.barricadeHp < hp0; o.capOk = s.siege.n <= 10 + 2 * s.siege.z;
+    await wait(350); const mon = document.getElementById('gate-mon'); o.monVis = !!mon && getComputedStyle(mon).display !== 'none' && /KINT/.test(mon.textContent);
+    const hp1 = s.barricadeHp, n1 = s.siege.n; c.setPause(true); await wait(1500); o.pauseHold = s.barricadeHp === hp1 && s.siege.n === n1; c.setPause(false);
+    const nOut = Math.min(s.siege.n, 10 + 2 * s.siege.z); c.exitShelter();
+    o.siegeNull = s.siege === null; o.outside = s.enemies.filter(e => e.hp > 0 && e.x > G.x1).length; o.nOut = nOut;
+    await wait(350); o.monHidden = getComputedStyle(mon).display === 'none';
+    for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp;
+    return o; });
+  const ok = r.rates.join() === '4,12,25' && r.n0 === 3 && r.hpDrop && r.capOk && r.monVis && r.pauseHold && r.siegeNull && r.outside === r.nOut && r.monHidden;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
