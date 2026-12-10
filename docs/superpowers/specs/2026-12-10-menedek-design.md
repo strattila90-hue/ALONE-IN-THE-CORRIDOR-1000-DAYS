@@ -1,6 +1,7 @@
 # MENEDÉK A RONCSBAN · terv (v29)
 
 > Állapot: **TERVEZET – a tulajdonos jóváhagyására vár.**
+> **Tulajdonosi döntések (2026-12-10):** (1) halál → ébredés a menedék ágyában, a hátizsák a halál helyén marad, visszaszerezhető – IGEN; (2) éhség- és szomjmérő – IGEN; (3) a hús romlása – **NEM**, a hús nem romlik; (4) a „nap” = alvások száma, csak a menedékben és a főmenüben látszik – IGEN. A kapu színe: a javaslat marad (vérvörös-rozsda szárnyak, fehér MENEDÉK felirat, borostyán lámpák), amíg a tulajdonos mást nem mond.
 > Forrás: tulajdonosi kérések (2026-12-10). A „(javaslat)” jelölésű pontokat én döntöttem el, a tulajdonos felülírhatja.
 > Felváltja: a v28.5 „csak egy kapu” és a v28.6 „nincs napjelölés” szabályt. A kapu visszajön a menedék bejárataként, és a napszám helyett a **megtett méter** a haladás mértéke.
 
@@ -100,7 +101,7 @@ MENEDÉK ──(kilépés)──▶ KAPU-képernyő ──▶ 40 m ──▶ 80 
 - **Kilépéskor** a szimuláció állapotából épül fel a KAPU-képernyő: ennyi szörny vár kint, ennyi a kapu HP-ja.
 - **Áttörés** (a kapu HP-ja 0): riadó, a menedékben a csarnok jobb széléről, a létráról bejönnek a szörnyek. Bent kell harcolni, és a bútorok sérülhetnek (javaslat: egy sérült tárgy addig nem működik, amíg meg nem javítod). Ha mindet megölted, a kapu „ÁTSZAKADT” állapotban van, és a boltban javítható, ahogy most.
 
-### 5.4 Halál (javaslat)
+### 5.4 Halál (tulajdonosi döntés)
 
 R. Voss a menedék ágyában ébred: „Kihoztak? Ki hozott ki?” – rémisztő, és nem kell magyarázni. A **hátizsák tartalma ott marad, ahol meghalt**: egy „HOLTTEST” jelölő a méter-kijelzőn, és ha legközelebb odaérsz, visszaszerezheted. A Cr és a fejlesztések megmaradnak. A halálmozi (v27) ugyanúgy lefut.
 
@@ -157,7 +158,7 @@ R. Voss a menedék ágyában ébred: „Kihoztak? Ki hozott ki?” – rémiszt�
 | ⭐ **AGGREGÁTOR** | kézi indítás; fény + áram a generátornak, a víztartálynak, a kapu-monitornak és **a kapun lévő tornyoknak** (áram nélkül a tornyok fél erővel lőnek, javaslat). Óránként üzemanyagot fogyaszt. | hatásfok (kevesebb cella), csendesebb motor (kisebb ostromnyomás) |
 | ⭐ **HÚSGENERÁTOR** | kézzel töltöd; X kg hús → 1 ÉTEL-adag + Y l víz, idő alatt (például 20 s / adag), csak árammal | sebesség, hozam, tároló méret |
 | **VÍZTARTÁLY** | tárolja és szűri a vizet; kulacs-töltés | méret |
-| **ÉLELEM-POLC** | tárolja az adagokat; a hús nélkül romló ételt lassabban rontja | méret |
+| **ÉLELEM-POLC** | tárolja az adagokat | méret |
 | ⭐ **ÁGY** (priccs) | alvás: teljes gyógyulás + 1 nap telik (lásd 6.4); itt ébredsz halál után | jobb ágy = rövidebb alvás, bónusz |
 | **FEGYVERÁLLVÁNY** | megmutatja a megvett fegyvereket; itt lehet feltölteni a lőszert olcsóbban (javaslat) | több hely |
 | **MUNKAPAD** | a hátizsák és a páncél fejlesztése itt is megnyitható; később a kint talált tervrajzok itt nyitnak meg dolgokat (lásd 7.4) | – |
@@ -167,7 +168,7 @@ R. Voss a menedék ágyában ébred: „Kihoztak? Ki hozott ki?” – rémiszt�
 
 A bútorhelyek fixek, a katalógus a menedék új **BERENDEZÉS** fülén van (a boltban, vagy a MUNKAPADnál), Cr-ért.
 
-### 6.4 Éhség, szomj, alvás (javaslat)
+### 6.4 Éhség, szomj, alvás (tulajdonosi döntés; a számok javaslatok)
 
 - **ÉHSÉG** és **SZOMJ** mérő (0–100) a HUD-on, kicsi ikonnal a HP alatt.
   - Kint lassan fogynak: kb. 100 → 0 egy ~12 perces kiruccanás alatt (javaslat; a hátizsákban vitt adaggal és kulaccsal kint is tölthető, egy gombnyomással).
@@ -196,7 +197,7 @@ A bútorhelyek fixek, a katalógus a menedék új **BERENDEZÉS** fülén van (a
 A tulajdonos kérése: „a haladás alapú előremenetellel hogyan lehet a játékmenetet érdekessé tenni.” Az ötletek fontossági sorrendben; az 1–4. a terv része, az 5–9. választható.
 
 1. **Kockázat és jutalom a méterrel:** minden 80 m-rel nő a `zoneLevel`, vele a hús- és Cr-szorzó (`× (1 + 0,15 × zoneLevel)`, javaslat). A messzebbi hús többet ér, de a visszaút is hosszabb. Ez a játék fő döntése: „menjek még egy képernyőt, vagy forduljak vissza?”
-2. **A hús romlik** (javaslat): a hátizsákban lévő hús 6 perc után romlani kezd, a romlott hús fele annyit ér a generátorban (kijelzés: zöldülő ikon). Ez sürget visszafelé, és nem engedi a végtelen gyűjtögetést.
+2. **A hús nem romlik** (tulajdonosi döntés). A visszafordulást a megtelt hátizsák, az éhség és a szomj, valamint az erősödő ostrom sürgeti.
 3. **Jeladók és csillesín:** a 200 m-enkénti jeladók ellenőrzőpontok. A legmesszebbi aktiválthoz a KAPU-képernyőről **csillesín** visz (egy Cr-ba kerülő út, rövid átvezető jelenettel), így az új kiruccanás ott kezdődhet. Visszafelé viszont mindig futni kell (nincs csille hazafelé, javaslat), így a menekülés megmarad.
 4. **Felfedezések:**
    - **Rádiónaplók és fekete dobozok** a falakon (a meglévő `GATE_STORY` és `storyCard` méterhez kötve): a Hollow Mary története darabokban.
@@ -246,13 +247,13 @@ A tulajdonos kérése: „a haladás alapú előremenetellel hogyan lehet a ját
 | **M3** | v29.2 | hús-pickup, hátizsák (PÁNCÉL modul), aggregátor (kézi indítás, cella), húsgenerátor (kézi töltés), étel, víz, éhség/szomj mérők, alvás + nap | húst hozol, betöltöd, ételt eszel, a mérők működnek |
 | **M4** | v29.3 | BERENDEZÉS katalógus, fix bútorhelyek, fegyverállvány, munkapad, víztartály, polc, gyógyszekrény, tárolóláda, sérülés áttörésnél | bútort veszel, lerakod, működik |
 | **M5** | v29.4 | trófeaterem, bossfejek szemből, elit-trófeák, passzív bónuszok, FÉSZEK-képernyők | megölt Leviathan feje a falon |
-| **M6** | v29.5 | jeladók + csillesín, hús-romlás, felfedezések (naplók, tervrajzok, lezárt járatok), mérföldkövek, holttest-visszaszerzés | a 7. pont 1–5. és 9. eleme működik |
+| **M6** | v29.5 | jeladók + csillesín, felfedezések (naplók, tervrajzok, lezárt járatok), mérföldkövek, holttest-visszaszerzés | a 7. pont 1., 3–5. és 9. eleme működik |
 
 Minden lépés után: `CACHE_NAME` emelés, `GAME_VERSION` emelés, AGENTS.md bejegyzés, új smoke-lépés.
 
 ## 11. Az építőre hagyott döntések
 
-- A pontos számok (képernyőhossz, ostromnyomás-görbe, hús-hozam, romlási idő, árak) – első kör a fenti javaslat, utána játékteszt alapján hangolás.
+- A pontos számok (képernyőhossz, ostromnyomás-görbe, hús-hozam, árak) – első kör a fenti javaslat, utána játékteszt alapján hangolás.
 - A menedék kódos rajzának részletei (falak, csövek, létra, fények) a meglévő stílus szerint.
 - A mentési formátum (`v: 2`) mezői és a `v: 1` átalakítás.
 - A visszaút üldözőinek száma és a sprint mértéke.
