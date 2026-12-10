@@ -192,3 +192,25 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - Acid makes the flesh drip green while the monster sags.
   - All the extras are skipped when `state.heavy`. The LOW pixel path is unchanged.
   - Debug: `__c1k.loseLimb/reactHit/wallImpact/limbCut`. Smoke step "v25".
+- v26 **bottom combat bar, muted shields, no-scroll shop, narrow gate** (owner requests):
+  - **Combat HUD:**
+    - The left shield column (`#left-action-pad`) is hidden. Its elements stay in the DOM, but GRÁNÁT `#btn-grenade` and ADRENALIN `#btn-adren` were moved, together with the shop button `#btn-open-shop`, into `#bottom-act` inside `#bottom-bar` (`v26BottomBar`). They are tall shields there. The top bar keeps only MENÜ.
+    - AUTO fire moved into the MENÜ dropdown (`#btn-menu-auto`, `syncMenuAuto`). The E key still works.
+    - Weapon switching: the bottom weapon chips and the Q key / number keys.
+    - The pills in `#ability-strip` are hidden.
+  - **Weapon chips** (`.wslot`, `stripHold`):
+    - A short tap selects the weapon.
+    - **Press and hold upgrades it** (`cheapestUp` → `applyWeaponUp`): it starts after 0.48 s and speeds up to 90 ms per step. Each step shows a floating text with the upgrade and its cost. When credits run out it says so and stops.
+    - Each chip shows the weapon level (`.lv`). A small amber arrow (`.can`) means an affordable upgrade (`syncStripBadges`).
+  - **Muted shields:** every shield uses the frame `#g-frame-m` (rust/bronze, defined in the icon sprite `<defs>`). The fills are dark rust, olive and soot (style block `#v26-ui`). The shop button is "incognito" charcoal. The ready glow is a faint warm pulse (`v26glow`). Do not bring back vivid colors.
+  - **No-scroll shop** (`#menu-modal.ns`):
+    - Layout: the tabs sit in the header row. The body is `overflow:hidden` and never scrolls.
+    - FEGYVER: a weapon tile grid (`.nsw-grid`/`.nsw-t`; `fitWeaponGrid` picks the column count) plus a detail panel (`.nsw-det`). It has 5 upgrade shields in one row (`.up-grid.ns5`, TÚLTÖLTÉS is the 5th). Buy, equip and +1 stay in `#shop-bar`.
+    - PÁNCÉL: the modules on top and the 8 tiers in a 4×2 grid (`.ns-tiers`, compact `.tier-card`; the description is in the `title`).
+    - BÁZIS: a 3-column grid.
+    - ÉPÍTÉS: 4 slots and 4 traps in a 4×2 grid. The trap count is shown on the LERAKÁS button.
+    - `fitShop()` runs after every render and on resize. It adds density classes `d1` (1-line descriptions, no tags) → `d2` (no descriptions) → `d3` (smaller shields, no icons or bars) until nothing overflows.
+    - Fonts stay ≥ 13 px (labels 12).
+  - **Narrow gate:** both `drawGateHD` and the LOW `drawGate2D` draw only the moving wings with thin guide rails, a narrow header (lamps + number) and the truss up to the ceiling. There are no side pillars or cylinders. `gateGeom()` is unchanged.
+  - **Physical contact:** monsters stop where their drawn body begins, so they no longer sink into the gate or wreck. `frontOf(e)` uses `e._front`, measured from the HD sprite's foot point in `drawEnemyHD`, and falls back to `e.hw`. It is used by `floorAI` and by the deck wall. At the wall the walk lean is off, and a blow is a short swing back and slam (`reactPose`), not a lean into the wall.
+  - Debug: `__c1k.frontOf/fitShop`. Smoke steps "v26" (bar, hold-upgrade, no-scroll shop on all 4 tabs) and "v26 … kapu" (gap ≥ 0 at the closed gate).

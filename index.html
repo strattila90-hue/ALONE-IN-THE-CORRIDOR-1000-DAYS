@@ -1502,6 +1502,147 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
   #btn-salvo.shb{bottom:92px}
 }
 </style>
+<style id="v26-ui">
+/* ===== v26 (tulajdonosi kérés): bal pajzssor nélkül, alsó harci sáv, visszafogott pajzsok, görgetés nélküli bolt ===== */
+#left-action-pad,#ability-strip{display:none !important}
+#joy-base{left:max(24px,env(safe-area-inset-left)) !important}
+#bottom-bar{gap:10px !important;align-items:flex-end !important}
+#bottom-act{display:flex;gap:6px;align-items:flex-end;pointer-events:auto;flex:0 0 auto}
+#bottom-act .ico-pad{width:58px !important;height:66px !important;min-width:0 !important;min-height:0 !important;padding:3px 4px 13px !important;display:flex !important;flex-direction:column !important;align-items:center;justify-content:center;gap:1px !important;opacity:.94;touch-action:none;-webkit-tap-highlight-color:transparent;position:relative;cursor:pointer;margin:0 !important;transform:none}
+#bottom-act .ico-pad:active,#bottom-act .ico-pad.pressed{transform:translateY(2px) scale(.94) !important}
+#bottom-act .ico-pad .pn{display:none !important}
+#bottom-act .ico-pad .ps{font:400 13px/1 "HollowMary",monospace !important;color:#d9cfbd !important}
+#bottom-act .ico-pad .pi .ic.shi{font-size:27px !important}
+#bottom-act #btn-open-shop{font-size:13px !important;border:0 !important;background:none !important;box-shadow:none !important;opacity:.82}
+#bottom-act #btn-open-shop::before,#bottom-act #btn-open-shop::after{display:none !important;content:none !important}
+#bottom-act #btn-open-shop > svg.ic{font-size:22px !important;width:22px;height:22px;opacity:.85;filter:grayscale(.6) brightness(.85)}
+#bottom-act #btn-open-shop .hb-cap{display:block !important;font:400 13px/1 "HollowMary",monospace !important;color:#9c9384 !important;letter-spacing:.06em}
+#bottom-act #btn-open-shop .badge-alert{position:absolute !important;top:-3px !important;right:-3px !important;left:auto !important;min-width:18px;height:18px;font-size:13px !important;line-height:18px;border-radius:9px;background:#6e2a22 !important;color:#e8d9c2 !important;animation:none !important;box-shadow:0 0 0 2px #0c0a09}
+/* a csempék: szint-jelvény, "fejleszthető" jel, nyomva tartás */
+.wslot{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.wslot .lv{position:absolute !important;right:3px;top:1px;left:auto !important;font:400 12px/1 "HollowMary",monospace !important;color:#a8a08f !important}
+.wslot.can .lv{color:#d8b866 !important}
+.wslot.can::after{content:'';position:absolute;right:3px;bottom:3px;border:5px solid transparent;border-bottom:6px solid #c9a24f;border-top:0;opacity:.85}
+.wslot.holding{outline:2px solid #c9a24f;outline-offset:1px;animation:v26hold .45s ease-in-out infinite alternate}
+@keyframes v26hold{to{outline-color:#f0d58a;filter:brightness(1.25)}}
+.wslot.on{background:linear-gradient(180deg,#33402f,#141a12) !important;box-shadow:inset 0 0 0 2px #6f8a62,0 0 6px rgba(120,150,100,.25) !important}
+@media (hover:none),(pointer:coarse),(max-width:899px){
+  #bottom-bar{left:max(150px,env(safe-area-inset-left)) !important;right:auto !important;transform:none !important;bottom:max(4px,env(safe-area-inset-bottom)) !important;max-width:calc(100vw - 150px - 96px)}
+  #weapon-strip{max-width:none !important;flex:1 1 auto;min-width:0;opacity:.9 !important}
+}
+@media (hover:none),(pointer:coarse),(max-width:899px){#story-line{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px) !important}}
+@media (max-height:500px){#bottom-act .ico-pad{width:52px !important;height:60px !important;padding-bottom:12px !important}#bottom-act .ico-pad .pi .ic.shi{font-size:24px !important}}
+/* ---- visszafogott, a háttérhez illő pajzsok (rozsda, olajzöld, korom – nem élénk) ---- */
+.shb{--fr:url(#g-frame-m) !important;--in:#93a690 !important}
+.shb > .shb-bg{filter:drop-shadow(0 3px 0 rgba(0,0,0,.75)) drop-shadow(0 0 5px var(--gl,transparent)) !important}
+.shb-bg .i{stroke-opacity:.18 !important}
+#bottom-act #btn-grenade.shb{--c1:#3a3f30 !important;--c2:#14160f !important;--gl:transparent !important}
+#bottom-act #btn-adren.shb{--c1:#4a4130 !important;--c2:#18140d !important;--gl:transparent !important}
+#bottom-act #btn-open-shop.shb{--c1:#2b2a28 !important;--c2:#0e0d0c !important;--gl:transparent !important;--fr:#46423c !important;--in:#5e5a53 !important}
+#btn-grenade.shb.ready,#btn-adren.shb.ready,#btn-salvo.shb.ready{animation:v26glow 1.4s ease-in-out infinite !important}
+@keyframes v26glow{50%{--gl:rgba(201,170,110,.5)}}
+#btn-build.shb{--c1:#4a3a27 !important;--c2:#18120b !important;--gl:transparent !important}
+#btn-build.shb.active{--c1:#344a35 !important;--c2:#0f1a10 !important;--gl:rgba(120,160,110,.3) !important}
+#btn-salvo.shb{--c1:#302d2a !important;--c2:#100f0e !important}
+#btn-salvo.shb.ready{--c1:#55291f !important;--c2:#1c0b08 !important}
+#btn-salvo.shb.busy{--c1:#4f3d22 !important;--c2:#18110a !important}
+#menu-modal .tab-btn.shb{--c1:#2a221d !important;--c2:#0f0c0a !important;--gl:transparent !important}
+#menu-modal .tab-btn.shb.active{--c1:#55271f !important;--c2:#1b0a08 !important;--in:#cbb0a2 !important;--gl:rgba(140,60,45,.28) !important}
+#menu-modal .up-btn.shb{--c1:#3c2c25 !important;--c2:#130d0b !important;--gl:transparent !important}
+#menu-modal .up-btn.shb.quick:not(:disabled){--c1:#57452a !important;--c2:#1b150c !important}
+#menu-modal .up-btn.shb.ovr:not(:disabled){--c1:#3a3242 !important;--c2:#120f16 !important;--in:#a99bb5 !important}
+#menu-modal .up-btn.shb.max{--c1:#4a3f26 !important;--c2:#161209 !important;--fr:url(#g-frame-gm) !important;--in:#cbb98a !important}
+#menu-modal .up-btn.shb:disabled:not(.max){--c1:#24201d !important;--c2:#0e0b0a !important;--fr:#4d4741 !important}
+/* ---- bolt: egy képernyő, görgetés nélkül ---- */
+#menu-modal.ns .modal-card{width:calc(98vw / var(--ui,1)) !important;max-width:none !important;height:calc(96vh / var(--ui,1)) !important;max-height:none !important;display:flex !important;flex-direction:column !important;overflow:hidden !important}
+#menu-modal.ns .modal-top{display:flex !important;align-items:center !important;gap:8px !important;padding:6px 10px 8px !important;flex:0 0 auto;flex-wrap:nowrap !important}
+#menu-modal.ns .modal-top .modal-title{display:none}
+#menu-modal.ns .modal-top .tab-bar{display:flex !important;gap:6px !important;padding:0 !important;margin:0 !important;background:none !important;border:0 !important;flex:1 1 auto;min-width:0;justify-content:center;overflow:visible}
+#menu-modal.ns .modal-top .tab-btn.shb{min-height:48px !important;padding:4px 12px 13px !important;font-size:13px !important;flex:0 1 auto;min-width:0}
+#menu-modal.ns #btn-onehand{margin:0 !important}
+#menu-modal.ns #modal-items{flex:1 1 auto !important;min-height:0 !important;height:auto !important;overflow:hidden !important;touch-action:manipulation !important;padding:10px 10px 8px !important;display:grid !important;gap:8px !important;align-items:stretch !important;align-content:stretch !important}
+#menu-modal.ns #modal-items .shop-item{min-height:0 !important;min-width:0;overflow:hidden !important;margin:0 !important;display:flex !important;flex-direction:column !important;gap:4px;padding:8px 10px !important;height:auto}
+#menu-modal.ns #modal-items .shop-item > div:first-child{flex:0 0 auto}
+#menu-modal.ns .up-btn .ul{display:block;transform:scaleX(.84);transform-origin:center;overflow:visible !important;text-overflow:clip !important;white-space:nowrap}
+#menu-modal.ns .up-btn.shb .uc{white-space:nowrap}
+#menu-modal.ns #modal-items .item-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:2px 0 !important}
+#menu-modal.ns #modal-items .item-actions{margin-top:auto !important}
+#menu-modal.ns #modal-items .up-grid{display:grid !important;gap:5px !important;margin-top:auto !important}
+/* fegyverek: csemperács + részletek */
+#menu-modal.ns #modal-items.ns-w{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) !important;grid-template-rows:minmax(0,1fr) !important}
+.nsw-grid{display:grid;gap:5px;min-height:0;min-width:0;height:100%}
+.nsw-t{position:relative;border-radius:10px;background:#140f0c;border:1px solid #33261e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:0;overflow:hidden;cursor:pointer;padding:2px}
+.nsw-t canvas{width:90%;height:auto;max-height:calc(100% - 15px);min-height:0}
+.nsw-t .k{font:400 12px/1 "HollowMary",monospace;color:#8f8473;white-space:nowrap}
+.nsw-t:not(.owned) canvas{filter:grayscale(.6) brightness(.6)}
+.nsw-t.owned{background:#1d1713;border-color:#4a3a2c}.nsw-t.owned .k{color:#d3c5aa}
+.nsw-t.can .k{color:#cda856}
+.nsw-t.master{border-color:#7a6440}.nsw-t.legend{border-color:#b39556}
+.nsw-t.eq{border-color:#6a8660;box-shadow:inset 0 0 0 1px #3e5438}
+.nsw-t.sel{border-color:#c79a52;box-shadow:inset 0 0 0 2px #c79a52,0 0 8px rgba(199,154,82,.3)}
+.nsw-det{min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.nsw-det .shop-item{flex:1 1 auto}
+#menu-modal.ns .ns-w .item-actions{display:none !important}
+#menu-modal.ns .ns-w .sbar{margin:1px 0 !important}
+#menu-modal.ns .up-grid.ns5{grid-template-columns:repeat(5,minmax(0,1fr)) !important}
+#menu-modal.ns .up-grid.ns5 .up-btn{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;text-align:center !important;gap:2px !important;min-width:0}
+#menu-modal.ns .up-grid.ns5 .up-btn .ul{font-size:13px !important;letter-spacing:0 !important;max-width:100%}
+#menu-modal.ns .up-grid.ns5 .up-btn .pips{width:76%;height:5px}
+#menu-modal.ns .up-grid.ns5 .up-btn .ulv{display:none}
+#menu-modal.ns .up-btn.shb{min-height:72px !important;padding:6px 4px 22px !important}
+#menu-modal.ns .up-btn.shb .uc{bottom:5px !important;font-size:13px !important}
+#menu-modal.ns .up-btn .ui .ic.shi{font-size:26px !important}
+/* páncél: modulok felül, a 8 fokozat egy rácsban */
+#menu-modal.ns #modal-items.ns-a{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:auto minmax(0,1fr) !important}
+#menu-modal.ns .mods-card .up-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+.ns-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;min-height:0}
+#menu-modal.ns .tier-card{padding:6px !important;gap:2px !important}
+#menu-modal.ns .tier-card .item-desc{display:none !important}
+#menu-modal.ns .tier-card .wcard-top{display:flex;align-items:center;gap:4px}
+#menu-modal.ns .tier-card .armor-ico{width:28px;height:28px;flex:0 0 auto}
+#menu-modal.ns .tier-card .item-name{font-size:13px !important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#menu-modal.ns .tier-card .item-stats{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu-modal.ns .tier-card .item-stats{font-size:13px !important;line-height:1.2}
+#menu-modal.ns .tier-card .buy-btn{min-height:28px !important;padding:2px 4px !important;font-size:13px !important;width:100%}
+#menu-modal.ns .tier-card > div:first-child{display:grid !important;grid-template-columns:30px minmax(0,1fr);column-gap:6px;row-gap:1px;align-items:center}
+#menu-modal.ns .tier-card .wcard-top{display:contents !important}
+#menu-modal.ns .tier-card .armor-ico{grid-row:1 / span 2;width:30px !important;height:30px !important;margin:0 !important}
+#menu-modal.ns .tier-card .item-name,#menu-modal.ns .tier-card .item-stats{grid-column:2;margin:0 !important}
+/* bázis: 3 oszlop */
+#menu-modal.ns #modal-items.ns-b{grid-template-columns:repeat(3,minmax(0,1fr)) !important;grid-auto-rows:minmax(0,1fr) !important}
+#menu-modal.ns .ns-b .item-desc{-webkit-line-clamp:3}
+#menu-modal.ns .ns-b .buy-btn{width:100%;min-height:38px !important}
+/* építés: 4 hely + 4 csapda, 4 oszlop × 2 sor */
+#menu-modal.ns #modal-items.ns-c{grid-template-columns:repeat(4,minmax(0,1fr)) !important;grid-template-rows:repeat(2,minmax(0,1fr)) !important}
+#menu-modal.ns .ns-c .up-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+#menu-modal.ns .ns-c .up-btn.shb{min-height:54px !important;padding:4px 3px 19px !important}
+#menu-modal.ns .ns-c .up-btn{display:flex !important;flex-direction:column !important;align-items:center !important;text-align:center !important;gap:1px !important;min-width:0}
+#menu-modal.ns .ns-c .up-btn .ui .ic.shi{font-size:20px !important}
+#menu-modal.ns .ns-c .up-btn .ul{font-size:13px !important;letter-spacing:0 !important;max-width:100%}
+#menu-modal.ns .ns-c .up-btn .ulv{display:none}
+#menu-modal.ns .ns-c .item-desc{-webkit-line-clamp:2}
+/* tömörítési fokozatok (fitShop): rövidebb leírás → nincs leírás → kisebb gombok */
+#menu-modal.ns #modal-items.d1 .item-desc{-webkit-line-clamp:1 !important}
+#menu-modal.ns #modal-items.d1 .wtags{display:none !important}
+#menu-modal.ns #modal-items.d2 .item-desc{display:none !important}
+#menu-modal.ns #modal-items.d2 .item-stats{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu-modal.ns #modal-items.d3 .up-btn.shb{min-height:50px !important;padding:3px 3px 17px !important}
+#menu-modal.ns #modal-items.d3 .up-btn .ui{display:none !important}
+#menu-modal.ns #modal-items.d3 .pips{display:none !important}
+#menu-modal.ns #modal-items.d3 .sbar{font-size:13px !important;line-height:1.05}
+@media (max-height:500px){
+  #menu-modal.ns .modal-card{width:100vw !important;height:100vh !important;border-radius:0 !important;width:calc(100vw / var(--ui,1)) !important;height:calc(100vh / var(--ui,1)) !important}
+  #menu-modal.ns .modal-top{padding:4px 8px 6px !important}
+  #menu-modal.ns .modal-top .tab-btn.shb{min-height:44px !important;padding:3px 10px 12px !important}
+  #menu-modal.ns .modal-top .tab-btn .ti .ic.shi{font-size:22px !important}
+  #menu-modal.ns #modal-items{padding:6px 8px 4px !important;gap:6px !important}
+}
+@media (max-width:700px){#menu-modal.ns .modal-top .tab-btn .ti{display:none}}
+/* egykezes mód: a fejléc (fülek) és a sáv alul */
+#menu-modal.ns.onehand .modal-top{order:3}
+#menu-modal.ns.onehand #modal-items{order:2}
+</style>
+
 </head>
 <body>
   <!-- v17: saját rajzolt ikonok (SVG sprite, offline). Használat: <svg class="ic"><use href="#i-név"/></svg> -->
@@ -1536,7 +1677,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
     <symbol id="i-phone" viewBox="0 0 48 48"><rect x="11" y="3" width="26" height="42" rx="5" fill="#475569"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke-width="7"/><path d="M24 11v18M16.5 22l7.5 8 7.5-8" fill="none" stroke="#4ade80" stroke-width="3.5"/></symbol>
     <symbol id="i-zin" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M20 12v16M12 20h16" fill="none" stroke-width="4"/></symbol>
     <symbol id="i-zout" viewBox="0 0 48 48"><path d="M31 31l12 12" fill="none" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="#bae6fd"/><path d="M12 20h16" fill="none" stroke-width="4"/></symbol>
-    <defs><linearGradient id="g-frame" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#be123c"/></linearGradient><linearGradient id="g-frame-gold" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></linearGradient><linearGradient id="g-shb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".38" stop-color="#fff" stop-opacity=".04"/><stop offset=".39" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+    <defs><linearGradient id="g-frame" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#be123c"/></linearGradient><linearGradient id="g-frame-m" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a99b80"/><stop offset=".5" stop-color="#6e5b46"/><stop offset="1" stop-color="#3e2c25"/></linearGradient><linearGradient id="g-frame-gm" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6c79c"/><stop offset=".5" stop-color="#a38a52"/><stop offset="1" stop-color="#584627"/></linearGradient><linearGradient id="g-frame-gold" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></linearGradient><linearGradient id="g-shb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".38" stop-color="#fff" stop-opacity=".04"/><stop offset=".39" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
     <symbol id="i-frame" viewBox="0 0 48 48"><path d="M24 2.6 L43 9.2 V23 C43 35 35 42.6 24 46 C13 42.6 5 35 5 23 V9.2 Z" fill="#160d0a" fill-opacity=".72" stroke="url(#g-frame)" stroke-width="3.6" stroke-linejoin="round"/><path d="M24 7.4 L38.8 12.6 V23 C38.8 32 33.4 38 24 41.4" fill="none" stroke="#5dff8f" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/></symbol>
     <symbol id="i-sh-rate" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M28 4 L10 28 H22 L17 45 L38 19 H26 L32 4 Z" fill="#f4efe4"/><path d="M27 10 L17 25 H25" fill="none" stroke="#f59e0b" stroke-width="3.2"/></g></symbol>
     <symbol id="i-sh-dmg" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 3 L28.5 15 L41 11 L34 21.5 L45 27 L32.5 30 L35 43 L24 35.5 L13 43 L15.5 30 L3 27 L14 21.5 L7 11 L19.5 15 Z" fill="#f4efe4"/><circle cx="24" cy="24" r="6.5" fill="#ef4444"/></g></symbol>
@@ -1727,6 +1868,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           <div class="menu-stack">
             <button class="hbtn primary" id="btn-resume" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>FOLYTATÁS</button>
             <button class="hbtn" id="btn-pause-armory" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gun"/></svg>FEGYVERTÁR</button>
+            <button class="hbtn" id="btn-menu-auto" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sh-auto"/></svg><span>AUTO-TŰZ: KI</span></button>
             <button class="hbtn" id="btn-menu-audio" type="button"><svg class="ic" aria-hidden="true"><use href="#i-snd-on"/></svg><span>HANG: BE</span></button>
             <button class="hbtn" data-pview="pv-settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>BEÁLLÍTÁSOK</button>
             <div class="dd-row"><button class="hbtn" id="btn-ui-minus" type="button" aria-label="Kisebb kezelőfelület"><svg class="ic" aria-hidden="true"><use href="#i-zout"/></svg>MÉRET</button><button class="hbtn" id="btn-ui-plus" type="button" aria-label="Nagyobb kezelőfelület"><svg class="ic" aria-hidden="true"><use href="#i-zin"/></svg>MÉRET</button></div>
@@ -1856,7 +1998,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v25.0';
+      const GAME_VERSION = 'v26.0';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -4212,9 +4354,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         else state.restT = 0;
       }
       // a raj a padlón (kapus napokon): a katona felé, a zárt kapun dörömböl
+      // v26: a falhoz/kapuhoz a kirajzolt test eleje ér (nem a kisebb ütközési félszélesség) – nem lóg bele
+      function frontOf(e) { return Math.max(e.hw, (e._front || 0) * 0.96); }
       function floorAI(e, dt) {
         const pl = state.player, G = gateGeom(), sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1) * (e.frenzy > 0 ? 1.7 : 1) * (e.enraged ? 1.35 : 1);
-        const wall = state.gate > 0 && doorBlocked() && e.x >= G.x1 - 4, stopX = G.x1 + e.hw + 2;
+        const wall = state.gate > 0 && doorBlocked() && e.x >= G.x1 - 4, stopX = G.x1 + frontOf(e) + 2;
         e.y = clampEnemyY(e, e.y);
         if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
         if (wall && e.x <= stopX + 1) { // dörömböl a kapun
@@ -4469,7 +4613,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const M = HD.ready && HD_DATA.m.gate; if (!M || !M.pillar) return false;
         const G = gateGeom(), { gx, fw, x0, x1, top, foot, H } = G, S = HD.scale, t = state.time, K = '#040506';
         const r = state.barricadeMaxHp > 0 ? Math.max(0, state.barricadeHp / state.barricadeMaxHp) : 0, lvl = state.barricadeLevel || 1, o = state.door || 0;
-        const pw = 30, P0 = x0 - pw, P1 = x1, hx0 = P0 - 16, hx1 = P1 + pw + 16, HW = hx1 - hx0, hdr = HW * M.header.h / M.header.w;
+        // v26 (tulajdonosi kérés): keskeny kapu – csak a mozgó szárny és a felső tartó, oldalsó pillérek/hengerek nélkül
+        const pw = 8, P0 = x0 - 4, P1 = x1 - 4, hx0 = x0 - 9, hx1 = x1 + 9, HW = hx1 - hx0, hdr = Math.max(32, HW * M.header.h / M.header.w);
         const im = (k, hh) => HD.scaled('gate', k, 'main', 0, hh * S);
         const put = (k, x, y, w, hh) => { const i = im(k, hh); if (i) ctx.drawImage(i, x, y, w, hh); };
         // v22.3: felső kapcsolat a mennyezettel – rácsos tartóakna (ismételt szakaszok) + talpperem + mennyezeti fő gerenda
@@ -4498,23 +4643,17 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (r < 0.4 && Math.sin(t * 9) > 0.5) { ctx.fillStyle = '#ffe14a'; ctx.fillRect(x1 + (Math.random() - 0.5) * 8, top + Math.random() * H, 2, 2); if (!state.heavy && Math.random() < 0.2) addLight(x1, top + H / 2, 40, 0.1); }
         if (state.barricadeZapTimer > 0) { ctx.fillStyle = 'rgba(255,200,80,.3)'; ctx.fillRect(x1 - 3, top, 5, H); }
         // pillérek + hidraulikus hengerek (a dugattyúrúd záráskor kitolódik)
-        for (const [px, side] of [[P0, -1], [P1, 1]]) {
-          put('pillar', px, top, pw, H);
-          const cx = side < 0 ? px - 13 : px + pw + 1, cl = H * 0.42, ext = (H / 2 - 14) * (1 - o) * 0.4;
-          ctx.fillStyle = K; ctx.fillRect(cx + 4, top + cl - 2, 5, ext + 4); ctx.fillRect(cx + 4, foot - cl - ext - 2, 5, ext + 4);
-          ctx.fillStyle = '#d7dee2'; ctx.fillRect(cx + 5, top + cl - 2, 3, ext + 2); ctx.fillRect(cx + 5, foot - cl - ext, 3, ext + 2);
-          put('cylinder', cx, top + 2, 13, cl); put('cylinder', cx, foot - cl - 2, 13, cl);
-        }
+        // vezetősínek a szárny két szélén (a régi széles pillérek helyett)
+        for (const px of [x0 - 3, x1 - 1]) { ctx.fillStyle = K; ctx.fillRect(px - 1, top, 6, H); ctx.fillStyle = '#5a656b'; ctx.fillRect(px, top, 4, H); ctx.fillStyle = '#9aa6ac'; ctx.fillRect(px, top, 1.2, H); }
         // fejrész + küszöb (a küszöb a víz vonaláig, alatta sötét tartó)
         put('header', hx0, top - hdr, HW, hdr);
         const sh = HW * M.sill.h / M.sill.w; put('sill', hx0, foot - 2, HW, sh);
         const fb = floorBotY(); if (foot - 2 + sh < fb) { ctx.fillStyle = '#0a0d0e'; ctx.fillRect(hx0 + 4, foot - 2 + sh, HW - 8, fb - foot - sh + 2); }
         // jelzőlámpák a foglalatokban (zöld = nyitva, villogó piros = záródik, piros = zárva, borostyán = nyílik) + a kapu száma
         const lc = o > 0.97 ? '#30ff8a' : (state.doorTarget === 0 && o > 0 ? (Math.sin(t * 14) > 0 ? '#ff3030' : '#3a0606') : (o < 0.03 ? '#ff3030' : '#ffb020'));
-        for (const lx of [hx0 + HW * 0.12, hx0 + HW * 0.88]) { ctx.fillStyle = lc; ctx.fillRect(lx - HW * 0.045, top - hdr + hdr * 0.22, HW * 0.09, hdr * 0.16); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(lx - HW * 0.045, top - hdr + hdr * 0.22, HW * 0.09, 1.2); }
-        if (!state.heavy && Math.random() < 0.3) addLight(gx, top - hdr + hdr * 0.3, 36, 0.12);
-        ctx.fillStyle = 'rgba(232,180,40,.95)'; ctx.font = `700 ${Math.round(hdr * 0.24)}px "HollowMary", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(gateNumText(), gx, top - hdr + hdr * 0.31);
+        for (const lx of [hx0 + HW * 0.12, hx0 + HW * 0.88]) { ctx.fillStyle = lc; ctx.fillRect(lx - HW * 0.05, top - hdr + hdr * 0.22, HW * 0.1, hdr * 0.16); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(lx - HW * 0.045, top - hdr + hdr * 0.22, HW * 0.09, 1.2); }
+        ctx.fillStyle = 'rgba(232,180,40,.95)'; ctx.font = `700 ${Math.max(11, Math.round(hdr * 0.3))}px "HollowMary", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(gateNumText(), gx, top - hdr + hdr * 0.62);
         // a kar: talapzat + forgó rúd piros gombbal (nyitva hátra, zárva előre dől)
         const lx = G.leverX, ang = state.doorTarget === 1 ? -0.85 : 0.6, bh = 44, bw = bh * M.lever_base.w / M.lever_base.h, rl = 50, rw = rl * M.lever_rod.w / M.lever_rod.h;
         ctx.save(); ctx.translate(lx, foot - bh + 2); ctx.rotate(ang);
@@ -4533,11 +4672,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (hdMode && drawGateHD()) return;
         const G = gateGeom(), { gx, fw, x0, x1, top, foot, H } = G, K = '#040506', t = state.time, h = state.height;
         const r = state.barricadeMaxHp > 0 ? Math.max(0, state.barricadeHp / state.barricadeMaxHp) : 0, lvl = state.barricadeLevel || 1, o = state.door || 0;
-        const pw = 30, P0 = x0 - pw, P1 = x1, hdr = 46, hx0 = P0 - 16, hx1 = P1 + pw + 16;
+        const pw = 8, P0 = x0 - 4, P1 = x1 - 4, hdr = 34, hx0 = x0 - 9, hx1 = x1 + 9; // v26: keskeny kapu
         const steel = (xa, xb) => { const g = ctx.createLinearGradient(xa, 0, xb, 0); g.addColorStop(0, '#1b2023'); g.addColorStop(0.45, '#48535a'); g.addColorStop(1, '#171b1d'); return g; };
         // mennyezeti tartó a fejrész fölött (sötét sziluett, peremfénnyel)
         { // v22.3: felső kapcsolat a mennyezettel – két oszlop X-merevítéssel + mennyezeti gerenda (LOW: kódból)
-          const ax0 = P0 + 8, ax1 = P1 + pw - 8, yb = top - hdr, bay = Math.max(30, ax1 - ax0);
+          const ax0 = x0 + 2, ax1 = x1 - 2, yb = top - hdr, bay = Math.max(30, ax1 - ax0);
           ctx.strokeStyle = '#2a3236'; ctx.lineWidth = 4;
           for (let y = yb; y > -bay; y -= bay) { ctx.beginPath(); ctx.moveTo(ax0, y); ctx.lineTo(ax1, y - bay); ctx.moveTo(ax1, y); ctx.lineTo(ax0, y - bay); ctx.stroke(); ctx.fillStyle = '#3a4247'; ctx.fillRect(ax0, y - 4, ax1 - ax0, 4); }
           ctx.fillStyle = K; ctx.fillRect(ax0 - 2, -10, 12, yb + 12); ctx.fillRect(ax1 - 10, -10, 12, yb + 12);
@@ -4552,17 +4691,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         ctx.fillStyle = K; ctx.fillRect(hx0 - 3, foot - 2, hx1 - hx0 + 6, h - foot + 4);
         ctx.fillStyle = steel(hx0, hx1); ctx.fillRect(hx0, foot + 1, hx1 - hx0, h - foot);
         hazard(hx0 + 4, foot + 4, hx1 - hx0 - 8, 9, 14);
-        // pillérek + kívül a nagy hidraulikus hengerek
-        for (const [px, side] of [[P0, -1], [P1, 1]]) {
-          ctx.fillStyle = K; ctx.fillRect(px - 2, top - 2, pw + 4, H + 4);
-          ctx.fillStyle = steel(px, px + pw); ctx.fillRect(px, top, pw, H);
-          ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(px + 4, top + 8, pw - 8, H - 16);
-          for (let y = top + 8; y < foot - 6; y += 20) { ctx.fillStyle = K; ctx.fillRect(px + 3, y, 4, 4); ctx.fillRect(px + pw - 7, y, 4, 4); ctx.fillStyle = '#7b858b'; ctx.fillRect(px + 3, y, 2, 2); ctx.fillRect(px + pw - 7, y, 2, 2); }
-          const cx = side < 0 ? px - 12 : px + pw + 4, ext = (H / 2 - 14) * (1 - o); // henger: a szárny zárásakor a dugattyúrúd kitolódik
-          ctx.fillStyle = K; ctx.fillRect(cx - 1, top + 4, 10, H * 0.42); ctx.fillRect(cx - 1, foot - 4 - H * 0.42, 10, H * 0.42);
-          ctx.fillStyle = '#5a646a'; ctx.fillRect(cx + 1, top + 6, 6, H * 0.42 - 4); ctx.fillRect(cx + 1, foot - 2 - H * 0.42, 6, H * 0.42 - 4);
-          ctx.fillStyle = '#c7cfd4'; ctx.fillRect(cx + 3, top + 6 + H * 0.42 - 4, 2, ext * 0.4 + 2); ctx.fillRect(cx + 3, foot - 2 - H * 0.42 - ext * 0.4 - 2, 2, ext * 0.4 + 2);
-        }
+        for (const px of [x0 - 3, x1 - 1]) { ctx.fillStyle = K; ctx.fillRect(px - 1, top, 6, H); ctx.fillStyle = '#5a656b'; ctx.fillRect(px, top, 4, H); } // v26: vezetősínek a pillérek helyett
         // nyílás: sötét átjáró, nyitva mérgező zöld derengés
         ctx.fillStyle = '#030605'; ctx.fillRect(x0, top, fw, H);
         if (o > 0) { const gg = ctx.createLinearGradient(x0, 0, x1, 0); gg.addColorStop(0, 'rgba(60,200,110,.05)'); gg.addColorStop(1, `rgba(90,255,150,${0.25 * o})`); ctx.fillStyle = gg; ctx.fillRect(x0, top, fw, H); }
@@ -4585,10 +4714,10 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (state.barricadeZapTimer > 0) { ctx.fillStyle = 'rgba(255,200,80,.3)'; ctx.fillRect(x1 - 3, top, 5, H); }
         // jelzőlámpák a fejrészen: zöld = nyitva, villogó piros = záródik, piros = zárva, borostyán = nyílik
         const lc = o > 0.97 ? '#30ff8a' : (state.doorTarget === 0 && o > 0 ? (Math.sin(t * 14) > 0 ? '#ff3030' : '#3a0606') : (o < 0.03 ? '#ff3030' : '#ffb020'));
-        for (const lx of [hx0 + 18, hx1 - 18]) { ctx.fillStyle = K; ctx.fillRect(lx - 8, top - hdr + 8, 16, 11); ctx.fillStyle = lc; ctx.fillRect(lx - 6, top - hdr + 10, 12, 7); }
+        for (const lx of [hx0 + 10, hx1 - 10]) { ctx.fillStyle = K; ctx.fillRect(lx - 6, top - hdr + 5, 12, 8); ctx.fillStyle = lc; ctx.fillRect(lx - 4, top - hdr + 7, 8, 4); }
         if (!state.heavy && Math.random() < 0.3) addLight(gx, top - hdr + 14, 36, 0.12);
         ctx.fillStyle = 'rgba(217,162,27,.9)'; ctx.font = '700 13px "HollowMary", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(gateNumText(), gx, top - hdr + 15);
+        ctx.fillText(gateNumText(), gx, top - hdr + 21);
         // a kar: masszív talapzat, piros markolatú emelő (nyitva hátra, zárva előre dől)
         const lx = G.leverX, ang = state.doorTarget === 1 ? -0.85 : 0.6;
         ctx.fillStyle = K; ctx.fillRect(lx - 15, foot - 40, 30, 42); ctx.fillStyle = '#3a4247'; ctx.fillRect(lx - 13, foot - 38, 26, 38);
@@ -7241,7 +7370,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           e.x = Math.min(e.x, state.width + 160);
 
           const wX = barX;
-          const atWall = (e.x - e.hw) <= wX + 12;
+          const atWall = (e.x - frontOf(e)) <= wX + 12;
           const stopAtBar = barActive && e.typeKey !== 'wraith' && atWall && !e.onDeck && !(e.climb > 0);
           e.atBar = stopAtBar || e.climb > 0; // v19: a HD rajz támadó-animációja
           if (!stopAtBar) e._wall = false; // v25
@@ -7255,7 +7384,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             e.x = e.climbX; e.y = e.climbY0 + (ty - e.climbY0) * k; e.kx = 0;
             if (e.climb <= 0) { e.onDeck = true; e.y = ty; }
           } else if (stopAtBar) {
-            e.x = wX + 12 + e.hw;
+            e.x = wX + 12 + frontOf(e);
             if (!e._wall) { e._wall = true; wallImpact(e, wX + 12); } // v25
             if (e.stun <= 0) {
               e.attackCooldown -= dt;
@@ -9027,8 +9156,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const o = _rp; o.dx = 0; o.rot = 0; o.sx = 1; o.sy = 1;
         if (e.flinch > 0) { const f = Math.min(1, e.flinch / 0.14) * (e.flK || 0.5); o.rot += e.flDir * 0.2 * f; o.dx += e.flDir * 5 * f; o.sy -= 0.05 * f; o.sx += 0.03 * f; }
         if (e.bump > 0) { const p = 1 - e.bump / 0.38, sq = Math.max(0, 1 - p * 4), rb = Math.sin(Math.min(1, p * 1.6) * Math.PI) * (1 - p); o.sx -= 0.14 * sq; o.sy += 0.06 * sq; o.rot += 0.16 * rb; o.dx += 9 * rb; }
-        if (e.pound > 0) { const s = Math.sin((1 - e.pound / 0.24) * Math.PI); o.rot -= 0.2 * s; o.dx -= 7 * s; o.sy -= 0.04 * s; }
-        else if (e.atBar && !e.isBoss) o.rot -= 0.04 * Math.sin(state.time * 4 + e.seed);
+        if (e.pound > 0) { const s = Math.sin((1 - e.pound / 0.24) * Math.PI); o.rot += 0.13 * s; o.dx += 5 * s; o.sy -= 0.04 * s; } // lendület hátra, csattanás a falon
+        else if (e.atBar && !e.isBoss) o.rot += 0.03 * Math.abs(Math.sin(state.time * 4 + e.seed));
         if (e.kx) o.rot += clamp(e.kx / 900, -0.22, 0.22);
         if (e.burn > 0 && !e.isBoss) { o.rot += Math.sin(state.time * 21 + e.seed * 3) * 0.09; o.dx += Math.sin(state.time * 33 + e.seed) * 1.6; }
         if (e.stun > 0) o.dx += ((state.time * 60 + e.seed * 10) | 0) % 2 ? 1.5 : -1.5;
@@ -9126,6 +9255,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const img = e.lost ? limbCut(img0, e.typeKey, e.lost) : img0; // v25: kitépett végtag
         const k = H / M.h, W = img.width / S, flip = HD_MON_FLIP[e.typeKey] ? -1 : 1;
         const fx = M.foot[0] * k, fy = M.foot[1] * k;
+        { const fr = flip > 0 ? fx : W - fx; if (!(e._front >= fr)) e._front = fr; } // v26: a test eleje a talponttól (ütközéshez)
         const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
         const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.025;
         const tw = Math.sin(state.time * 31 + e.seed * 7) > 0.97 ? (e.seed % 2 > 1 ? -2 : 2) : 0;
@@ -9137,7 +9267,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         let alpha = Math.min(1, e.age * 2.5);
         if (e.typeKey === 'wraith') alpha *= e.lit ? 0.95 : 0.5 + 0.2 * Math.sin(state.time * 9 + e.seed);
         const pose = M.puppet && !state.heavy ? puppetPose(e, state.time) : null;
-        const lean = state.heavy || e.stun > 0 || e.isBoss ? 0 : 0.05 + 0.03 * Math.sin(e.animTimer * Math.PI * 0.5 + e.seed);
+        const lean = state.heavy || e.stun > 0 || e.isBoss || e.atBar ? 0 : 0.05 + 0.03 * Math.sin(e.animTimer * Math.PI * 0.5 + e.seed);
         const rp = state.heavy ? null : reactPose(e); // v25
         const sx = (pose ? pose.sx : 1) * (gp ? gp.sx : 1) * (rp ? rp.sx : 1), sy = (pose ? pose.sy : 1) * br * (gp ? gp.sy : 1) * (rp ? rp.sy : 1);
         ctx.save();
@@ -9334,6 +9464,39 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function setW(id, pct) { const v = Math.max(0, Math.min(100, Math.round(pct))); const k = 'w_' + id; if (hudCache[k] === v) return; hudCache[k] = v; const el = document.getElementById(id); if (el) el.style.transform = 'scaleX(' + v / 100 + ')'; }
       function setCls(id, cls, on) { const k = 'c_' + id + cls; if (hudCache[k] === on) return; hudCache[k] = on; const el = document.getElementById(id); if (el) el.classList.toggle(cls, on); }
       let stripSig = '';
+      // ===================== v26: ALSÓ HARCI SÁV =====================
+      // A fegyvercsempe rövid érintésre kézbe adja a fegyvert, NYOMVA TARTVA fejleszti (mindig a legolcsóbb következő szint, egyre gyorsabban).
+      // A csempén a fegyver szintje látszik, és egy kis nyíl jelzi, ha van rá elég kredit.
+      let stripHoldId = null, stripBadgeT = 0;
+      function syncStripBadges(force) {
+        if (!force && state.time - stripBadgeT < 0.25 && stripBadgeT <= state.time) return; stripBadgeT = state.time;
+        const el = document.getElementById('weapon-strip'); if (!el) return;
+        for (const b of el.children) {
+          const w = WEAPONS.find(x => x.id === b.dataset.wid); if (!w) continue;
+          const lvl = String(weaponLevel(wUpOf(w.id))), q = cheapestUp(w), can = !!q && state.coins >= q.c;
+          const lv = b.querySelector('.lv'); if (lv && lv.textContent !== lvl) lv.textContent = lvl;
+          if (b._can !== can) { b._can = can; b.classList.toggle('can', can); }
+          b.title = w.name + (q ? ` – nyomva tartva: +1 ${q.name} (${q.c} Cr)` : ' – minden fejlesztés kész');
+        }
+      }
+      function stripHold(b, w) {
+        let t = 0, n = 0, held = false;
+        const stop = () => { clearTimeout(t); t = 0; stripHoldId = null; n = 0; document.querySelectorAll('#weapon-strip .holding').forEach(x => x.classList.remove('holding')); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+        const step = d => { t = setTimeout(() => {
+          const q = cheapestUp(w), pl = state.player;
+          if (!q) { addFloatingText(pl.x, pl.y - 64, w.name.toUpperCase() + ': MINDEN KÉSZ', '#fde68a', 1, 13); stop(); return; }
+          if (state.coins < q.c) { addFloatingText(pl.x, pl.y - 64, `NINCS ELÉG KREDIT (${q.c} Cr)`, '#f87171', 1, 13); buzz(25); stop(); return; }
+          if (applyWeaponUp(w, q.k)) { held = true; n++; addFloatingText(pl.x + ((n % 3) - 1) * 14, pl.y - 60 - (n % 4) * 7, `+1 ${q.name}  −${q.c} Cr`, '#fde68a', 0.9, 13); buzz(8); syncStripBadges(true); }
+          step(Math.max(90, d * 0.8));
+        }, d); };
+        b.addEventListener('pointerdown', ev => {
+          if (ev.button) return; held = false; n = 0; stripHoldId = w.id; b.classList.add('holding');
+          window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop); step(480);
+        });
+        b.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') stop(); });
+        b.addEventListener('click', ev => { if (held) { held = false; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+        b.addEventListener('contextmenu', ev => ev.preventDefault());
+      }
       function buildWeaponStrip() {
         const el = document.getElementById('weapon-strip'); if (!el) return;
         el.innerHTML = '';
@@ -9343,6 +9506,9 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           b.title = w.name;
           const k = document.createElement('span'); k.className = 'k'; k.textContent = i < 9 ? String(i + 1) : (i === 9 ? '0' : ''); b.appendChild(k);
           b.appendChild(iconCanvas(w.id));
+          const lv = document.createElement('span'); lv.className = 'k lv'; b.appendChild(lv); b.dataset.wid = w.id; // v26: szint
+          if (w.id === stripHoldId) b.classList.add('holding');
+          stripHold(b, w);
           b.addEventListener('click', () => selectWeapon(w.id));
           el.appendChild(b);
           if (w.id === state.currentWeaponId) setTimeout(() => { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} }, 0);
@@ -9390,6 +9556,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         setCls('pill-adren', 'ready', aReady); setCls('btn-adren', 'ready', aReady);
         const sig = state.unlockedWeapons.join(',') + '|' + state.currentWeaponId;
         if (sig !== stripSig) { stripSig = sig; buildWeaponStrip(); }
+        syncStripBadges(); // v26
       }
 
       // v19: piros RIASZTÁS sáv – kritikus roncs, élő főellenség vagy horda-éjszaka (a legsúlyosabb látszik)
@@ -9491,7 +9658,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           card.appendChild(row); container.appendChild(card);
         });
         // csapdák: feloldás, lerakás (építési mód), lerakottak fejlesztése és javítása
-        const head = document.createElement('div'); head.className = 'trap-head'; head.textContent = `TALAJCSAPDÁK (${state.traps.length}/${TRAP_MAX} lerakva)`; container.appendChild(head);
+        // v26: a csapdák kártyái a helykártyák alatti sorban; a darabszám (x/6) a LERAKÁS gombon
         for (const tp of TRAP_TYPES) {
           const D = TRAP_DEFS[tp], un = state.unlockedTraps.has(tp), mine = state.traps.filter(t => t.type === tp);
           const card = document.createElement('div'); card.className = 'shop-item trap-card' + (un ? ' owned' : '');
@@ -9499,7 +9666,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             <div class="item-stats">Ár: ${D.cost} Cr / db • Életerő: ${isFinite(D.hp) ? D.hp : '∞'} • Szintenként ×1,5</div></div>`;
           const row = document.createElement('div'); row.className = 'up-grid';
           if (!un) row.appendChild(mkBtn(D.ico, 'FELOLDÁS', 'egyszeri', D.cost + ' Cr', state.coins < D.cost, () => { if (state.coins < D.cost || state.unlockedTraps.has(tp)) return; state.coins -= D.cost; state.unlockedTraps.add(tp); refresh(); }));
-          else row.appendChild(mkBtn(D.ico, 'LERAKÁS', 'építési mód', D.cost + ' Cr', state.coins < D.cost || state.traps.length >= TRAP_MAX, () => { closeMenu(); enterBuild(tp); }));
+          else row.appendChild(mkBtn(D.ico, 'LERAKÁS', `${state.traps.length}/${TRAP_MAX} lerakva`, D.cost + ' Cr', state.coins < D.cost || state.traps.length >= TRAP_MAX, () => { closeMenu(); enterBuild(tp); }));
           mine.forEach((t, k) => {
             const uc = trapUpCost(t), rc = Math.ceil(D.cost * 0.25), mx = t.lvl >= 3;
             row.appendChild(mkBtn('star', `#${k + 1} FEJLESZTÉS`, `${t.lvl}/3`, mx ? 'MAX' : uc + ' Cr', mx || state.coins < uc, () => { if (upgradeTrap(t)) refresh(); }, mx));
@@ -9518,25 +9685,21 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         document.getElementById('modal-coins').textContent = `${state.coins} Cr`;
         hudCache['modal-coins'] = `${state.coins} Cr`;
 
-        container.classList.toggle('wl-mode', activeTab === 'weapons');
+        container.classList.remove('wl-mode', 'ns-w', 'ns-a', 'ns-b', 'ns-c', 'd1', 'd2', 'd3');
+        container.classList.add({ weapons: 'ns-w', armor: 'ns-a', barricade: 'ns-b', build: 'ns-c' }[activeTab] || 'ns-b');
         if (activeTab === 'weapons') {
           // v20: gyors fegyverlista (bal) + a kiválasztott fegyver részletei és fejlesztései (jobb)
           const owned = ownedWeapons();
           if (!shopSel || !WEAPONS.some(w => w.id === shopSel)) shopSel = state.currentWeaponId;
-          const list = document.createElement('div'); list.className = 'wl-list';
-          const det = document.createElement('div'); det.className = 'wl-detail';
+          const list = document.createElement('div'); list.className = 'nsw-grid';
+          const det = document.createElement('div'); det.className = 'nsw-det';
           for (const w of WEAPONS) {
             const isOwned = state.unlockedWeapons.includes(w.id), eq = state.currentWeaponId === w.id, up = wUpOf(w.id), st = weaponStats(w);
-            const row = document.createElement('div');
-            row.className = 'wl-row' + (isOwned ? ' owned' : '') + (eq ? ' eq' : '') + (w.id === shopSel ? ' sel' : '') + (!isOwned && state.coins >= w.cost ? ' can' : '');
-            row.dataset.wid = w.id; row.setAttribute('role', 'button'); row.tabIndex = 0;
+            const row = document.createElement('div'); // v26: csempe – érintés = kiválasztás (vétel / felvétel / fejlesztés a lenti sávban)
+            row.className = 'nsw-t' + (isOwned ? ' owned' : '') + (eq ? ' eq' : '') + (w.id === shopSel ? ' sel' : '') + (!isOwned && state.coins >= w.cost ? ' can' : '') + (st.legend ? ' legend' : st.master ? ' master' : '');
+            row.dataset.wid = w.id; row.setAttribute('role', 'button'); row.tabIndex = 0; row.title = w.name;
             const lvl = weaponLevel(up);
-            row.innerHTML = `<canvas class="wl-cv" width="72" height="28"></canvas><div class="wl-txt"><div class="wl-name">${w.name}</div><div class="wl-sub">MK.${w.tier}${isOwned ? ` • SZINT ${lvl}${st.legend ? ' • LEGENDA' : st.master ? ' • MESTER' : ''}` : ''}</div></div>`;
-            const act = document.createElement('button'); act.type = 'button';
-            if (!isOwned) { act.className = 'wl-act buy'; act.textContent = w.cost + ' Cr'; act.disabled = state.coins < w.cost; act.addEventListener('click', ev => { ev.stopPropagation(); if (buyWeapon(w)) { shopSel = w.id; renderModalTab(); } }); }
-            else if (!eq) { act.className = 'wl-act eq'; act.textContent = 'FEL'; act.title = 'Kiválaszt'; act.addEventListener('click', ev => { ev.stopPropagation(); selectWeapon(w.id); shopSel = w.id; renderModalTab(); }); }
-            else { act.className = 'wl-act on'; act.textContent = 'AKTÍV'; act.disabled = true; }
-            row.appendChild(act);
+            row.innerHTML = `<canvas class="wl-cv" width="72" height="28"></canvas><span class="k">${isOwned ? (eq ? '\ue003 ' : '') + 'SZ ' + lvl : w.cost + ' Cr'}</span>`;
             const cv = row.querySelector('canvas');
             if (HD.ready) { const d = Math.min(2, window.devicePixelRatio || 1); cv.width = 72 * d; cv.height = 28 * d; hdGunInto(cv, w.id); } else cv.getContext('2d').drawImage(gunIcon(w.id), 12, 6);
             row.addEventListener('click', () => { shopSel = w.id; renderModalTab(); });
@@ -9584,7 +9747,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             card.querySelector('.item-actions').appendChild(btn);
             if (isOwned) {
               const row = document.createElement('div');
-              row.className = 'up-grid';
+              row.className = 'up-grid ns5';
               for (const d of UP_DEFS) {
                 const k = d.k, cost = weaponUpCost(w, k), maxed = up[k] >= d.max;
                 const b = document.createElement('button');
@@ -9595,13 +9758,20 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
                 b.addEventListener('click', () => { if (applyWeaponUp(w, k)) renderModalTab(); });
                 row.appendChild(b);
               }
+              { // v26: TÚLTÖLTÉS az ötödik gomb (a gyors +1 a lenti sávban van)
+                const ms = isMastered(up), oc = overchargeCost(w), omax = up.o >= OVR_MAX, ob = document.createElement('button');
+                ob.type = 'button'; ob.className = 'up-btn ovr' + (omax ? ' max' : '');
+                ob.title = ms ? `TÚLTÖLTÉS ${up.o}/${OVR_MAX} (szintenként +4% sebzés)` : 'Előbb MESTER fokozat kell (minden ág félig)';
+                ob.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="ul">TÚLTÖLTÉS</span>${pips(up.o, OVR_MAX)}<span class="uc">${!ms ? 'MESTER KELL' : omax ? 'MAX' : oc + ' Cr'}</span>`;
+                ob.disabled = !ms || omax || state.coins < oc;
+                ob.addEventListener('click', () => { if (applyWeaponUp(w, 'o')) renderModalTab(); });
+                row.appendChild(ob);
+              }
               card.appendChild(row);
             }
             det.appendChild(card);
-            if (isOwned) det.appendChild(quickUpCard(w));
           }
           container.append(list, det);
-          requestAnimationFrame(() => { const r = list.querySelector('.wl-row.sel'); if (r && (r.offsetTop < list.scrollTop || r.offsetTop > list.scrollTop + list.clientHeight - 40)) list.scrollTop = r.offsetTop - 60; });
         } else if (activeTab === 'armor') {
           const mods = document.createElement('div');
           mods.className = 'shop-item owned mods-card';
@@ -9618,14 +9788,15 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           }
           mods.appendChild(mrow);
           container.appendChild(mods);
+          const tiers = document.createElement('div'); tiers.className = 'ns-tiers'; container.appendChild(tiers); // v26
           for (const a of ARMOR_TIERS) {
             const unlocked = state.armorTier >= a.tier;
             const isCurrent = state.armorTier === a.tier;
             const card = document.createElement('div');
-            card.className = `shop-item ${unlocked ? 'owned' : ''} ${isCurrent ? 'equipped' : ''}`;
+            card.className = `shop-item tier-card ${unlocked ? 'owned' : ''} ${isCurrent ? 'equipped' : ''}`; card.title = a.desc;
             card.innerHTML = `
               <div>
-                <div class="wcard-top"><canvas width="34" height="34" class="armor-ico"></canvas><div class="item-name">TIER ${a.tier} // ${a.name}</div></div>
+                <div class="wcard-top"><canvas width="34" height="34" class="armor-ico"></canvas><div class="item-name">T${a.tier} ${a.name}</div></div>
                 <div class="item-desc">${a.desc}</div>
                 <div class="item-stats"> ${a.maxHp} •  ${a.maxShield} •  ${Math.round(a.speedMult * 100)}%</div>
               </div>
@@ -9653,7 +9824,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
               });
             }
             card.querySelector('.item-actions').appendChild(btn);
-            container.appendChild(card);
+            tiers.appendChild(card);
           }
         } else if (activeTab === 'build') {
           renderBuildTab(container);
@@ -9760,7 +9931,33 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
         if (keepSc) { container.scrollTop = keepSc[0]; ['.wl-list', '.wl-detail'].forEach((q, i) => { const e = container.querySelector(q); if (e) e.scrollTop = keepSc[i + 1]; }); }
         renderShopBar();
+        fitShop(); requestAnimationFrame(fitShop);
       }
+      // v26: görgetés nélküli bolt – a fegyverrács oszlopszáma a helyhez igazodik, a túlcsorduló tartalom fokozatosan tömörödik (d1 → d3)
+      function fitWeaponGrid() {
+        const g = document.querySelector('#modal-items .nsw-grid'); if (!g) return;
+        const W = g.clientWidth, H = g.clientHeight, n = g.children.length; if (!W || !H || !n) return;
+        let best = 6, bs = 0;
+        for (let c = 3; c <= 10; c++) { const r = Math.ceil(n / c), sc = Math.min(W / c / 1.45, H / r); if (sc > bs) { bs = sc; best = c; } }
+        g.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${Math.ceil(n / best)}, minmax(0, 1fr))`;
+      }
+      function fitShop() {
+        const c = document.getElementById('modal-items'); if (!c || !menuModal.classList.contains('active')) return;
+        c.classList.remove('d1', 'd2', 'd3'); fitWeaponGrid();
+        const over = () => {
+          if (c.scrollHeight > c.clientHeight + 2) return true;
+          for (const el of c.querySelectorAll('.shop-item, .nsw-det')) if (el.scrollHeight > el.clientHeight + 2) return true;
+          return false;
+        };
+        for (const d of ['d1', 'd2', 'd3']) { if (!over()) break; c.classList.add(d); }
+      }
+      window.addEventListener('resize', () => { if (menuModal.classList.contains('active')) setTimeout(fitShop, 60); });
+      // a fülek a fejlécbe kerülnek (egy sor), a cím rövid képernyőn elrejtve
+      (function v26ShopHead() {
+        menuModal.classList.add('ns');
+        const top = menuModal.querySelector('.modal-top'), tb = menuModal.querySelector('.tab-bar');
+        if (top && tb) top.insertBefore(tb, top.querySelector('.modal-title'));
+      })();
 
       // ===================== v22.2: egyszerűbb bolt – alsó gyorssáv, egykezes mód, nyomva tartott fejlesztés =====================
       // Gyorssáv (FEGYVER fül): ◀ ▶ léptetés a fegyverek közt, egy gomb a vételre / felvételre, egy nagy +1 FEJLESZTÉS (nyomva tartva ismétel).
@@ -9973,7 +10170,23 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }, { capture: true, passive: true });
       })();
       function syncAutoBtn() { const ps = document.getElementById('ps-auto'); if (ps) ps.textContent = state.autoFire ? ' BE' : ' KI'; autoBtn.classList.toggle('active', state.autoFire); }
-      function toggleAuto() { state.autoFire = !state.autoFire; syncAutoBtn(); }
+      function syncMenuAuto() {
+        const ma = document.getElementById('btn-menu-auto'); if (ma) { ma.querySelector('span').textContent = 'AUTO-TŰZ: ' + (state.autoFire ? 'BE' : 'KI'); ma.classList.toggle('on', state.autoFire); } }
+      { const ma = document.getElementById('btn-menu-auto'); if (ma) ma.addEventListener('click', () => toggleAuto()); }
+      // v26 (tulajdonosi kérés): a bal oldali pajzssor eltűnik – a GRÁNÁT, az ADRENALIN és a BOLT alulra kerül, visszafogott színnel
+      (function v26BottomBar() {
+        const bar = document.getElementById('bottom-bar'); if (!bar) return;
+        const act = document.createElement('div'); act.id = 'bottom-act';
+        for (const id of ['btn-grenade', 'btn-adren']) { const b = document.getElementById(id); if (b) act.appendChild(b); }
+        const shop = document.getElementById('btn-open-shop'); if (shop) { shop.classList.add('ico-pad'); act.appendChild(shop); }
+        bar.appendChild(act);
+        setTimeout(() => {
+          shieldify(act, '.ico-pad .pi svg.ic');
+          for (const b of act.children) shieldBtn(b, 'tall');
+          syncMenuAuto();
+        }, 0);
+      })();
+      function toggleAuto() { state.autoFire = !state.autoFire; syncAutoBtn(); syncMenuAuto(); }
       autoBtn.addEventListener('click', toggleAuto);
       for (const id of ['btn-grenade', 'pill-grenade']) { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); throwGrenade(); }); }
       { const sb = document.getElementById('btn-salvo'); if (sb) sb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fireSalvo(); syncSalvoBtn(); }); } // v20
@@ -10501,7 +10714,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, frontOf, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

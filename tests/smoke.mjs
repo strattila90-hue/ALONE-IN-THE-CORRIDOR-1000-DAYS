@@ -644,6 +644,48 @@ async function run(browser, prof) {
     await new Promise(res => setTimeout(res, 400));
     return { ok: r.lost === 3 && r.weaker && r.limp && r.cut && r.flinch && r.bump && r.dead && r.ch !== false, info: JSON.stringify(r) };
   });
+  await step('v26: alsó harci sáv (gránát/adrenalin/BOLT), nyomva tartott fegyverfejlesztés, görgetés nélküli bolt, AUTO a menüben', async () => {
+    const lay = await S(() => {
+      const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+      const bb = document.getElementById('bottom-bar');
+      return { pad: vis(document.getElementById('left-action-pad')), inBar: ['btn-grenade', 'btn-adren', 'btn-open-shop'].every(id => bb.contains(document.getElementById(id)) && vis(document.getElementById(id))), auto: !!document.getElementById('btn-menu-auto') };
+    });
+    await S(() => { const s = window.__c1k.state; s.coins += 100000; });
+    const lv = () => S(() => { const s = window.__c1k.state, u = s.wUp[s.currentWeaponId] || {}; return (u.r || 0) + (u.d || 0) + (u.h || 0) + (u.c || 0) + (u.o || 0); });
+    const l0 = await lv(); const w0 = await S(() => window.__c1k.state.currentWeaponId);
+    const chip = page.locator(`#weapon-strip .wslot[data-wid="${w0}"]`); const bx = await chip.boundingBox();
+    await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await page.mouse.down(); await page.waitForTimeout(1600); await page.mouse.up();
+    const l1 = await lv();
+    await page.click('#btn-open-shop'); await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
+    const over = [];
+    for (const t of ['weapons', 'armor', 'barricade', 'build']) {
+      await page.click(`.tab-btn[data-tab="${t}"]`); await page.waitForTimeout(250);
+      const o = await S(() => { const c = document.getElementById('modal-items'), bad = []; if (c.scrollHeight > c.clientHeight + 2) bad.push('test ' + c.scrollHeight + '/' + c.clientHeight);
+        for (const el of c.querySelectorAll('.shop-item, .nsw-det')) if (el.scrollHeight > el.clientHeight + 2) bad.push((el.className || '').slice(0, 20));
+        const r = c.getBoundingClientRect(); for (const b of c.querySelectorAll('button')) { const q = b.getBoundingClientRect(); if (q.width && (q.bottom > r.bottom + 1 || q.top < r.top - 1)) { bad.push('gomb kilóg'); break; } }
+        return bad; });
+      if (o.length) over.push(t + ': ' + o.slice(0, 2).join(','));
+    }
+    await page.click('.tab-btn[data-tab="weapons"]'); await page.click('#btn-back-game');
+    await page.waitForFunction(() => !document.getElementById('menu-modal').classList.contains('active'), null, { timeout: 3000 });
+    return { ok: !lay.pad && lay.inBar && lay.auto && l1 - l0 >= 3 && over.length === 0, info: `pajzssor ${lay.pad ? 'látszik' : 'nincs'}, alul ${lay.inBar}, nyomva 1,6 s: +${l1 - l0} szint` + (over.length ? '; túlcsordul: ' + over.join(' | ') : ', a bolt minden fülön görgetés nélkül elfér') };
+  });
+  await step('v26: zárt kapunál a szörnyek a kapu elé ütköznek, nem lógnak bele (keskeny kapu)', async () => {
+    const r = await S(() => new Promise(res => {
+      const c = window.__c1k, s = c.state, sv = { g: s.gate, d: s.door, dt: s.doorTarget, ph: s.phase, px: s.player.x };
+      for (const e of s.enemies) e.hp = 0;
+      s.gate = Math.max(1, s.gate); s.door = 0; s.doorTarget = 0; s.phase = 'defend';
+      const G = c.gateGeom(); s.player.x = G.leverX - 60;
+      const es = ['spitter', 'brute', 'hound', 'stalker'].map((k, i) => { const e = c.spawnEnemy(k); e.x = G.x1 + 50 + i * 60; e.hp = e.maxHp = 1e6; return e; });
+      setTimeout(() => {
+        const out = es.map(e => ({ k: e.typeKey, gap: Math.round(e.x - c.frontOf(e) - G.x1), bar: !!e.atBar }));
+        for (const e of es) e.hp = 0; Object.assign(s, { gate: sv.g, door: sv.d, doorTarget: sv.dt, phase: sv.ph }); s.player.x = sv.px;
+        res(out);
+      }, 4500);
+    }));
+    const ok = r.filter(x => x.bar).length >= 2 && r.every(x => x.gap >= 0);
+    return { ok, info: r.map(x => `${x.k} ${x.gap}px${x.bar ? ' (kapunál)' : ''}`).join(', ') };
+  });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;
