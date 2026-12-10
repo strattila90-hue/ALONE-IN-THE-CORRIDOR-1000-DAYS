@@ -95,6 +95,40 @@ await step('KAPU-képernyő LOW módban hiba nélkül', async () => {
   await S(() => window.__c1k.setQuality('auto')); await sleep(500);
   return { ok: true, info: 'képek: exp_home_hd.png, exp_home_low.png' };
 });
+await step('fészek: 200 m-en boss, megölése után újralátogatva nincs; wave%5 nem hoz bosst', async () => {
+  const r = await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+    s.exp = { i: 4, best: 4, nests: [], beacon: 0 }; c.expGo(1);
+    const boss = s.enemies.find(e => e.isBoss); const a = { m: c.expMeters(), boss: !!boss, adv: !!(boss && boss.adv), n: s.enemies.length };
+    if (boss) c.damageEnemy(boss, 1e9, true, {}); const nests = s.exp.nests.slice();
+    for (const e of s.enemies) e.hp = 0; c.expGo(-1); c.expGo(1); c.expGo(1);
+    const again = s.enemies.some(e => e.isBoss && e.hp > 0);
+    s.wave = 5; s.bossSpawnedForWave = 0; const t = c.pickEnemyTypeForWave();
+    return { a, nests, again, t, i: s.exp.i, nest5: c.isNest(5), nest4: c.isNest(4) }; });
+  return { ok: r.a.m === 200 && r.a.boss && r.a.adv && r.nests.includes(5) && !r.again && r.t !== 'boss' && r.nest5 && !r.nest4, info: JSON.stringify(r) };
+});
+await step('jeladó 240 m: állás 1 s → aktív, mentés v2 at=6; FOLYTATÁS oda', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+    localStorage.removeItem('c1k_save');
+    s.exp = { i: 5, best: 5, nests: [5], beacon: 0 }; c.expGo(1); for (const e of s.enemies) e.hp = 0;
+    const b = s.adv && s.adv.beacon; if (!b) return { nob: true };
+    const kill = setInterval(() => { for (const e of s.enemies) e.hp = 0; s.player.x = b.x; }, 50); await new Promise(r => setTimeout(r, 2500)); clearInterval(kill);
+    const dbg = { prog: b.prog, on: b.on, ph: s.phase, go: s.gameOver, run: s.running, dev: s.devouring, hp: s.hp, adv: !!s.adv, same: s.adv && s.adv.beacon === b, px: s.player.x };
+    const d = c.loadCheckpoint(); if (!d) return { dbg }; const real = s.coins; s.coins = 7; c.continueGame();
+    return { isB: c.isBeacon(6), on: s.exp.beacon, v: d && d.v, at: d && d.scr, i: s.exp.i, ph: s.phase, coins: s.coins === real, foes: s.enemies.filter(e => e.adv).length, px: Math.round(s.player.x), bx: b.x }; });
+  return { ok: r.isB && r.on === 6 && r.v === 2 && r.at === 6 && r.i === 6 && r.ph === 'advance' && r.coins && r.foes === 0, info: JSON.stringify(r) };
+});
+await step('migrateV1: régi v1 mentés → KAPU-képernyő, kreditek megmaradnak', async () => {
+  const r = await S(() => { const c = window.__c1k, s = c.state;
+    localStorage.setItem('c1k_save', JSON.stringify({ v: 1, wave: 7, gate: 4, biome: 0, biomeCyc: 0, coins: 999, unlockedWeapons: ['pipe_shotgun', 'smg_9mm'], currentWeaponId: 'smg_9mm', armorTier: 1, wUp: {}, aUp: {}, barricadeLevel: 2, barricadeMaxHp: 500 }));
+    c.continueGame(); const tile = document.querySelector('#btn-continue .ts');
+    return { run: s.running, home: c.homeScreen(), ph: s.phase, coins: s.coins, w: s.unlockedWeapons.length, door: s.door, tile: tile && tile.textContent }; });
+  return { ok: r.run && r.home && r.ph === 'home' && r.coins === 999 && r.w === 2 && r.door === 0 && r.tile === 'MENEDÉK', info: JSON.stringify(r) };
+});
+await step('legmesszebb-rekord: bestM a statisztikában', async () => {
+  const r = await S(() => { const c = window.__c1k, s = c.state; s.exp = { i: 30, best: 30, nests: [], beacon: 0 }; c.expGo(1); for (const e of s.enemies) e.hp = 0;
+    const st = c.loadStats(); return { bestM: st.bestM }; });
+  return { ok: r.bestM >= 1240, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
