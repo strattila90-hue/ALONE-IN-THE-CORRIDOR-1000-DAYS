@@ -269,6 +269,34 @@ await step('hús és hátizsák, éhség/szomj (v29.2)', async () => {
   const ok = r.hasRes && r.cap0 === 10 && r.add === 5 && r.m5 === 5 && r.full === 10 && r.mod && r.cap2 === 20 && r.drain && r.pauseHold && r.hungryCap && r.hud && r.kept && r.oldSave;
   return { ok, info: JSON.stringify(r) };
 });
+await step('aggregátor, generátor, evés-ivás (v29.2)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
+    const R = s.res, g = c.shelterGeom(), at = k => { s.player.x = c.shelterSpotX(k); return c.shelterAction(); };
+    R.fuel = 0; R.gen.on = false; let a = at('gen'); o.genSpot = !!a && a.k === 'gen';
+    c.genCrank(); c.genCrank(); c.genCrank(); o.noFuel = !R.gen.on && !s.shelLit;
+    R.fuel = 2; c.genCrank(); c.genCrank(); o.two = !R.gen.on; c.genCrank(); o.on = R.gen.on && s.shelLit;
+    await wait(300); o.btnShort = document.querySelector('#btn-act .ps').textContent;
+    R.meat = 6; a = at('load'); o.loadSpot = !!a && a.k === 'load' && a.ok;
+    o.loaded = c.mgLoad(10); o.mgMeat = R.mg.meat; o.packMeat = R.meat;
+    R.meals = 0; R.wat = 0; for (let k = 0; k < 25; k++) c.shelTick(1); o.meals = R.meals; o.wat = R.wat;
+    R.gen.on = false; s.shelLit = false; R.mg.meat = 3; R.mg.t = 0; for (let k = 0; k < 20; k++) c.shelTick(1); o.noPower = R.mg.meat === 3;
+    R.meat = 5; R.mg.meat = 0; at('load'); s.actBtnHeld = true; for (let k = 0; k < 10; k++) c.shelTick(0.1); s.actBtnHeld = false; const m1 = R.mg.meat; for (let k = 0; k < 10; k++) c.shelTick(0.1);
+    o.holdLoaded = m1 > 0; o.holdStops = R.mg.meat === m1;
+    R.food = 40; R.water = 50; R.meals = 2; R.wat = 3; R.fullT = 0;
+    a = at('eat'); o.eatSpot = !!a && a.k === 'eat' && a.ok; c.doShelterAction(); o.ate = R.meals === 1 && Math.round(R.food) === 80;
+    a = at('drink'); o.drinkSpot = !!a && a.k === 'drink' && a.ok; c.doShelterAction(); o.drank = R.wat === 2 && Math.round(R.water) === 80;
+    c.doShelterAction(); c.doShelterAction(); at('eat'); c.doShelterAction(); o.full = R.fullT > 0;
+    s.player.x = g.trapX; a = c.shelterAction(); o.trap = !!a && a.k === 'exit';
+    c.exitShelter(); o.offOnExit = !R.gen.on && !s.shelLit;
+    for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp;
+    return o; });
+  const ok = r.genSpot && r.noFuel && r.two && r.on && r.btnShort === 'LEÁLL' && r.loadSpot && r.loaded === 6 && r.mgMeat === 6 && r.packMeat === 0
+    && r.meals === 2 && r.wat === 4 && r.noPower && r.holdLoaded && r.holdStops && r.eatSpot && r.ate && r.drinkSpot && r.drank && r.full && r.trap && r.offOnExit;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
