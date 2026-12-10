@@ -297,6 +297,27 @@ await step('aggregátor, generátor, evés-ivás (v29.2)', async () => {
     && r.meals === 2 && r.wat === 4 && r.noPower && r.holdLoaded && r.holdStops && r.eatSpot && r.ate && r.drinkSpot && r.drank && r.full && r.trap && r.offOnExit;
   return { ok, info: JSON.stringify(r) };
 });
+await step('alvás: tiltva szörnnyel, +1 nap, gyorsított ostrom, áttörés felébreszt (v29.2)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
+    const R = s.res; s.player.x = c.shelterSpotX('sleep');
+    const m = c.spawnEnemy('swarmer'); m.x = s.width + 20; let a = c.shelterAction(); o.blocked = !!a && a.k === 'sleep' && !a.ok;
+    m.hp = 0; s.enemies.length = 0; a = c.shelterAction(); o.ok = !!a && a.k === 'sleep' && a.ok;
+    await wait(300); o.hudDay = /NAP/.test(document.getElementById('hud-wave-txt').textContent);
+    s.siege.n = 0; s.siege.acc = 0; const t0 = s.siege.t, d0 = R.day; R.food = 60; R.water = 60; s.hp = 10;
+    c.doShelterAction(); o.sleeping = !!s.sleep; await wait(3000);
+    o.day = R.day === d0 + 1; o.hp = s.hp === s.maxHp; o.food = Math.round(R.food) === 45 && Math.round(R.water) === 40; o.siegeT = s.siege.t - t0 >= 60; o.awake = !s.sleep;
+    o.saved = JSON.parse(localStorage.getItem('c1k_save')).res.day === R.day;
+    s.barricadeHp = 2; s.siege.n = 8; s.doorBroken = false; c.doShelterAction(); await wait(1600);
+    o.breachWake = s.doorBroken && !s.sleep;
+    for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.player.x = c.shelterGeom().trapX; c.exitShelter();
+    for (const e of s.enemies) e.hp = 0;
+    return o; });
+  const ok = r.blocked && r.ok && r.hudDay && r.sleeping && r.day && r.hp && r.food && r.siegeT && r.awake && r.saved && r.breachWake;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

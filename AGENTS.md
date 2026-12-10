@@ -332,3 +332,38 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - The corridor foreground layers (dust, water, fg decor) are off in the shelter (`fgLayersOn(hd)`).
   - The save keeps the gate's HP, its broken state and the siege (`gateHp`, `gateBroken`, `siege {n, z}`). FOLYTATÁS at the KAPU screen restores them and spawns `min(n, cap)` monsters outside the gate.
   - Test step "végső ellenőrzés javításai (v29.1.1)" in `tests/expedition.mjs`.
+- v29.2 **MENEDÉK – M3: meat, backpack, aggregator, meat generator, hunger/thirst, sleep** (plan `docs/superpowers/plans/2026-12-10-menedek-m3.md`), all in the "v29.2: MENEDÉK GAZDASÁG" block after the siege block:
+  - **State:** `state.res = { meat, food, water, fuel, gen{on, crank, fuelT}, mg{meat, t}, meals, wat, day, fullT }`.
+    - `resDefaults()` gives a fresh one; `resFrom()` reads it from a save (missing fields get defaults, the aggregator always starts off).
+    - It is saved in the v2 checkpoint (`res`).
+  - **Meat:** on an expedition, 30% of kills drop a `meat` pickup, `round(radius/9)` kg × (1 + 0.15·(zone − 1)); the boss drops 12 kg.
+    - It goes into the backpack (`addMeat`), whose capacity is `packCap()` = 10 + 5 × `aUp.b`.
+    - The new **Hátizsák** armor module (`ARMOR_MODS` `b`, 10 levels, icon `#i-pack`) raises it.
+    - When the pack is full the meat stays on the floor ("HÁTIZSÁK TELE").
+    - The PÁNCÉL tab shows the 5 modules in one row.
+  - **Hunger / thirst:** `needsTick` drains them only outside the shelter (`FOOD_T` 720 s, `WATER_T` 600 s); pause and the shop stop it.
+    - Food < 25: HP is capped at 80% of max.
+    - Water < 25: aim trembles (`thirsty()`) and the shield recharges at half speed.
+    - At 0: HP drains at 1.5/s, but never below 1.
+    - HUD: the fixed `#hud-needs` panel under the top bar shows `HÚS n/cap` plus a food and a water bar; it is visible only on an expedition.
+  - **Shelter spots** (`SHEL_SPOTS`, fractions of the owner's image width; the nearest one within ±38 px wins via `shelterSpot()`):
+    - húsgenerátor 0.12, aggregátor 0.56, csapóajtó 0.681, víz 0.745, priccs 0.84, készlet 0.93.
+    - `shelterAction` returns `load`, `gen`, `drink`, `sleep` or `eat`.
+    - The `#btn-act` short state follows the spot (HÚS / RÁNT / LEÁLL / ISZIK / ALSZIK / ESZIK; NINCS when the action is not possible).
+    - The nearest spot gets a pulsing ring and a label with its status (`drawShelterSpots`).
+  - **Aggregator:**
+    - `genCrank()`: 3 pulls; the 3rd starts it if `fuel > 0`. While it runs, `state.shelLit` is on (the lit image).
+    - It burns 1 cell per 150 s spent inside; using the spot again stops it, and leaving the shelter switches it off.
+    - Fuel: start with 2, max 9, and every `cell` pickup on an expedition adds +1 (the cell still gives shield and cooling).
+  - **Meat generator:**
+    - E or the shield loads 1 kg; holding it (`actHeld()`: KeyE or `state.actBtnHeld`) loads 1 kg every 0.2 s, up to 30 kg.
+    - It works only while the aggregator runs: 3 kg → 1 meal + 2 l water in 12 s (`shelTick`).
+  - **Eating and drinking:** at KÉSZLET, 1 meal gives +40 food; at VÍZ, 1 l gives +30 water. When both meters are full, JÓLLAKOTT (`fullT` 180 s) adds +10% damage in `damageEnemy`.
+  - **Sleep** (`sleepStart` / `sleepTick` / `drawSleep`): only with no monster inside.
+    - The screen goes dark for 2.2 s, and the siege runs 60 s at once.
+    - A breach wakes him at once ("FELRIADSZ!").
+    - Otherwise: full HP and shield, food −15, water −20, `res.day++`, save, banner "N. NAP".
+  - **The day:** it is shown only in the shelter HUD (`MENEDÉK • N. NAP`) and on the FOLYTATÁS tile.
+  - Debug: `__c1k.packCap/needsTick/addMeat/ARMOR_MODS/shelterSpotX/shelterSpot/sleepStart/genCrank/mgLoad/shelTick`.
+  - Tests: three new steps in `tests/expedition.mjs`; smoke step "menedék-gazdaság (v29.2)".
+  - Not yet: death → waking in the bed, backpack quick slots, the backpack drawn on the hero, the power/turret link (M4+).

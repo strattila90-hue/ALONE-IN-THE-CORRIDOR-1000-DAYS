@@ -578,6 +578,20 @@ async function run(browser, prof) {
     const ok = /\bon\b/.test(btn) && inside.shel && inside.mon && out.ph === 'home' && !out.mon;
     return { ok, info: `zsilip x ${Math.round(atLock.x)}/${Math.round(atLock.bx)}, gomb "${btn}", bent ${inside.shel} monitor ${inside.mon}, kint ${out.ph}` };
   });
+  await step('menedék-gazdaság (v29.2): 3 rántás → fény; E nyomva tartva tölti a húst; ÉTEL/VÍZ/HÚS a HUD-on', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; if (!c.inShelter()) { c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); } });
+    await sleep(1200);
+    await S(() => { const c = window.__c1k, s = c.state; s.res.fuel = 2; s.res.gen.on = false; s.res.gen.crank = 0; s.player.x = c.shelterSpotX('gen'); });
+    await sleep(150); for (let k = 0; k < 3; k++) { await page.keyboard.press('KeyE'); await sleep(150); }
+    const lit = await S(() => window.__c1k.state.shelLit);
+    await S(() => { const c = window.__c1k, s = c.state; s.res.meat = 8; s.res.mg.meat = 0; s.player.x = c.shelterSpotX('load'); });
+    await sleep(200); await page.keyboard.down('KeyE'); await sleep(1200); await page.keyboard.up('KeyE'); await sleep(300);
+    const r = await S(() => { const s = window.__c1k.state, el = document.getElementById('hud-needs'); return { mg: s.res.mg.meat, meat: s.res.meat, hud: !!el && getComputedStyle(el).display !== 'none' && /HÚS/.test(el.textContent), lbl: document.getElementById('hud-wave-txt').textContent }; });
+    await shot('menedek_v292');
+    await S(() => { const c = window.__c1k, s = c.state; s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; });
+    const ok = lit && r.mg >= 3 && r.meat + r.mg === 8 && r.hud && /NAP/.test(r.lbl);
+    return { ok, info: `fény ${lit}, gépben ${r.mg} kg, zsákban ${r.meat} kg, HUD ${r.hud}, "${r.lbl}"` };
+  });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
       const c = window.__c1k, s = c.state, res = [];
