@@ -282,3 +282,7 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - From the 2nd screen on there is no gate: `doorBlocked()` is false, the swarm comes straight at R. Voss, the wall-HP HUD panel is hidden, and the hero can walk up to 72% of the width while fighting.
   - Flow: defend → clear → advance (road events, "TOVÁBB A FOLYOSÓN") → `arriveAtGate()` (new screen, save, resupply, story card) → after 1.6 s the next day starts on its own (no slider). FOLYTATÁS from a later save does the same.
   - Smoke step "kapu nélkül (v28.5)".
+- v28.6 **no day markings, smooth progress** (owner request: "day markings are not needed, just progress"):
+  - No day number in play: the HUD day panel (`#hud-wave-txt`) is hidden, wave-start banners show only the Leviathan alert (and HORDA-ÉJSZAKA), the story line has no "N. NAP:" prefix, the story card subtitle, biome banner, FOLYTATÁS banner and continue tiles show only the biome name. `state.wave` still drives difficulty, bosses, biomes, saves and records (main-menu Napló/Rekordok and the game-over screen still show it).
+  - On gate-less screens (`state.gate > 1`) `dayCleared()` does not stop: no `clear` phase, it goes straight to `advance`, and the monsters still alive become road monsters (`e.adv`, they block the exit). The next day starts 0.15 s after the screen change.
+  - Smoke step "sima haladás (v28.6)".

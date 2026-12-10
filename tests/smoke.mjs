@@ -576,6 +576,16 @@ async function run(browser, prof) {
     const ok = a.g === g0.gate + 1 && a.ph === 'arrive' && !a.on && !a.bl && b.ph === 'defend' && b.w === g0.wave + 1 && !b.slider && !b.hpBar && !b.near && !b.set;
     return { ok, info: JSON.stringify({ a, b }) };
   });
+  await step('sima haladás (v28.6): kapu nélkül a nap vége nem állít meg (egyből előre), nincs napszám a HUD-on', async () => {
+    const r = await S(async () => { const c = window.__c1k, s = c.state, g0 = { gate: s.gate, wave: s.wave, phase: s.phase };
+      for (const e of s.enemies) e.hp = 0; s.gate = 2; s.phase = 'defend';
+      const e = c.spawnEnemy('swarmer'); e.x = s.width - 40; c.endDay(); const ph = s.phase;
+      const left = c.spawnEnemy('swarmer'); left.x = s.width - 40; // a nap végi maradék
+      s.waveKills = s.waveTargetKills; s.phase = 'defend'; c.dayCleared();
+      const out = { ph, adv: !!left.adv, hud: getComputedStyle(document.getElementById('hud-wave-txt').parentElement).display };
+      for (const x of s.enemies) x.hp = 0; s.gate = g0.gate; s.wave = g0.wave; s.phase = g0.phase; s.adv = null; return out; });
+    return { ok: r.ph === 'advance' && r.adv && r.hud === 'none', info: JSON.stringify(r) };
+  });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
       const c = window.__c1k, s = c.state, res = [];
