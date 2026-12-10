@@ -42,6 +42,8 @@ const shot = n => page.screenshot({ path: path.join(SHOT_DIR, `exp_${n}.png`) })
 await page.goto(URL_, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__c1k && window.__c1k.HD && window.__c1k.HD.ready === true, null, { timeout: 12000 });
 await S(() => { localStorage.removeItem('c1k_save'); document.getElementById('btn-start').click(); });
+// a menet-teszt nem harc-teszt: a hős életerejét feltöltjük (a betörés-lépés ezt kikapcsolja a sebzés-ellenőrzéshez)
+await sleep(300); await S(() => { const c = window.__c1k; c.__god = setInterval(() => { if (!c.__godOff && c.state.running && !c.state.devouring) c.state.hp = c.state.maxHp; }, 100); });
 await sleep(1500);
 
 // ---- STEPS ----
@@ -216,11 +218,12 @@ await step('áttörés: betörnek, létrán felmásznak, kilépés tiltva (v29.1
     s.player.x = g.doorX; let a = c.shelterAction(); o.exitBlocked = a && a.k === 'exit' && a.ok === false;
     // egy szörny a hős alatt (a hős fent áll), a többi elkábítva messze
     const [m, ...rest] = alive(); for (const e of rest) { e.stun = 99; e.x = s.width + 120; }
+    c.__godOff = true;
     s.siege.acc = -1e9; s.player.x = 150; s.player.invulnTimer = 0; m.x = 158; m.stun = 0; m.frenzy = 0; const hp0 = s.hp, x0 = m.x;
     await wait(800); o.noFloorHit = s.hp === hp0; o.toLadder = m.x > x0;
     for (let k = 0; k < 40 && (m.lvl | 0) !== 1; k++) await wait(150);
     o.up = (m.lvl | 0) === 1; o.footOk = Math.abs(m.y + m.foot - (g.upY + 32)) < 2;
-    for (const e of s.enemies) e.hp = 0; await wait(200);
+    c.__godOff = false; for (const e of s.enemies) e.hp = 0; await wait(200);
     s.player.x = g.doorX; a = c.shelterAction(); o.exitOk = a && a.k === 'exit' && a.ok === true;
     c.exitShelter(); s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp; for (const e of s.enemies) e.hp = 0;
     return o; });
