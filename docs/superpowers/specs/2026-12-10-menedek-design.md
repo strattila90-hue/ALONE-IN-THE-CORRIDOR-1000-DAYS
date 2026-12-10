@@ -1,6 +1,6 @@
 # MENEDÉK A RONCSBAN · terv (v29)
 
-> Állapot: **TERVEZET – a tulajdonos jóváhagyására vár.**
+> Állapot: **JÓVÁHAGYVA** (tulajdonos, 2026-12-10). Megvalósítási terv: `docs/superpowers/plans/2026-12-10-menedek.md`.
 > **Tulajdonosi döntések (2026-12-10):** (1) halál → ébredés a menedék ágyában, a hátizsák a halál helyén marad, visszaszerezhető – IGEN; (2) éhség- és szomjmérő – IGEN; (3) a hús romlása – **NEM**, a hús nem romlik; (4) a „nap” = alvások száma, csak a menedékben és a főmenüben látszik – IGEN. A kapu színe: a javaslat marad (vérvörös-rozsda szárnyak, fehér MENEDÉK felirat, borostyán lámpák), amíg a tulajdonos mást nem mond.
 > Forrás: tulajdonosi kérések (2026-12-10). A „(javaslat)” jelölésű pontokat én döntöttem el, a tulajdonos felülírhatja.
 > Felváltja: a v28.5 „csak egy kapu” és a v28.6 „nincs napjelölés” szabályt. A kapu visszajön a menedék bejárataként, és a napszám helyett a **megtett méter** a haladás mértéke.
