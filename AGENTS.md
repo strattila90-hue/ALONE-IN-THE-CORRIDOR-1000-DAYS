@@ -259,3 +259,8 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Fixes:** `#wave-banner` never runs off the screen (max width, wraps on phone, `<style id="v28-1">`) and moves below the boss bar while `#boss-hud` is active; the desktop key help no longer lists the removed AUTO (E) and shows FÁKLYA: T and KAPU: , / . / L.
   - **Death throes:** less red (`drawBossOverlay`: darker 0.16, red vignette only at the edges), so the hero and the telegraph stay visible.
   - **Graphics:** `drawTentacle` redrawn (curved segmented tentacle with a curling tip, suckers, bone spikes, wet highlight, broken floor at the base); the wreck's energy grid is a soft flickering curtain (wavy strands + sparks) instead of a hard line; the joystick is round metal with four direction ticks.
+- v28.2 (owner: "continue" – debugging + nicer graphics):
+  - **Shop ÉPÍTÉS:** each trap card has at most 3 buttons in one row – LERAKÁS, one FEJLESZTÉS (the lowest-level placed trap of that type) and one JAVÍTÁS (repairs every damaged trap of that type, `JAVÍTÁS ×n`); before, every placed trap added two buttons and the card overflowed. In density `d3` the cards have less padding.
+  - **Main-menu sub-views:** with Napló / Irányítás / Beállítások / Rekordok open, the title shrinks to one line, the panel fills the rest and scrolls, so VISSZA is always on screen (desktop, laptop, phone).
+  - **Settings:** toggle texts ≥ 13 px, the indicator square no longer covers the label.
+  - **Controls text:** no AUTO any more; describes the weapon chips (tap = switch, hold = upgrade), FÁKLYA, BOLT, the gate slider, T and , / . / L keys. Gamepad **B = flare** (`throwFlare`), it did nothing since AUTO was removed.

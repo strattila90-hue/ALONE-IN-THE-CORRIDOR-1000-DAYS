@@ -1356,6 +1356,17 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
   #wave-banner{max-width:calc(100vw - 28px);box-sizing:border-box;white-space:normal;text-wrap:balance;line-height:1.25}
   @media (max-height:500px){#wave-banner{font-size:15px;letter-spacing:.08em;padding:7px 16px;top:27%}}
   body:has(#boss-hud.active) #wave-banner{top:44%}
+  /* v28.1: a csapda-kártyák gombjai egy sorban (legfeljebb 3) */
+  #menu-modal.ns .trap-card .up-grid{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  #modal-items.d3 .shop-item{padding-top:4px !important;padding-bottom:4px !important;row-gap:3px}
+  /* v28.1: almenü (napló, irányítás, beállítások, rekordok) nyitva: a cím összébb húzódik, a panel kitölti a maradék helyet és görgethető – a VISSZA sosem lóg le */
+  #start-screen.v20-start:has(.menu-view.active:not(#mv-main))>.hero-card{max-height:100vh;max-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column}
+  #start-screen:has(.menu-view.active:not(#mv-main)) .v20-views{flex:1 1 auto;min-height:0;max-height:none !important;overflow-y:auto !important}
+  #start-screen:has(.menu-view.active:not(#mv-main)) .hero-title .t-big{white-space:nowrap;font-size:clamp(34px,4.6vw,64px) !important;line-height:1}
+  #start-screen:has(.menu-view.active:not(#mv-main)) .hero-sub{display:none}
+  /* v28.1: a beállítás-csempék olvashatók (≥ 13 px) */
+  #mv-settings button,#mv-settings .hbtn{font-size:13px !important;line-height:1.15}
+  .settings-grid .hbtn{padding-left:26px !important;padding-right:8px !important;white-space:normal}
   /* v28.1: kerek, szegecselt fém joystick négy irányjellel (a szögletes alap ládának látszott) */
   #joy-base{border-radius:50% !important;clip-path:none !important;
     background:radial-gradient(circle,rgba(23,17,14,.72) 0 58%,rgba(0,0,0,0) 59% 68%,rgba(23,17,14,.72) 69%),
@@ -2086,15 +2097,15 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           <div class="ctl-grid">
             <div>
               <h4> ÉRINTŐKÉPERNYŐ</h4>
-              <p class="ctl-list"><b>Bal oldal:</b> lebegő joystick – ahol hozzáérsz, ott jelenik meg.<br/><b>A jobb oldalon bárhol</b> nyomva tartva: tüzelés az ujjad felé.<br/><b>AUTO</b>: automata tűz • <b>FEGYVER</b>: váltás<br/><b>GRÁNÁT</b> • <b>ADRENALIN</b> (ha 100%)<br/>Felül a fegyversávon közvetlenül is választhatsz.</p>
+              <p class="ctl-list"><b>Bal oldal:</b> lebegő joystick – ahol hozzáérsz, ott jelenik meg.<br/><b>A jobb oldalon bárhol</b> nyomva tartva: tüzelés az ujjad felé.<br/>Alul a <b>fegyverchipek</b>: koppintás = váltás, nyomva tartás = fejlesztés.<br/><b>GRÁNÁT</b> • <b>ADRENALIN</b> (ha 100%) • <b>FÁKLYA</b> • <b>BOLT</b><br/>A kapunál a <b>csúszkával</b> nyitod és zárod a kaput.</p>
             </div>
             <div>
               <h4> BILLENTYŰZET & EGÉR</h4>
-              <p class="ctl-list"><b>A / D, ← →:</b> mozgás a fedélzeten<br/><b>Space / bal egér:</b> tűz (egérrel célzol)<br/><b>Q / görgő / 1–9, 0:</b> fegyverváltás<br/><b>G / jobb egér:</b> gránát • <b>F:</b> adrenalin<br/><b>B:</b> építési mód (csapdák, 1/3 idő) • <b>ESC:</b> kilépés<br/><b>E:</b> auto-tűz • <b>P:</b> szünet • <b>ESC / B:</b> fegyvertár</p>
+              <p class="ctl-list"><b>A / D, ← →:</b> mozgás a fedélzeten<br/><b>Space / bal egér:</b> tűz (egérrel célzol)<br/><b>Q / görgő / 1–9, 0:</b> fegyverváltás<br/><b>G / jobb egér:</b> gránát • <b>F:</b> adrenalin<br/><b>B:</b> építési mód (csapdák, 1/3 idő) • <b>ESC:</b> kilépés<br/><b>T:</b> fáklya • <b>, / . / L:</b> kapu • <b>P:</b> szünet • <b>ESC:</b> bolt</p>
             </div>
             <div>
               <h4> KONTROLLER</h4>
-              <p class="ctl-list"><b>Bal kar:</b> mozgás • <b>Jobb kar:</b> célzás<br/><b>A / RT:</b> tűz • <b>LB / RB:</b> fegyverváltás<br/><b>X:</b> gránát • <b>Y:</b> adrenalin • <b>B:</b> auto • <b>Start:</b> szünet</p>
+              <p class="ctl-list"><b>Bal kar:</b> mozgás • <b>Jobb kar:</b> célzás<br/><b>A / RT:</b> tűz • <b>LB / RB:</b> fegyverváltás<br/><b>X:</b> gránát • <b>Y:</b> adrenalin • <b>B:</b> fáklya • <b>Start:</b> szünet</p>
             </div>
             <div>
               <h4> TÚLÉLÉS</h4>
@@ -2144,7 +2155,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v28.1';
+      const GAME_VERSION = 'v28.2';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -7922,7 +7933,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (b(14)) out.x -= 1; if (b(15)) out.x += 1; if (b(12)) out.y -= 1; if (b(13)) out.y += 1;
         out.fire = b(0) || b(7);
         const edge = (i, fn) => { const p = b(i); if (p && !gpPrev[i]) fn(); gpPrev[i] = p; };
-        edge(5, () => cycleWeapon(1)); edge(4, () => cycleWeapon(-1)); edge(2, throwGrenade); edge(3, activateAdrenaline); /* v27.1: nincs AUTO */
+        edge(5, () => cycleWeapon(1)); edge(4, () => cycleWeapon(-1)); edge(2, throwGrenade); edge(3, activateAdrenaline); edge(1, () => throwFlare()); /* v27.1: nincs AUTO; v28.1: B = fáklya */
         const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
         if (Math.hypot(rx, ry) > 0.3 && rx > 0) state.padAim = Math.atan2(ry, rx);
         return out;
@@ -10635,11 +10646,16 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           const row = document.createElement('div'); row.className = 'up-grid';
           if (!un) row.appendChild(mkBtn(D.ico, 'FELOLDÁS', 'egyszeri', D.cost + ' Cr', state.coins < D.cost, () => { if (state.coins < D.cost || state.unlockedTraps.has(tp)) return; state.coins -= D.cost; state.unlockedTraps.add(tp); refresh(); }));
           else row.appendChild(mkBtn(D.ico, 'LERAKÁS', `${state.traps.length}/${TRAP_MAX} lerakva`, D.cost + ' Cr', state.coins < D.cost || state.traps.length >= TRAP_MAX, () => { closeMenu(); enterBuild(tp); }));
-          mine.forEach((t, k) => {
-            const uc = trapUpCost(t), rc = Math.ceil(D.cost * 0.25), mx = t.lvl >= 3;
-            row.appendChild(mkBtn('star', `#${k + 1} FEJLESZTÉS`, `${t.lvl}/3`, mx ? 'MAX' : uc + ' Cr', mx || state.coins < uc, () => { if (upgradeTrap(t)) refresh(); }, mx));
-            if (isFinite(t.maxHp) && t.maxHp > 1) row.appendChild(mkBtn('regen', `#${k + 1} JAVÍTÁS`, `${Math.ceil(t.hp)}/${t.maxHp}`, rc + ' Cr', t.hp >= t.maxHp || state.coins < rc, () => { if (repairTrap(t)) refresh(); }));
-          });
+          // v28.1: típusonként egy FEJLESZTÉS (a leggyengébb példány) és egy JAVÍTÁS (az összes sérült) – a kártya sosem csordul túl
+          if (mine.length) {
+            const low = mine.reduce((m, t) => t.lvl < m.lvl ? t : m, mine[0]), uc = trapUpCost(low), mx = low.lvl >= 3, idx = mine.indexOf(low) + 1;
+            row.appendChild(mkBtn('star', mine.length > 1 ? `#${idx} FEJLESZTÉS` : 'FEJLESZTÉS', `${low.lvl}/3`, mx ? 'MAX' : uc + ' Cr', mx || state.coins < uc, () => { if (upgradeTrap(low)) refresh(); }, mx));
+            const hurt = mine.filter(t => isFinite(t.maxHp) && t.maxHp > 1 && t.hp < t.maxHp), rc = Math.ceil(D.cost * 0.25);
+            if (isFinite(D.hp)) {
+              const hp = mine.reduce((a, t) => a + Math.ceil(t.hp), 0), mhp = mine.reduce((a, t) => a + t.maxHp, 0);
+              row.appendChild(mkBtn('regen', hurt.length > 1 ? `JAVÍTÁS ×${hurt.length}` : 'JAVÍTÁS', `${hp}/${mhp}`, (hurt.length || 1) * rc + ' Cr', !hurt.length || state.coins < rc, () => { let ok = false; for (const t of hurt) ok = repairTrap(t) || ok; if (ok) refresh(); }));
+            }
+          }
           card.appendChild(row); container.appendChild(card);
         }
       }
