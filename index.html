@@ -4452,7 +4452,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.gibs = [];
         state.corpses = [];
         state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots(); state.traps = []; state.unlockedTraps = new Set(); state.buildMode = null; state.timeScale = 1; state.lastTrap = null; state.bossIntroT = null;
-        state.phase = 'defend'; state.phaseT = 0; state.gate = 0; state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.rampA = null; state.flipT = -1; state.restT = 0; state.biome = 0; state.biomeCyc = 0; syncSealBtn();
+        state.exp = null; state.phase = 'defend'; state.phaseT = 0; state.gate = 0; state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.rampA = null; state.flipT = -1; state.restT = 0; state.biome = 0; state.biomeCyc = 0; syncSealBtn();
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
@@ -4500,7 +4500,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       const PH_DECK = { defend: 1, clear: 1 };
       function onDeckPhase() { return !(state.gate > 0) && (!state.phase || PH_DECK[state.phase] === 1); } // a Roncs fedélzetén
       // v28.5 (tulajdonosi kérés): kapu csak egyszer, az első padlós napon (state.gate === 1); utána a folyosón kapu nélkül, folyamatosan halad
-      function gateOn() { return state.gate === 1; }
+      function gateOn() { return state.exp ? state.exp.i === 0 : state.gate === 1; } // v29: kiruccanásban a menedék kapuja (0. képernyő)
       function onDefend() { return !state.phase || state.phase === 'defend'; }
       function laneFootY() { return Math.round(state.height * 0.755); } // az egyetlen sáv: a járópadló teteje
       function heroFloorY() { return laneFootY() - 32; }
@@ -5293,6 +5293,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         }
         if (state.gate === 1) showWaveBanner(state.gate === 1 ? ' AZ ELSŐ KAPU // HA KÉSZ VAGY, NYISD KI A CSÚSZKÁVAL' : ` ELŐRE`);
       }
+      // ===================== v29: KIRUCCANÁS (méter) =====================
+      // A menedék kapujától (0 m, a roncs) jobbra képernyőnként 40 m; hazafelé egy lépés 2 képernyő (80 m). A nehézség (state.wave) a méterből jön.
+      const EXP_M = 40, EXP_BACK = 2;
+      function expMeters() { return state.exp ? state.exp.i * EXP_M : 0; }
+      function zoneLevel(m = expMeters()) { return 1 + Math.floor(m / 80); }
+      function homeScreen() { return !!state.exp && state.exp.i === 0; }
       // ---- a katona mozgása a padlón és a szakaszok ----
       function phaseMove(dt, ix, spd) {
         const pl = state.player, p = state.phase, t = state.time - state.phaseT, bx = getBarricadeX(), fy = heroFloorY(), dY = deckY();
@@ -10599,14 +10605,16 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const w = getCurrentWeapon();
         setTxt('hud-hp-txt', `${Math.ceil(state.hp)}/${state.maxHp}`); setW('hp-fill', (state.hp / state.maxHp) * 100);
         setTxt('hud-shd-txt', `${Math.ceil(state.shield)}/${state.maxShield}`); setW('shield-fill', state.maxShield > 0 ? (state.shield / state.maxShield) * 100 : 0);
-        { const bp = document.getElementById('hud-bar-txt'), pp = bp && bp.parentElement, nb = state.gate > 1; if (pp && pp._nb !== nb) { pp._nb = nb; if (nb) pp.style.setProperty('display', 'none', 'important'); else pp.style.removeProperty('display'); } } // v28.5: kapu nélkül nincs fal-HP
+        { const bp = document.getElementById('hud-bar-txt'), pp = bp && bp.parentElement, nb = state.exp ? !homeScreen() : state.gate > 1; if (pp && pp._nb !== nb) { pp._nb = nb; if (nb) pp.style.setProperty('display', 'none', 'important'); else pp.style.removeProperty('display'); } } // v28.5: kapu nélkül nincs fal-HP
         setTxt('hud-bar-txt', `${Math.ceil(state.barricadeHp * barMult())}/${state.barricadeMaxHp * barMult()}`); setW('barricade-fill', (state.barricadeHp / state.barricadeMaxHp) * 100);
         if (w.id !== hudAmmoW || state.time - hudAmmoT > 0.2 || state.time < hudAmmoT) { hudAmmoW = w.id; hudAmmoT = state.time; setTxt('hud-weap-txt', w.name.split(' ').slice(-1)[0].toUpperCase() + ' ' + ammoText(w.id)); } // v27: lőszer, legfeljebb 5×/s (nincs elrendezés minden lövésnél) setW('heat-fill', state.weaponHeat); // v27: lőszer
         if (hudCache.psWeap !== w.id) { hudCache.psWeap = w.id; const pc = document.getElementById('ps-weap'); if (pc) { const c2 = pc.getContext('2d'); c2.clearRect(0, 0, 48, 16); c2.drawImage(gunIcon(w.id), 0, 0); } }
         const f = state.fear;
         setTxt('hud-fear-txt', f >= 88 ? 'ŐRÜLET' : f >= 70 ? 'PÁNIK' : f >= 50 ? 'RETTEGÉS' : f >= 25 ? 'FESZÜLT' : 'NYUGODT');
         setW('fear-fill', f); setCls('fear-panel', 'high', f >= 70);
-        setTxt('hud-wave-txt', `${state.wave}. NAP`); { const wp = document.getElementById('hud-wave-txt').parentElement; if (!wp._nd) { wp._nd = 1; wp.style.setProperty('display', 'none', 'important'); } } // v28.6: a napszám nem látszik játék közben
+        { const wp = document.getElementById('hud-wave-txt').parentElement, ex = !!state.exp; // v28.6: napszám nincs; v29: kiruccanásban a megtett méter
+          if (ex) setTxt('hud-wave-txt', `▶ ${expMeters()} m`);
+          if (wp._ex !== ex) { wp._ex = ex; if (ex) wp.style.removeProperty('display'); else wp.style.setProperty('display', 'none', 'important'); } }
         const danger = state.wave >= 20 ? 'KATASZTROFÁLIS' : state.wave >= 12 ? 'KRITIKUS' : state.wave >= 7 ? 'MAGAS' : state.wave >= 4 ? 'EMELT' : 'ALACSONY';
         setTxt('hud-difficulty-txt', danger);
         const dangerEl = document.getElementById('hud-difficulty-txt');
@@ -11937,7 +11945,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
