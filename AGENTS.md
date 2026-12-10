@@ -405,3 +405,10 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **KAPU screen ↔ road** stays one transition: `expGo` sets `state.pan = {dir}` and the existing `flipShot` slide moves out to the left (leaving) or to the right (coming home).
   - `expGo(dir)` is still the debug / FOLYTATÁS jump and keeps `px` consistent (`(i − 1) × width`); FOLYTATÁS from a beacon sets `px` too.
   - Debug: `__c1k.phaseMove/scrollWorld/expScroll/expStage/roadScroll/bgScrollX`. Tests: two steps in `tests/expedition.mjs`; smoke step "folyamatos haladás (v29.5)" (HD + LOW screenshots, then back home).
+- v29.5.1 (fixes from the v29.5 review):
+  - A resize on the road (UI −/+, fullscreen, window) rescales `exp.px` / `exp.scr` with the width, so the stage count does not jump.
+  - A short step back is not a retreat: a stage drops only after `RETREAT_HYST` (0.5 screen) beyond its start, and the 2× meter loss counts only in the retreat phase.
+  - Walking forward into a stage already visited in this outing (`exp.far`) spawns no new pack.
+  - The HD lamp glows, light beams, alarm beacons and darkness holes follow the scrolling mid layer (`midXs`, with the mirrored tiles).
+  - On the road the ambush waits until half of the stage is walked.
+  - Test step "végső ellenőrzés javításai (v29.5.1)".

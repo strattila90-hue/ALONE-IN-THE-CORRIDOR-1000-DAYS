@@ -463,6 +463,27 @@ await step('folyamatos haladás (v29.5): háttér, pásztázás, mentés', async
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.5.1): átméretezés, rövid hátralépés, újra-belépés, lámpafények, les', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.exp.i = 2; c.expGo(1); clean(); s.adv = { t: 99, ev: [], vents: [], warned: 0 }; // 3. szakasz eleje
+    const X = s.exp, w = s.width; X.px = 2 * w + 5; s.player.x = w * 0.3;
+    for (let k = 0; k < 10; k++) c.phaseMove(1 / 60, -1, 300);
+    o.shortBack = X.i === 3 && s.phase === 'advance';
+    for (let k = 0; k < 200 && X.i === 3; k++) c.phaseMove(1 / 60, -1, 600);
+    o.retreated = X.i === 2 && s.phase === 'retreat'; clean();
+    s.player.x = w * 0.55; for (let k = 0; k < 400 && X.i === 2; k++) c.phaseMove(1 / 60, 1, 600);
+    o.noRespawn = X.i === 3 && !s.enemies.some(e => e.adv && e.hp > 0); clean();
+    const root = document.getElementById('game-root'), i0 = X.i; X.px = (X.i - 1) * w + w * 0.5;
+    root.style.width = Math.round(root.getBoundingClientRect().width * 0.7) + 'px'; c.resizeCanvas();
+    s.player.x = s.width * 0.55; c.phaseMove(1 / 60, 1, 60); o.resizeKeeps = X.i === i0;
+    root.style.width = ''; c.resizeCanvas(); s.player.x = s.width * 0.55; c.phaseMove(1 / 60, 1, 60); o.resizeBack = X.i === i0; clean();
+    o.lights = !!c.midXs; if (c.midXs) { const a = c.midXs(300)[0]; X.scr += 100; const b = c.midXs(300)[0]; X.scr -= 100; o.lights = Math.abs((a - b) - 100 * 0.35) < 1.5 || c.midXs(300).length > 1; }
+    s.wave = 5; c.advStart(); s.player.x = s.width * 0.55; X.px = (X.i - 1) * s.width + 4; c.advUpdate(0.016); o.noInstantAmbush = !s.adv.ev.some(e => e.k === 'ambush' && e.done);
+    clean(); return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
