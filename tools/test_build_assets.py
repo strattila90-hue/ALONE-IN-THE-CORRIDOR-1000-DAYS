@@ -134,6 +134,8 @@ def _rect_ok(r, manifest):
 def test_build_all_covers_game(built):
     manifest, atlases = built
     enemies, weapons = _index_keys()
+    # v27: a láncfűrész képét a játék kódból rajzolja (sawStrip), a csomag nem tartalmazza
+    weapons = [w for w in weapons if w != 'chainsaw']
     assert len(enemies) == 19 and len(weapons) == 26
     for k in enemies:
         mon = manifest['monsters'][k]

@@ -140,7 +140,7 @@ def fit_background(rgb, band=24):
 
 
 def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=600, hole_tol=0.6,
-                      matte=None, close_r=5, ow=3):
+                      matte=None, close_r=5, ow=3, dark_zones=None, dark_thr=12):
     """Élről indított flood-fill a háttérszínre (a 4 sarok mediánja; sakktáblánál két szín),
     `tol` tűréssel (csatornánkénti max. eltérés), 1 px alfa-puhítással.
     Sötét háttéren a kitöltés a rajz sötét körvonalát is elvinné, ezért a rajzot
@@ -158,6 +158,11 @@ def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=
         cols = colors if colors is not None else bg_colors(rgb, tol)
         cols = [np.asarray(c, np.int16) for c in cols]
         dist = np.min([np.abs(rgb - c).max(axis=2) for c in cols], axis=0)
+    if dark_zones:
+        # v28.4: a háttérnél is sötétebb, szinte fekete padlóárnyék (ellipszis a lábak alatt) a megadott
+        # sávokban háttérnek számít; a lábfej fekete körvonalát a visszanövesztés (ow) adja vissza
+        dz = erase_mask((W, H), dark_zones)
+        dist = np.where(dz & (rgb.max(axis=2) <= dark_thr), 0, dist)
     like = dist <= tol
     lab, _ = label(like, conn=4)
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
@@ -453,7 +458,9 @@ def cut(src_img, spec):
         rgba = remove_background(im, tol=spec.get('tol', 38), regrow=spec.get('regrow'),
                                  colors=spec.get('bg'), holes=spec.get('holes', 600),
                                  hole_tol=spec.get('hole_tol', 0.6), matte=spec.get('matte'),
-                                 close_r=spec.get('close_r', 5), ow=spec.get('ow', 3))
+                                 close_r=spec.get('close_r', 5), ow=spec.get('ow', 3),
+                                 dark_zones=_shift(spec['dark_zones'], -x0, -y0) if spec.get('dark_zones') else None,
+                                 dark_thr=spec.get('dark_thr', 12))
     if spec.get('erase'):
         rgba = apply_erase(rgba, _shift(spec['erase'], -x0, -y0))
     if spec.get('fill'):
@@ -475,7 +482,24 @@ def cut(src_img, spec):
         mx, mn = c.max(axis=2), c.min(axis=2)
         grey = (mx > spec.get('shadow_lo', 95)) & (mx < spec.get('shadow_hi', 236)) & ((mx - mn) / np.maximum(mx, 1) < spec.get('shadow_sat', 0.075))
         zone = erase_mask(rgba.size, _shift(spec['unshadow'], -x0, -y0))
-        arr[grey & zone] = 0
+        cand = grey & zone
+        if spec.get('shadow_touch'):
+            # v28.4: csak a háttérrel érintkező szürke foltok árnyékok; a fekete körvonallal körbezárt
+            # (ugyanolyan szürke) csont/karom megmarad. Lépésenként kifelé-befelé haladva bontjuk le.
+            gone = arr[..., 3] == 0
+            lab, n = label(cand, conn=4)
+            for _ in range(3):
+                touch = np.unique(lab[dilate(gone, 1) & cand])
+                touch = touch[touch > 0]
+                if not len(touch):
+                    break
+                m = np.isin(lab, touch)
+                gone |= m
+                cand &= ~m
+                lab[m] = 0
+            arr[gone & zone & grey] = 0
+        else:
+            arr[cand] = 0
         rgba = Image.fromarray(arr, 'RGBA')
     if spec.get('erase_fire'):
         # tűz/robbanás (narancs-sárga, telített) pixelek törlése a megadott sávokban, a környező
@@ -593,6 +617,22 @@ def sheet_frames(src_img, spec):
                     owner[c] = k + 1
                     break
         own = owner[lab]
+        # v28.4: két szomszédos kocka összeér (pl. köpéscseppek, porfelhő) → egyetlen folt lenne, amely
+        # a súlypontja szerint az egyik cellába kerül, a másik üres marad. Ha egy folt legalább két cellán
+        # jelentős (≥ split_share) arányban osztozik, pixelenként a celláik szerint kettévágjuk.
+        share = spec.get('split_share', 0.2)
+        cellm = np.zeros(a.shape, np.int32)
+        for k in range(len(spec['cells']) - 1, -1, -1):
+            a0, b0, a1, b1 = spec['cells'][k]
+            cellm[max(0, b0 - y0):max(0, b1 - y0), max(0, a0 - x0):max(0, a1 - x0)] = k + 1
+        big = np.nonzero(area >= 4000)[0]
+        for c in big:
+            if c == 0:
+                continue
+            pix = lab == c
+            cnt = np.bincount(cellm[pix], minlength=len(spec['cells']) + 1)[1:]
+            if (cnt >= share * area[c]).sum() >= 2:
+                own = np.where(pix, cellm, own)
         res = []
         for k in range(len(spec['cells'])):
             m = own == k + 1

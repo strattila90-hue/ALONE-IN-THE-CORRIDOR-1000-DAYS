@@ -47,11 +47,17 @@ def band_clips(bounds, y0, y1, x0=0, x1=1792):
 MONSTERS = {
     'spitter': dict(kind='sheet', src='anim_spitter.jpg', region=(0, 160, 1792, 640), expect=7,
                     anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
+    # v28.4: a talp alatti sötétszürke padlóárnyék nélkül
     'lurker': dict(kind='sheet', src='anim_lurker.jpg', region=(0, 190, 1792, 640), expect=7,
+                   unshadow=[(0, 604, 1450, 640)], shadow_lo=0, shadow_hi=95, shadow_sat=0.6,
                    anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
     'cyborg': dict(kind='sheet', src='anim_cyborg.jpg', region=(0, 0, 1792, 760), tol=20, expect=7, flip=True,
                    anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
-    'carrier': dict(kind='sheet', src='anim_carrier.jpg', region=(0, 90, 1792, 800), tol=20,
+    # v28.4: zárt sziluett alacsony tűréssel (a sötét, távoli lábak egyben maradnak), a lábak alatti fekete
+    # padlóárnyék-ellipszis nélkül (dark_zones), a képesség-kocka előtti tojás-pöttyök nélkül
+    'carrier': dict(kind='sheet', src='anim_carrier.jpg', region=(0, 90, 1792, 800), tol=12,
+                    matte='close', hole_tol=0.6, holes=300, close_r=5,
+                    dark_zones=[(0, 362, 1792, 430), (0, 746, 1792, 800)], erase=[(1100, 618, 1242, 648)],
                     cells=[(140, 90, 500, 420), (520, 90, 880, 420), (900, 90, 1260, 420), (1270, 90, 1620, 420),
                            (100, 500, 470, 800), (470, 500, 900, 800), (1200, 500, 1640, 800)],
                     anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
@@ -68,24 +74,30 @@ MONSTERS = {
                    cells=[(30, 225, 280, 480), (280, 225, 525, 480), (525, 225, 775, 480), (775, 225, 1020, 480),
                           (1020, 225, 1378, 480), (1378, 225, 1780, 480), (1150, 585, 1500, 850)],
                    anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
+    # v28.4: zárt sziluett – a sötét, távoli lábak nem töredeznek szét; a 3. kocka hátsó lábfeje 959-ig tart
     'hound': dict(kind='sheet', src='anim_hound.jpg', region=(0, 240, 1792, 545),
+                  matte='close', hole_tol=0.5, holes=300, close_r=4,
                   clips=band_clips([[(240, 338), (372, 405)],
                                     [(240, 612), (378, 660), (445, 598)],
-                                    [(240, 918), (378, 975), (425, 925)],
+                                    [(240, 918), (378, 975), (425, 959)],
                                     [(240, 1196), (440, 1160)],
                                     [(240, 1497)]], 240, 545),
                   anims={'walk': [0, 1, 2, 3], 'attack': [4, 5]}),
-    'spider': dict(kind='sheet', src='anim_spider.jpg', region=(0, 55, 1792, 830),
-                   erase=[(30, 355, 95, 410), (895, 355, 955, 410), (85, 605, 365, 670)],
+    # v28.4: a régió feljebb kezdődik (a 3. kocka potroha nem vágódik le), a felső sor sorszámai törölve
+    'spider': dict(kind='sheet', src='anim_spider.jpg', region=(0, 22, 1792, 830),
+                   erase=[(30, 355, 95, 410), (895, 355, 955, 410), (85, 605, 365, 670),
+                          (30, 15, 80, 62), (450, 15, 500, 62), (900, 15, 950, 62), (1355, 15, 1410, 62)],
                    cells=[(0, 40, 450, 345), (450, 40, 770, 345), (880, 40, 1150, 345), (1290, 40, 1792, 345),
                           (300, 360, 880, 590), (880, 360, 1400, 590), (380, 590, 740, 830)],
                    anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
     'kraken': dict(kind='sheet', src='anim_kraken.jpg', region=(0, 160, 1792, 630),
-                   erase=[(259, 160, 270, 630), (529, 160, 543, 630), (1079, 160, 1093, 630)],
+                   matte='close', hole_tol=0.5, holes=300, close_r=4,  # v28.4: a sötét láb-rész nem töredezik
+                   erase=[(256, 160, 273, 630), (526, 160, 546, 630), (1075, 160, 1098, 630)],
                    cells=[(0, 160, 262, 630), (262, 160, 528, 630), (528, 160, 790, 630),
                           (790, 160, 1090, 630), (1090, 160, 1390, 630), (1390, 160, 1792, 630)],
                    anims={'walk': [0, 1, 2], 'attack': [3, 4], 'ability': [5]}),
     'boss': dict(kind='sheet', src='anim_boss.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 100, 1792, 780),
+                 erase=[{'poly': [(385, 470), (436, 470), (436, 720), (423, 720), (423, 655), (402, 598), (385, 560)]}],  # v28.4: a 2. támadás-kocka köpésének cseppjei az 1. kocka szélén
                  cells=[(0, 100, 440, 410), (440, 100, 868, 410), (868, 100, 1295, 410), (1295, 100, 1792, 410),
                         (0, 470, 436, 780), (436, 470, 880, 780), (880, 470, 1300, 780), (1300, 470, 1792, 780)],
                  anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6, 7]}),
@@ -104,7 +116,8 @@ MONSTERS = {
     'twin': dict(kind='single', src='monster_twin.jpg', region=(0, 0, 1792, 750), matte='close', hole_tol=0.35, holes=1500),
     'bloat': dict(kind='single', src='monster_bloat.jpg', region=(0, 0, 1792, 755)),
     'stalker': dict(kind='single', src='monster_stalker.jpg', region=(0, 0, 1792, 758),
-                    unshadow=[(0, 600, 1792, 760)], shadow_hi=248, keep='largest', merge=4),  # v25: padlóárnyék nélkül
+                    unshadow=[(0, 600, 1792, 760)], shadow_hi=248, keep='largest', merge=4,  # v25: padlóárnyék nélkül
+                    shadow_lo=40, shadow_sat=0.1, shadow_touch=True),  # v28.4: a sötétebb ecsetvonások is, a karmok maradnak
 }
 
 # ----------------------------------------------------------------------------- főhős
@@ -161,11 +174,13 @@ HERO = {
     'tiers': {
         't2': dict(src='hero_t2.jpg', region=(0, 0, 1792, 770), shoulder=(860, 230)),
         't3': dict(src='hero_t3.jpg', region=(0, 0, 1792, 750), tol=12, holes=0, bg='fit',
-                   erase=[{'poly': [(1032, 30), (1792, 30), (1792, 330), (1032, 215)]}], shoulder=(880, 260)),
+                   # v28.4: a fénycsóva a lámpa lencséje után (x≥1080) törölve, a lámpa ép; alatta a por is
+                   erase=[(1080, 30, 1792, 200), (1015, 200, 1792, 750)], keep='largest', merge=4, shoulder=(880, 260)),
         't4': dict(src='hero_t4.jpg', region=(0, 0, 1792, 758), shoulder=(900, 250)),
         't5': dict(src='hero_t5.jpg', region=(0, 0, 1792, 800), tol=12, holes=0, bg='fit', shoulder=(890, 200)),
         't6': dict(src='hero_t6.jpg', region=(0, 0, 1792, 760), shoulder=(1100, 300)),
-        't7': dict(src='hero_t7.jpg', region=(0, 0, 1792, 740), shoulder=(950, 230)),
+        't7': dict(src='hero_t7.jpg', region=(0, 0, 1792, 740), shoulder=(950, 230),
+                   matte='close', hole_tol=0.5, holes=300, close_r=4),  # v28.4: zárt sziluett, nincs átlátszó rés a csontokon
     },
 }
 
