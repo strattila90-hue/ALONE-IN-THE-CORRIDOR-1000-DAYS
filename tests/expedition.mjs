@@ -84,6 +84,7 @@ await step('retreat → home: nyitott kapu, a csúszkával zárva a résben lév
     localStorage.removeItem('c1k_save');
     s.exp.i = 2; s.phase = 'retreat'; c.expGo(-1);
     const a = { ph: s.phase, door: s.door, x: Math.round(s.player.x) };
+    s.enemies.length = 0; // a hazaérő üldözőket külön lépés vizsgálja (v29.0.1)
     const G = c.gateGeom(); s.player.x = G.x0 - 60;
     const gap = c.spawnEnemy('swarmer'); gap.x = G.gx; gap.stun = 5; const out = c.spawnEnemy('brute'); out.x = G.x1 + 140;
     c.setGateTarget(0); await new Promise(r => setTimeout(r, 2500));
