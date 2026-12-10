@@ -607,6 +607,27 @@ async function run(browser, prof) {
     const kinds = new Set(r.kinds);
     return { ok: r.en && r.th && r.death && r.deathDone && kinds.has('slam') && kinds.has('roar') && kinds.has('brood') && r.fear >= 60, info: JSON.stringify(r) };
   });
+  await step('v24: boss-változatok, történet-kártya, napi csavar, elitek, drón, raktár, túlélő, hallucináció, rekordok – hiba nélkül', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, out = {};
+      const g0 = s.gate, w0 = s.wave, b0 = s.biome, cy0 = s.biomeCyc;
+      c.storyCard(7); out.card = !!(s.card && s.card.title);
+      s.wave = 6; let tries = 0; do { c.pickDayMod(6, false); tries++; } while (!s.dayMod && tries < 80); out.mod = s.dayMod;
+      s.dayMod = 'blood'; let el = 0; for (let i = 0; i < 150; i++) { const e = c.spawnEnemy('swarmer'); if (e.elite) el++; e.x = s.width + 400; } out.elites = el;
+      s.droneLevel = 2; s.drone = null; const t = c.spawnEnemy('swarmer'); t.x = s.player.x + 120; t.y = s.player.y; const hp0 = t.hp;
+      for (let i = 0; i < 30; i++) c.droneUpdate(0.1); out.drone = t.hp < hp0;
+      const A = { t: 5, ev: [], vents: [], room: { x: s.player.x, prog: 0, open: false, t: 0 }, surv: { x: s.player.x, st: 'wait', t: 0, bad: false, at: 0 } };
+      for (let i = 0; i < 20; i++) c.sideUpdate(0.1, A); out.room = A.room.open; out.surv = A.surv.st;
+      const kinds = []; s.gate = Math.max(1, s.gate);
+      for (let bi = 1; bi < c.BOSS_VARS.length; bi++) { s.biome = bi; const e = c.spawnEnemy('boss'); kinds.push(e.bvar ? e.bvar.sp : '-'); c.bossSpecial(e); for (let j = 0; j < 30; j++) c.bossFxUpdate(0.05); c.damageEnemy(e, 1e9, true, {}); }
+      out.vars = kinds.join(',');
+      s.fear = 95; s.time += 10; c.halluUpdate(0.016); out.hallu = document.body.classList.contains('fear-hi'); s.fear = 0; c.halluUpdate(0.016);
+      c.renderRecords(); out.rec = document.querySelectorAll('#rec-grid .rec-row').length; out.bossKills = c.loadStats().bossKills;
+      for (const e of s.enemies) e.hp = 0; s.dayMod = null; s.droneLevel = 0; s.card = null; s.gate = g0; s.wave = w0; s.biome = b0; s.biomeCyc = cy0;
+      return out;
+    });
+    return { ok: r.card && r.mod && r.elites >= 1 && r.drone && r.room && r.surv === 'leave' && r.vars === 'fire,ice,spore,shriek,acid,bolt' && r.hallu && r.rec >= 10 && r.bossKills >= 6, info: JSON.stringify(r) };
+  });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;

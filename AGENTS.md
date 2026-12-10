@@ -156,3 +156,18 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Death:** `bossDeathFx()` – slow motion (`hitStop` 0.6) and 6 staggered bursts over ~1.5 s.
   - **State and drawing:** `state.bfx` (reset in `resetGame`); `drawBossFx` (after the lights: tentacles, crack, eye glows) and `drawBossOverlay` (after `drawPhaseFx`).
   - **Debug and test:** `__c1k.bossUpdate/bossFxUpdate`; smoke step "Leviathan (v23.1)".
+- v24 **ten new systems at once** (owner request "összes egyszerre"):
+  1. **Leviathan per biome** (`BOSS_VARS`, `bossVarInit` in `bossArrive`, `bossSpecial` as the 4th ability):
+     - IZZÓ (engine) leaves burning oil pools; JÉGPÁNCÉLOS (cryo) raises ice-spike clusters; SPÓRÁS (hydro) spreads a poison spore cloud; SIKOLTÓ (crew) gives an insane shriek that buffs minions and adds screamers; NYÁLKÁS (gut) spreads acid pools; VILLÁMLÓ (core) calls lightning from the ceiling.
+     - Hazards are in `bfx.hz` (`updateHazards`/`drawHazards`); extra tentacle kinds are `ice`/`bolt`.
+     - It has a colored aura. In later cycles it is ROMLOTT, with +25% HP per cycle.
+  2. **Story cards between gates:** `GATE_STORY` (diary, voice messages, black box), `storyCard` in `arriveAtGate`, typewriter text and radio waveform (`drawCard`), gone when the phase changes.
+  3. **Daily modifier** (`DAY_MODS`, `pickDayMod` in `startWave`): from day 3, non-boss days, 45% chance. Options: VAKSÖTÉT, ŐRÜLT RAJ, PÁNCÉLOS HÚS, ÁRADAT, ÜVEGÁGYÚ, VÉRHOLD. Credits are multiplied by `dayModMult()`. A tag shows top-right. The modifier is cleared at `dayCleared`.
+  4. **Side room on the road** (`sideStart`/`sideUpdate`, `drawRoom`): from day 2, a RAKTÁR hatch. Standing at it for 1.1 s breaks it open, giving credits and a medkit or cell, with a 38% chance of a free weapon upgrade (`freeUpgrade` → `cheapestUp`). 60% of the time something was waiting inside (`e.adv`, which blocks the exit).
+  5. **Elite mutants** (`ELITES`: armor −45% damage taken, regen, volatile explodes, swift). 3.5% chance from day 3 (×4 on VÉRHOLD). They have 2.6× HP and 4× reward, glow, carry an ELIT label and a bar, and drop extra loot.
+  6. **Companion drone** (shop, Roncs tab, `state.droneLevel` 0–4, saved): fires a hitscan laser at the nearest monster (it respects the closed gate), lights the dark and adds magnet range.
+  7. **Survivor event** (day 4+, 35%): a radio call, then a crouched crew member. 70% thank you, credits and a medkit; 30% "NEM EMBER VOLT!", a frenzied monster and a jump scare. Its eyes flash red now and then as a tell.
+  8. **High-fear hallucinations** (> 80): the HUD bleeds (`body.fear-hi`), whispered fake text appears, and the gate number lies (`gateNumText`: 6666, ????…).
+  9. **Records** (`c1k_stats`, `stat()`, `statsGameOver`): a REKORDOK main-menu tile (`#mv-records`, `renderRecords`) showing best day, score, combo, total kills, Leviathans and the fastest kill, elites, survivors, rooms, deployments and play time.
+  10. **APK 2.3** (versionCode 14): rebuilt with the v23 launcher icon.
+  - Smoke step "v24".
