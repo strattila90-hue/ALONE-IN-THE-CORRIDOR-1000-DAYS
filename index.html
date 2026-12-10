@@ -777,6 +777,11 @@ body.fear-hi #hud-top .hud-group:first-child::after{content:"";position:absolute
 #fear-fill{background:linear-gradient(180deg,#a78bfa,#4c1d95)}
 #fear-panel.high{box-shadow:inset 2px 2px 0 rgba(160,128,92,.35),inset -2px -2px 0 rgba(0,0,0,.7),0 0 12px rgba(167,139,250,.55)}
 #fear-panel.high .hud-value{animation:fearPulse .5s steps(2) infinite}
+#hud-needs .nd{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:3px}
+#hud-needs .nd i{display:block;height:4px;background:rgba(0,0,0,.55);border-radius:2px;overflow:hidden}
+#hud-needs .nd b{display:block;height:100%;transform-origin:left center}
+#hud-needs .nf{background:#d97706}#hud-needs .nw{background:#38bdf8}
+#hud-needs.low .nv{animation:fearPulse .6s steps(2) infinite}
 @keyframes fearPulse{50%{color:#ff4d6d}}
 #story-line{position:absolute;top:calc(22% + 36px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(640px,86vw);text-align:center;font-size:11px;line-height:1.45;letter-spacing:.04em;color:#cbbd9f;background:rgba(10,4,4,.86);border:2px solid #000;box-shadow:inset 0 0 0 1px #5a4636;padding:6px 12px;z-index:15;pointer-events:none;opacity:0;transition:opacity .5s;font-style:italic}
 #story-line.show{opacity:1}
@@ -1905,6 +1910,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
     <symbol id="i-kills" viewBox="0 0 48 48"><path d="M8 6c3 10 2 24-2 36M19 4c3 12 2 26-1 40M30 5c3 11 3 24 0 38M41 7c2 10 1 22-3 33" fill="none" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/><path d="M8 6c3 10 2 24-2 36M19 4c3 12 2 26-1 40M30 5c3 11 3 24 0 38M41 7c2 10 1 22-3 33" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M3 30l42-14" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/></symbol>
     <symbol id="i-burst" viewBox="0 0 48 48"><path d="M24 2l5 12 12-5-4 13 10 6-12 3 3 13-11-8-8 10-1-13-13-1 10-8-8-11 13 3z" fill="#f97316"/><circle cx="24" cy="25" r="6.5" fill="#fde047"/></symbol>
     <symbol id="i-snow" viewBox="0 0 48 48"><path d="M24 3v42M6 13.5l36 21M42 13.5l-36 21" fill="none" stroke-width="8"/><path d="M24 3v42M6 13.5l36 21M42 13.5l-36 21" fill="none" stroke="#7dd3fc" stroke-width="3.6"/><circle cx="24" cy="24" r="5" fill="#e0f2fe"/></symbol>
+    <symbol id="i-pack" viewBox="0 0 48 48"><path d="M14 14q0-8 10-8t10 8" fill="none" stroke="#a8a29e" stroke-width="3.2"/><rect x="9" y="14" width="30" height="29" rx="6" fill="#7c5a3a" stroke="#1c1917" stroke-width="2.4"/><rect x="15" y="27" width="18" height="11" rx="2.5" fill="#a16207" stroke="#1c1917" stroke-width="2"/><path d="M15 21h18" stroke="#f5f5f4" stroke-width="2.4"/><circle cx="24" cy="32" r="2" fill="#c0402a"/></symbol>
     <symbol id="i-plate" viewBox="0 0 48 48"><path d="M7 6h34v26L24 45 7 32z" fill="#a8a29e"/><path d="M12 11h24" fill="none" stroke="#f5f5f4" stroke-width="2.4"/><circle cx="13" cy="17" r="2.2" fill="#57534e"/><circle cx="35" cy="17" r="2.2" fill="#57534e"/><circle cx="24" cy="34" r="2.2" fill="#57534e"/></symbol>
     <symbol id="i-battery" viewBox="0 0 48 48"><rect x="4" y="12" width="34" height="24" rx="4.5" fill="#22c55e"/><rect x="38" y="19" width="6" height="10" rx="1.5" fill="#22c55e"/><path d="M23 15l-6 10h9l-5 9" fill="none" stroke-width="3"/><path d="M23 15l-6 10h9l-5 9" fill="none" stroke="#fef08a" stroke-width="1.4"/></symbol>
     <symbol id="i-regen" viewBox="0 0 48 48"><path d="M39 26A15 15 0 1 1 31 11" fill="none" stroke-width="9"/><path d="M39 26A15 15 0 1 1 31 11" fill="none" stroke="#4ade80" stroke-width="4.5"/><path d="M26 3l14 8-12 9z" fill="#4ade80"/><path d="M24 17v14M17 24h14" fill="none" stroke-width="4"/></symbol>
@@ -1943,6 +1949,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           <div class="hud-label" title="Fegyver / hő"><svg class="ic" aria-hidden="true"><use href="#i-fire"/></svg></div>
           <div class="hud-value" id="hud-weap-txt" style="color:#7dd3fc;">CSŐPUSKA</div>
           <div class="bar-track"><div class="bar-fill" id="heat-fill"></div></div>
+        </div>
+
+        <div class="hud-panel" id="hud-needs" style="display:none" title="Hús a hátizsákban / étel / víz">
+          <div class="hud-label"><svg class="ic" aria-hidden="true"><use href="#i-pack"/></svg></div>
+          <div class="hud-value nv" style="color:#fca5a5;">HÚS 0/10</div>
+          <div class="nd"><i><b class="nf"></b></i><i><b class="nw"></b></i></div>
         </div>
 
         <div class="hud-panel" id="fear-panel">
@@ -2565,7 +2577,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         { k: 'p', ico: 'plate', icon: '', name: 'Páncéllemez', max: 20, base: 90, desc: '+6% max. életerő szintenként.' },
         { k: 's', ico: 'battery', icon: '', name: 'Pajzskondenzátor', max: 20, base: 100, desc: '+8% pajzs és +6 alap pajzs szintenként.' },
         { k: 'r', ico: 'regen', icon: '', name: 'Pajzs-regenerátor', max: 20, base: 85, desc: '+15% pajzstöltés és gyorsabb újraindulás szintenként.' },
-        { k: 'm', ico: 'servo', icon: '', name: 'Szervómotorok', max: 10, base: 110, desc: '+3% mozgási sebesség szintenként.' }
+        { k: 'm', ico: 'servo', icon: '', name: 'Szervómotorok', max: 10, base: 110, desc: '+3% mozgási sebesség szintenként.' },
+        { k: 'b', ico: 'pack', icon: '', name: 'Hátizsák', max: 10, base: 80, desc: '+5 kg hús-kapacitás szintenként (10 → 60 kg).' } // v29.2
       ];
 
       const ENEMY_TYPES = {
@@ -4329,7 +4342,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         firePools: [], lights: [], rings: [], hallu: [], scare: 0, scareType: 'screamer', scareCd: 50, halluCd: 8, whisperCd: 14,
         barkCd: 3, flickT: 0, flashlight: 1, heartPulse: 0, storyTimer: 0, deathCause: '', lastHitBy: '',
         aimAngle: 0, padAim: null, mouseFire: false, mouse: { x: 0, y: 0, t: -99, kind: '', touchId: null }, shx: 0, shy: 0,
-        aUp: { p: 0, s: 0, r: 0, m: 0 }, cineT: 0, cineCol: '#fff'
+        aUp: { p: 0, s: 0, r: 0, m: 0, b: 0 }, res: null, cineT: 0, cineCol: '#fff'
       });
       const SETTINGS_KEY = 'c1k_settings';
       const settings = { oneHand: 'off', scares: true, shake: true, vibrate: true, muted: false, autoDefault: Boolean(window.matchMedia && window.matchMedia('(pointer:coarse)').matches), fps: true, quality: 'auto', dry: 'fast' };
@@ -4465,7 +4478,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.decals = [];
         state.gibs = [];
         state.corpses = [];
-        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0 }; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots(); state.traps = []; state.unlockedTraps = new Set(); state.buildMode = null; state.timeScale = 1; state.lastTrap = null; state.bossIntroT = null;
+        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0, b: 0 }; state.res = resDefaults(); state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots(); state.traps = []; state.unlockedTraps = new Set(); state.buildMode = null; state.timeScale = 1; state.lastTrap = null; state.bossIntroT = null;
         state.exp = null; state.phase = 'defend'; state.phaseT = 0; state.gate = 0; state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.rampA = null; state.flipT = -1; state.restT = 0; state.biome = 0; state.biomeCyc = 0; syncSealBtn();
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
@@ -5253,6 +5266,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           unlockedWeapons: state.unlockedWeapons.slice(), currentWeaponId: state.currentWeaponId, armorTier: state.armorTier, wUp: state.wUp, aUp: state.aUp,
           barricadeLevel: state.barricadeLevel, barricadeMaxHp: state.barricadeMaxHp, coolingLevel: state.coolingLevel, magnetLevel: state.magnetLevel, droneLevel: state.droneLevel | 0,
           gateHp: state.exp ? state.barricadeHp : undefined, gateBroken: state.exp ? !!state.doorBroken : undefined, siege: state.exp && state.siege ? { n: state.siege.n | 0, z: state.siege.z | 0 } : undefined, // v29.1.1
+          res: state.res ? JSON.parse(JSON.stringify(state.res)) : undefined, // v29.2: hús, mérők, gépek, nap
           ammo: state.ammo || {}, flareN: state.flareN | 0, slots: state.slots, unlockedTraps: [...(state.unlockedTraps || [])], seen: [...(state.seen || [])] };
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (err) { Dbg.report('E400', err && err.message); }
         syncContinue();
@@ -5267,7 +5281,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.unlockedWeapons = Array.isArray(d.unlockedWeapons) && d.unlockedWeapons.length ? d.unlockedWeapons : ['pipe_shotgun'];
         if (!state.unlockedWeapons.includes(state.currentWeaponId)) state.currentWeaponId = state.unlockedWeapons[0];
         state.armorTier = clamp(state.armorTier | 0, 0, ARMOR_TIERS.length - 1);
-        state.wUp = d.wUp || {}; state.aUp = Object.assign({ p: 0, s: 0, r: 0, m: 0 }, d.aUp || {});
+        state.wUp = d.wUp || {}; state.aUp = Object.assign({ p: 0, s: 0, r: 0, m: 0, b: 0 }, d.aUp || {}); state.res = resFrom(d.res); // v29.2
         if (Array.isArray(d.slots) && d.slots.length === 4) state.slots = d.slots;
         state.unlockedTraps = new Set(d.unlockedTraps || []); state.seen = new Set(d.seen || []);
         state.biome = d.biome | 0; state.biomeCyc = d.biomeCyc | 0;
@@ -5490,6 +5504,39 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (S.n > 0 && (S.thudT -= dt) <= 0) { S.thudT = Math.max(1.2, 4 - S.n * 0.25); AudioEngine.bodyThud(false, 0); if (S.n > 6) triggerShake(1.5, 0.15); }
         if (state.doorBroken && state.barricadeHp > state.barricadeMaxHp * 0.25) { state.doorBroken = false; state.door = 0; state.doorTarget = 0; } // v29.1.1: a boltban bent megjavítva újra zár
         siegeCheckBreach();
+      }
+      // ===================== v29.2: MENEDÉK GAZDASÁG (hús, hátizsák, éhség/szomj) =====================
+      function resDefaults() { return { meat: 0, food: 100, water: 100, fuel: 2, gen: { on: false, crank: 0, fuelT: 0 }, mg: { meat: 0, t: 0 }, meals: 0, wat: 0, day: 1, fullT: 0 }; }
+      function resFrom(o) { // mentésből: hiányzó mező → alapérték, a gép mindig leállítva
+        const r = resDefaults(); if (!o || typeof o !== 'object') return r;
+        for (const k of ['meat', 'food', 'water', 'fuel', 'meals', 'wat', 'day']) if (Number.isFinite(+o[k])) r[k] = +o[k];
+        if (o.mg && Number.isFinite(+o.mg.meat)) r.mg.meat = +o.mg.meat;
+        r.day = Math.max(1, r.day | 0); r.food = clamp(r.food, 0, 100); r.water = clamp(r.water, 0, 100); return r;
+      }
+      function packCap() { return 10 + 5 * Math.min(10, state.aUp.b | 0); }
+      function addMeat(kg) { const R = state.res; if (!R) return 0; const a = Math.max(0, Math.min(kg, packCap() - R.meat)); R.meat += a; return a; }
+      function meatDrop(e) { // a megölt szörnyből hús esik (kiruccanáson)
+        if (!state.exp || inShelter()) return;
+        if (e.isBoss) { spawnPickup(e.x - 20, e.y - 10, 'meat', 12); return; }
+        if (Math.random() >= 0.3) return;
+        spawnPickup(e.x, e.y - 6, 'meat', Math.max(1, Math.round(Math.max(1, Math.round((e.radius || 12) / 9)) * (1 + 0.15 * (zoneLevel() - 1)))));
+      }
+      const FOOD_T = 720, WATER_T = 600; // ennyi s alatt fogy el kint
+      function needsTick(dt) {
+        const R = state.res; if (!R || !state.exp || !state.running || state.gameOver || state.devouring) return;
+        if (R.fullT > 0) R.fullT = Math.max(0, R.fullT - dt);
+        if (inShelter()) return; // bent nem fogy (csak alvás közben)
+        R.food = Math.max(0, R.food - 100 / FOOD_T * dt); R.water = Math.max(0, R.water - 100 / WATER_T * dt);
+        if (R.food < 25) state.hp = Math.min(state.hp, Math.ceil(state.maxHp * 0.8)); // éhes: −20% max. HP
+        if (R.food <= 0 || R.water <= 0) { state.hp = Math.max(1, state.hp - 1.5 * dt); if ((state.needWarnT = (state.needWarnT || 0) - dt) <= 0) { state.needWarnT = 6; addFloatingText(state.player.x, state.player.y - 60, R.food <= 0 ? 'ÉHEZEL!' : 'SZOMJAN HALSZ!', '#fca5a5', 1.4, 14); } }
+      }
+      function thirsty() { return !!(state.res && state.exp && !inShelter() && state.res.water < 25); }
+      function syncNeeds() {
+        const el = document.getElementById('hud-needs'); if (!el) return; const R = state.res, on = !!(state.exp && R && state.running);
+        if (el._on !== on) { el._on = on; el.style.display = on ? '' : 'none'; } if (!on) return;
+        const t = `HÚS ${Math.floor(R.meat)}/${packCap()}`; if (el._t !== t) { el._t = t; el.querySelector('.nv').textContent = t; }
+        el.querySelector('.nf').style.transform = `scaleX(${(R.food / 100).toFixed(3)})`; el.querySelector('.nw').style.transform = `scaleX(${(R.water / 100).toFixed(3)})`;
+        el.classList.toggle('low', R.food < 25 || R.water < 25);
       }
       const SHEL_INSIDE_MAX = 12;
       function shelterIntruder(k) { // a csarnok jobb szélén tör be
@@ -7059,7 +7106,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (w.shake > 0) triggerShake(w.shake, 0.11);
         state.gunRecoilX = -Math.min(7, 1.5 + w.shake + w.damage / 70);
         const m = getMuzzle(), mx = m.x, my = m.y;
-        const tremble = state.fear > 70 ? (state.fear - 70) * 0.004 : 0;
+        const tremble = (state.fear > 70 ? (state.fear - 70) * 0.004 : 0) + (thirsty() ? 0.07 : 0); // v29.2: a szomj remegteti a célzást
         const aim = state.aimAngle + (Math.random() - 0.5) * tremble;
         addLight(mx, my, 80 + Math.min(120, w.damage * 0.5), 0.07);
         weaponFx(w, m, aim); // v22.8: osztályonkénti torkolattűz, hüvely, visszarúgás, füst
@@ -7215,6 +7262,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
 
       function spawnPickup(x, y, kind, value) {
         if (kind === 'ammo' && state.pickups.length > 90) { ammoPickup(true); return; } // v27
+        if (kind === 'meat' && state.pickups.length > 90) { addMeat(value); return; } // v29.2
         if (state.pickups.length > 90 && kind !== 'medkit' && kind !== 'cell') { // v13: tömeges ölésnél a kredit egyből jóváíródik (nincs több száz érme a padlón)
           state.coins += value; state.totalEarned += value; state.score += value * 3; return;
         }
@@ -7317,6 +7365,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         }
 
         eliteDeath(enemy); // v24
+        meatDrop(enemy); // v29.2
         const mult = comboMult() * dayModMult(); // v24: napi csavar kredit-szorzója
         const roll = Math.random();
         if (enemy.isBoss) {
@@ -8355,7 +8404,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (state.cineT > 0) state.cineT -= dt;
         if (state.maxShield > 0 && state.shield < state.maxShield) {
           if (state.shieldRegenDelay > 0) state.shieldRegenDelay -= dt;
-          else state.shield = Math.min(state.maxShield, state.shield + (9 + state.armorTier * 1.5) * (1 + 0.15 * (state.aUp.r || 0)) * dt);
+          else state.shield = Math.min(state.maxShield, state.shield + (9 + state.armorTier * 1.5) * (1 + 0.15 * (state.aUp.r || 0)) * (thirsty() ? 0.5 : 1) * dt); // v29.2: szomjan fele
         }
         const coolRate = (18 + state.coolingLevel * 7) * (state.adrenTime > 0 ? 3 : 1);
         state.weaponHeat = Math.max(0, state.weaponHeat - coolRate * dt);
@@ -8400,7 +8449,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           updateTraps(dt); // v19: talajcsapdák
           updateSalvo(dt); // v20: rakéta-sorozatvető
         }
-        phaseUpdate(dt); siegeTick(dt); // v22: 1000 ajtó; v29.1: ostrom – kapu, kar, szakaszok
+        phaseUpdate(dt); siegeTick(dt); needsTick(dt); // v22: 1000 ajtó; v29.1: ostrom – kapu, kar, szakaszok
         bossFxUpdate(dt); // v23.1: Leviathan-képességek és halál
         droneUpdate(dt); updateCard(dt); halluUpdate(dt); // v24: drón, történet-kártya, hallucinációk
 
@@ -8689,7 +8738,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           const dx = state.player.x - pk.x;
           const dy = state.player.y - pk.y;
           const dist = Math.hypot(dx, dy);
-          const isCurrency = pk.kind === 'blood_shard' || pk.kind === 'coin_gold' || pk.kind === 'coin_bronze' || pk.kind === 'ammo'; // v27: a lőszer is magától felszívódik
+          const isCurrency = pk.kind === 'blood_shard' || pk.kind === 'coin_gold' || pk.kind === 'coin_bronze' || pk.kind === 'ammo' || (pk.kind === 'meat' && state.res && state.res.meat < packCap()); // v27: a lőszer is magától felszívódik; v29.2: a hús is, ha van hely
           const pullRadius = isCurrency ? Math.hypot(state.width, state.height) : magnetRadius;
           const pullSpeed = isCurrency ? 760 : 260;
           if (Math.hypot(dx, dy * 0.35) < pullRadius && dist > 1) { // v19: a fedélzetről a padlóra – a magasság kevésbé számít
@@ -8698,6 +8747,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           }
           if (dist < 34) {
             if (pk.kind === 'ammo') { AudioEngine.ammoClack(); ammoPickup(false); state.pickups.splice(i, 1); continue; } // v27
+            if (pk.kind === 'meat') { // v29.2: a hátizsákba
+              const a = addMeat(pk.value);
+              if (a <= 0) { if ((state.packWarnT || 0) < state.time) { state.packWarnT = state.time + 4; addFloatingText(state.player.x, state.player.y - 52, 'HÁTIZSÁK TELE', '#fca5a5', 1.2, 13); } continue; }
+              AudioEngine.meatSlap(0, 0.6); addFloatingText(pk.x, pk.y - 12, `+${a} kg HÚS`, '#f87171', 0.8, 12);
+              if (a < pk.value) { pk.value -= a; continue; } state.pickups.splice(i, 1); continue;
+            }
             AudioEngine.playPickup(pk.kind);
             if (pk.kind === 'medkit') {
               state.hp = Math.min(state.maxHp, state.hp + pk.value);
@@ -9512,6 +9567,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         for (const pk of state.pickups) {
           const py = pk.y + Math.sin(pk.bob) * 4;
           if (pk.kind === 'ammo') { drawAmmoBox(pk.x, py); continue; } // v27
+          if (pk.kind === 'meat') { // v29.2: véres húsdarab csonttal
+            ctx.fillStyle = '#e7e5e4'; ctx.fillRect(pk.x + 3, py - 7, 7, 3); ctx.beginPath(); ctx.arc(pk.x + 10, py - 6, 2.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(pk.x, py, 9, 6.5, -0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(pk.x - 1.5, py - 1.5, 6, 4, -0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fca5a5'; ctx.fillRect(pk.x - 4, py - 3, 3, 2); continue;
+          }
           if (pk.kind === 'medkit') {
             ctx.fillStyle = '#065f46'; ctx.fillRect(pk.x - 8, py - 8, 16, 16);
             ctx.fillStyle = '#34d399'; ctx.fillRect(pk.x - 2, py - 6, 4, 12); ctx.fillRect(pk.x - 6, py - 2, 12, 4);
@@ -10888,7 +10949,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         setW('fear-fill', f); setCls('fear-panel', 'high', f >= 70);
         { const wp = document.getElementById('hud-wave-txt').parentElement, ex = !!state.exp; // v28.6: napszám nincs; v29: kiruccanásban a megtett méter
           if (ex) setTxt('hud-wave-txt', inShelter() ? 'MENEDÉK' : `▶ ${expMeters()} m`);
-          syncActBtn(); syncGateMon(); // v29.1
+          syncActBtn(); syncGateMon(); syncNeeds(); // v29.1
           if (wp._ex !== ex) { wp._ex = ex; if (ex) wp.style.removeProperty('display'); else wp.style.setProperty('display', 'none', 'important'); } }
         const danger = state.wave >= 20 ? 'KATASZTROFÁLIS' : state.wave >= 12 ? 'KRITIKUS' : state.wave >= 7 ? 'MAGAS' : state.wave >= 4 ? 'EMELT' : 'ALACSONY';
         setTxt('hud-difficulty-txt', danger);
@@ -12223,7 +12284,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, shelterBg, fgLayersOn, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, shelterBg, fgLayersOn, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

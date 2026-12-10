@@ -248,6 +248,27 @@ await step('végső ellenőrzés javításai (v29.1.1): belépés tisztítás n�
   const ok = r.enterBlocked && r.enterOk && r.fgOut && r.fgIn && r.broken && r.repaired && r.hpKept && r.phase === 'home' && r.outside === r.want;
   return { ok, info: JSON.stringify(r) };
 });
+await step('hús és hátizsák, éhség/szomj (v29.2)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0;
+    o.hasRes = !!s.res && typeof s.res.food === 'number' && s.res.meat === 0; s.res.food = 100; s.res.water = 100;
+    o.cap0 = c.packCap(); o.add = c.addMeat(5); o.m5 = s.res.meat; c.addMeat(50); o.full = s.res.meat;
+    o.mod = !!c.ARMOR_MODS && c.ARMOR_MODS.some(m => m.k === 'b'); s.aUp.b = 2; o.cap2 = c.packCap(); s.aUp.b = 0;
+    c.needsTick(60); o.drain = s.res.food < 100 && s.res.water < 100;
+    c.setPause(true); const f0 = s.res.food; await wait(600); o.pauseHold = s.res.food === f0; c.setPause(false);
+    s.res.food = 10; s.hp = s.maxHp; c.needsTick(0.1); o.hungryCap = s.hp <= Math.ceil(s.maxHp * 0.8);
+    await wait(400); const el = document.getElementById('hud-needs'); o.hud = !!el && getComputedStyle(el).display !== 'none' && /HÚS/.test(el.textContent);
+    s.res.food = 80; s.res.water = 70; s.res.meat = 7; s.res.day = 3; c.saveCheckpoint();
+    c.continueGame(); await wait(200);
+    o.kept = s.res.meat === 7 && Math.abs(s.res.food - 80) < 1 && Math.abs(s.res.water - 70) < 1 && s.res.day === 3;
+    const d = JSON.parse(localStorage.getItem('c1k_save')); delete d.res; localStorage.setItem('c1k_save', JSON.stringify(d));
+    c.continueGame(); await wait(200); o.oldSave = s.res.food > 99 && s.res.meat === 0 && s.res.day === 1;
+    for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp;
+    return o; });
+  const ok = r.hasRes && r.cap0 === 10 && r.add === 5 && r.m5 === 5 && r.full === 10 && r.mod && r.cap2 === 20 && r.drain && r.pauseHold && r.hungryCap && r.hud && r.kept && r.oldSave;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
