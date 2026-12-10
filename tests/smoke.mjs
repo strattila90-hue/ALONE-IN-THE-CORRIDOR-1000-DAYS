@@ -616,6 +616,17 @@ async function run(browser, prof) {
     await S(() => { const c = window.__c1k, s = c.state; s.res.gen.on = false; s.shelLit = false; s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; });
     return { ok: r.smoke > 3 && r.grind > 0.5 && r.shots === 0, info: JSON.stringify(r) };
   });
+  await step('folyamatos haladás (v29.5): jobbra tartva a világ görög, a katona a sávban marad (HD + LOW)', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
+      c.__sk = setInterval(() => { for (const e of s.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); s.keys.add('KeyD'); });
+    await sleep(2500); await shot('haladas_v295');
+    const a = await S(() => { const s = window.__c1k.state; return { px: Math.round(s.exp.px), i: s.exp.i, x: Math.round(s.player.x), w: s.width, bg: window.__c1k.bgScrollX() }; });
+    await S(() => window.__c1k.setQuality('low')); await sleep(1200); await shot('haladas_v295_low');
+    const b = await S(() => { const s = window.__c1k.state; return { px: Math.round(s.exp.px) }; });
+    await S(() => { const c = window.__c1k, s = c.state; s.keys.delete('KeyD'); clearInterval(c.__sk); c.setQuality('auto'); for (let k = 0; k < 20 && s.exp.i > 0; k++) c.expGo(-1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 60; });
+    const ok = a.px > 100 && a.x <= a.w * 0.55 + 3 && a.bg > 100 && b.px > a.px;
+    return { ok, info: JSON.stringify(a) + ' low px ' + b.px };
+  });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
       const c = window.__c1k, s = c.state, res = [];

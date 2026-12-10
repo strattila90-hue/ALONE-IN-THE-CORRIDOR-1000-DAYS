@@ -445,6 +445,24 @@ await step('folyamatos haladás (v29.5): görgetés, szakaszhatár, blokkolás',
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('folyamatos haladás (v29.5): háttér, pásztázás, mentés', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.door = 1; s.doorTarget = 1; const w = s.width;
+    s.player.x = w - 20; c.phaseMove(1 / 60, 1, 600); o.leave = s.exp.i === 1 && !!s.pan && s.pan.dir === 1;
+    for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
+    const b0 = c.bgScrollX(); s.player.x = w * 0.55; for (let k = 0; k < 20; k++) c.phaseMove(1 / 60, 1, 300); o.bg = c.bgScrollX() - b0 > 50;
+    await wait(900); o.panEnds = !s.pan;
+    s.player.x = w * 0.3; for (let k = 0; k < 400 && s.exp.i > 0; k++) c.phaseMove(1 / 60, -1, 600);
+    o.homePan = s.exp.i === 0 && !!s.pan && s.pan.dir === -1;
+    for (const e of s.enemies) e.hp = 0; s.enemies.length = 0;
+    s.exp.i = 5; s.exp.best = 6; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; c.saveCheckpoint();
+    c.continueGame(); await wait(200); o.cont = s.exp.i === 6 && s.exp.px === 5 * s.width && s.phase === 'advance';
+    for (const e of s.enemies) e.hp = 0;
+    return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

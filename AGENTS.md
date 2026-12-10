@@ -393,3 +393,15 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **2× shield and gate:** `SHIELD_MULT = 2` (both `maxShield` assignments and the shop's tier cards; tier 0 still has 0 shield); `GATE_HP_MULT` 5 → 10.
   - Debug: `__c1k.GATE_HP_MULT/applyArmorStats/getArmorConfig`. Test step "v29.4" in `tests/expedition.mjs`, smoke step "gépek (v29.4)".
 - v29.4.1 (fix from the v29.4 review): the BÁZIS gate card shows the real multiplier (`kapu: ${GATE_HP_MULT}×`, now 10×). Test step "végső ellenőrzés javításai (v29.4.1)".
+- v29.5 **continuous travel** (owner request "no screen change between stages, continuous forward movement"; plan `docs/superpowers/plans/2026-12-10-v29-5.md`):
+  - **Road scrolling:**
+    - On the road (`roadScroll()`: expedition, `i ≥ 1`, phase advance/retreat) R. Voss walks in the band `SCR_LO` 0.30 w … `SCR_HI` 0.55 w. Past it the world slides (`expScroll(d)` → `scrollWorld(−d)`), which shifts monsters, pickups, corpses, gibs, particles, casings, pools, rings, floating texts, projectiles, flares, boss tentacles/hazards, road events (vents, room, survivor, beacon) and the floor-decal canvas (whole device pixels, the remainder carried).
+    - Things more than 0.6 screen behind are dropped (non-boss monsters, corpses, gibs); loot there is collected quietly.
+  - **Distance:** `state.exp.px` (forward px; walking back counts `EXP_BACK` = 2×) and `state.exp.scr` (the visual scroll).
+    - Every `state.width` px is a 40 m stage: `expStage(dir)` updates `X.i`/best/zone/biome and spawns the next pack + `advStart()` events + nest/beacon beyond the right edge (forward), or chasers (back).
+    - There is no `newScreen()`: monsters from the previous stage stay. Road monsters (`e.adv`) alive block forward scrolling.
+    - `px ≤ 0` while walking back = home (`expGo(−1)`).
+  - **Background:** far/mid/ground layers (HD) and the LOW `bgCv` tile horizontally, mirroring every second tile (`tileX`), offset by `bgScrollX()`; the fg decor wraps at 1.3× speed; a biome change fades the background through black (`state.bgFade`).
+  - **KAPU screen ↔ road** stays one transition: `expGo` sets `state.pan = {dir}` and the existing `flipShot` slide moves out to the left (leaving) or to the right (coming home).
+  - `expGo(dir)` is still the debug / FOLYTATÁS jump and keeps `px` consistent (`(i − 1) × width`); FOLYTATÁS from a beacon sets `px` too.
+  - Debug: `__c1k.phaseMove/scrollWorld/expScroll/expStage/roadScroll/bgScrollX`. Tests: two steps in `tests/expedition.mjs`; smoke step "folyamatos haladás (v29.5)" (HD + LOW screenshots, then back home).
