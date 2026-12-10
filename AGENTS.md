@@ -237,3 +237,14 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - Weapon chips show an ammo bar (`.am`); the HUD shows the count; saved in the checkpoint.
   - **Chainsaw** (`chainsaw`, 700 Cr, `kind:'chainsaw'` in `WEAPON_FX`): melee (`sawFire`, reach 74, up to 3 monsters, tears limbs), code-drawn animated HD gun image (`sawStrip`, `HD_DATA.m.weapons.chainsaw` registered at runtime), idle/rev sounds. The arsenal is now 27 weapons.
   - Debug: `__c1k.throwFlare/setGateTarget/gatePinch/ammoOf/ammoMax/ammoSet/ammoPickup/ammoRefillAll/deathCineStart/addGlass/sawFire/gateNear/noiseMul`. Smoke steps "v27" and "v27 halál-mozi".
+- v27.1 (owner request: "the old gate lever is not needed, no auto fire, debugging"):
+  - **No lever:** the gate lever is no longer drawn (HD and LOW), and the `#btn-seal` NYIT/ZÁR button stays hidden (`syncSealBtn` never sets `on`; the element is kept in the DOM).
+    - The gate is moved only by `#gate-slider` (it pulses while the gate must be opened: `arrive`, or `advance` with the gate closed); `,` / `.` move it, and **L** fully opens or closes it (`leverPull`).
+    - Both work when the hero is near the gate (`gateNear`: from 230 px in front of it to 110 px behind it).
+    - Opening the gate in `arrive` starts the next day. Banners say "NYISD KI A CSÚSZKÁVAL".
+    - `gateGeom().leverX` stays only as a coordinate (a standing spot used by tests).
+  - **No auto fire** (supersedes the v26 AUTO menu item): `#btn-menu-auto`, the "AUTO-TŰZ INDULÁSKOR" setting, the E key and the gamepad toggle were removed, and `state.autoFire` is always false in play (`toggleAuto` is a no-op). Tests may still set `state.autoFire` directly to clear monsters. Shooting is manual: FIRE / tap / mouse / Space / gamepad. Turrets and the drone still fire on their own.
+  - **Fixes from the debugging pass:**
+    - The slider knob stays inside the track, so it no longer covers the NYIT label.
+    - On the deck (day 1) the chainsaw reaches down to monsters at the wreck wall or climbing it.
+    - When a gun runs dry, the auto-switch never picks the chainsaw (melee; it is only selected by hand).

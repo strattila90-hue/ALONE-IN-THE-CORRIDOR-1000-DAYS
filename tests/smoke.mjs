@@ -544,7 +544,7 @@ async function run(browser, prof) {
     });
     return { ok: r.n === 7 && r.map === '0.0 0.0 1.0 2.0 6.0 6.0 0.1 0.2' && r.err <= 0, info: JSON.stringify(r) };
   });
-  await step('1000 ajtó (v22): napvég → rámpa → előre → kapu → kar: nyit (új nap) → kar: zár → szárnyak összezárnak', async () => {
+  await step('1000 ajtó (v22): napvég → rámpa → előre → kapu → nyit (új nap) → zár → szárnyak összezárnak; csúszka látszik, kar-gomb nincs', async () => {
     const st = () => S(() => { const s = window.__c1k.state; return { ph: s.phase, w: s.wave, g: s.gate, x: s.player.x, door: s.door || 0, lx: window.__c1k.gateGeom ? window.__c1k.gateGeom().leverX : 0 }; });
     const until = async (cond, ms) => { const t0 = Date.now(); let o; while (Date.now() - t0 < ms) { o = await st(); if (cond(o)) return o; await sleep(150); } return o; };
     const a = await st();
@@ -558,13 +558,13 @@ async function run(browser, prof) {
     await S(() => clearInterval(window.__c1k.__advK));
     await until(o => Math.abs(o.x - o.lx) < 50, 8000);
     await S(() => window.__c1k.state.keys.delete('KeyD'));
-    const btn = await S(() => { const b = document.getElementById('btn-seal'); return !!b && getComputedStyle(b).display !== 'none'; });
+    const btn = await S(() => { const b = document.getElementById('gate-slider'), k = document.getElementById('btn-seal'); return !!b && getComputedStyle(b).display !== 'none' && (!k || getComputedStyle(k).display === 'none'); }); // v27.1: kar helyett csúszka
     await S(() => window.__c1k.leverPull());
     const open = await until(o => o.ph === 'defend' && o.door > 0.95, 6000);
     await S(() => { const c = window.__c1k; c.state.player.x = c.gateGeom().leverX; c.leverPull(); }); // a visszalökés elvihette a kar mellől
     const shut = await until(o => o.door < 0.01, 8000);
     const ok = adv0.ph === 'advance' && adv.n > 0 && adv.x <= adv.w - 149 && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
-    return { ok, info: `út: ${adv.n} szörny, megállt ${Math.round(adv.x)}/${Math.round(adv.w)}, kar-gomb ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
+    return { ok, info: `út: ${adv.n} szörny, megállt ${Math.round(adv.x)}/${Math.round(adv.w)}, csúszka (kar nélkül) ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
   });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
@@ -644,11 +644,11 @@ async function run(browser, prof) {
     await new Promise(res => setTimeout(res, 400));
     return { ok: r.lost === 3 && r.weaker && r.limp && r.cut && r.flinch && r.bump && r.dead && r.ch !== false, info: JSON.stringify(r) };
   });
-  await step('v26: alsó harci sáv (gránát/adrenalin/BOLT), nyomva tartott fegyverfejlesztés, görgetés nélküli bolt, AUTO a menüben', async () => {
+  await step('v26: alsó harci sáv (gránát/adrenalin/BOLT), nyomva tartott fegyverfejlesztés, görgetés nélküli bolt, nincs AUTO-tűz (v27.1)', async () => {
     const lay = await S(() => {
       const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
       const bb = document.getElementById('bottom-bar');
-      return { pad: vis(document.getElementById('left-action-pad')), inBar: ['btn-grenade', 'btn-adren', 'btn-open-shop'].every(id => bb.contains(document.getElementById(id)) && vis(document.getElementById(id))), auto: !!document.getElementById('btn-menu-auto') };
+      return { pad: vis(document.getElementById('left-action-pad')), inBar: ['btn-grenade', 'btn-adren', 'btn-open-shop'].every(id => bb.contains(document.getElementById(id)) && vis(document.getElementById(id))), auto: !document.getElementById('btn-menu-auto') }; // v27.1: nincs automata tüzelés
     });
     await S(() => { const s = window.__c1k.state; s.coins += 100000; });
     const lv = () => S(() => { const s = window.__c1k.state, u = s.wUp[s.currentWeaponId] || {}; return (u.r || 0) + (u.d || 0) + (u.h || 0) + (u.c || 0) + (u.o || 0); });
