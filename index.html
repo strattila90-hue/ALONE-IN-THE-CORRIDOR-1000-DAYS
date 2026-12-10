@@ -1529,6 +1529,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 @media (hover:none),(pointer:coarse),(max-width:899px){
   #bottom-bar{left:max(150px,env(safe-area-inset-left)) !important;right:auto !important;transform:none !important;bottom:max(4px,env(safe-area-inset-bottom)) !important;max-width:calc(100vw - 150px - 96px)}
   #weapon-strip{max-width:none !important;flex:1 1 auto;min-width:0;opacity:.9 !important}
+  body:has(#btn-seal.on) #bottom-bar{max-width:calc(100vw - 150px - 176px)} /* v26.1: a kapu karja (NYIT/ZÁR) ne takarja a BOLT gombot */
 }
 @media (hover:none),(pointer:coarse),(max-width:899px){#story-line{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px) !important}}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){#bottom-act .ico-pad{width:66px !important;height:74px !important}#bottom-act .ico-pad .ps,#bottom-act #btn-open-shop .hb-cap,#bottom-act #btn-open-shop .badge-alert{font-size:15px !important}#bottom-act #btn-open-shop .badge-alert{min-width:20px;height:20px;line-height:20px}}
@@ -1631,6 +1632,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 #menu-modal.ns #modal-items.d3 .up-btn .ui{display:none !important}
 #menu-modal.ns #modal-items.d3 .pips{display:none !important}
 #menu-modal.ns #modal-items.d3 .sbar{font-size:13px !important;line-height:1.05}
+#menu-modal.ns #modal-items.d3 .slot-card:not(.owned) .item-stats{display:none !important}
 @media (max-height:500px){
   #menu-modal.ns .modal-card{width:100vw !important;height:100vh !important;border-radius:0 !important;width:calc(100vw / var(--ui,1)) !important;height:calc(100vh / var(--ui,1)) !important}
   #menu-modal.ns .modal-top{padding:4px 8px 6px !important}
@@ -1999,7 +2001,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v26.0';
+      const GAME_VERSION = 'v26.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -9644,9 +9646,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           const card = document.createElement('div'); card.className = 'shop-item slot-card' + (sl.type ? ' owned' : '');
           const where = i < 2 ? `FEDÉLZET ${i + 1}. HELY` : `ELÜLSŐ FAL ${i - 1}. HELY`;
           const D = sl.type && TURRET_DEFS[sl.type];
-          card.innerHTML = `<div><div class="item-name">${where} — ${D ? `${D.name.toUpperCase()} (SZINT ${sl.lvl}/4)` : 'ÜRES'}</div>
+          // v26.1: rövid cím (torony neve), a hely és a szint a statisztika-sorban – telefonon sem tolja ki a gombokat
+          card.title = `${where}${D ? ' — ' + D.name.toUpperCase() + ' (SZINT ' + sl.lvl + '/4)' : ' — ÜRES'}`;
+          card.innerHTML = `<div><div class="item-name">${D ? D.name.toUpperCase() : where.replace('. HELY', '.')}</div>
             <div class="item-desc">${D ? D.desc : 'Válassz tornyot erre a helyre. Az eladás a ráköltött kredit felét adja vissza.'}</div>
-            ${D ? `<div class="item-stats">Sebzés: ${D.dmg(sl.lvl)} • Tűz: ${(1 / D.cd(sl.lvl)).toFixed(1)}/s${D.range < 1e6 ? ' • Hatótáv: ' + D.range + ' px' : ''}${sl.type === 'tesla' ? ' • Lánc: ' + (3 + sl.lvl) : ''}</div>` : ''}</div>`;
+            <div class="item-stats">${D ? `${where.replace('. HELY', '.')} • Szint ${sl.lvl}/4 • Sebzés: ${D.dmg(sl.lvl)} • Tűz: ${(1 / D.cd(sl.lvl)).toFixed(1)}/s${D.range < 1e6 ? ' • Hatótáv: ' + D.range + ' px' : ''}${sl.type === 'tesla' ? ' • Lánc: ' + (3 + sl.lvl) : ''}` : 'Üres hely – válassz tornyot'}</div></div>`;
           const row = document.createElement('div'); row.className = 'up-grid';
           if (!D) for (const t of TURRET_TYPES) {
             const T = TURRET_DEFS[t], c = T.cost(0);

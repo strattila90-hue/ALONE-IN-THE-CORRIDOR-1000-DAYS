@@ -658,7 +658,7 @@ async function run(browser, prof) {
     const l1 = await lv();
     const cov = await S(() => { const b = document.getElementById('btn-open-shop'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       const s = window.__c1k.state; return { r: [r.x, r.y, r.width, r.height].map(Math.round).join(','), top: t ? (t.id || t.className || t.tagName) : 'null', run: s.running, go: s.gameOver, pause: s.paused }; });
-    try { await page.click('#btn-open-shop', { timeout: 5000 }); } catch (err) { return { ok: false, info: 'BOLT gomb nem kattintható: ' + JSON.stringify(cov) }; }
+    try { await page.click('#btn-open-shop', { timeout: 5000 }); } catch (err) { return { ok: false, info: 'BOLT gomb nem kattintható: ' + JSON.stringify(cov) + ' ' + String(err).split('\n').filter(l => /intercept|stable|visible|retrying|waiting/.test(l)).slice(-4).join(' / ') }; }
     await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
     const over = [];
     for (const t of ['weapons', 'armor', 'barricade', 'build']) {
