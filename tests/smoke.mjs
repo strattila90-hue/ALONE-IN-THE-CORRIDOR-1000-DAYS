@@ -597,13 +597,13 @@ async function run(browser, prof) {
     await sleep(1200);
     await S(() => { const c = window.__c1k, s = c.state, F = s.res.furn; s.coins = 3000; F.rack = 1; F.cab = 1; F.meds = 2; F.dmg = { tank: true, mg: true }; s.player.x = c.shelterSpotX('bench'); });
     await sleep(200); await page.keyboard.press('KeyE'); await sleep(400);
-    const m = await S(() => { const el = document.getElementById('modal-items'); return { open: document.getElementById('menu-modal').classList.contains('active'), tab: el.dataset.tab, fit: el.scrollHeight <= el.clientHeight + 2, cards: el.querySelectorAll('.furn-card').length, rep: el.querySelectorAll('[data-act="repair"]').length }; });
+    const m = await S(() => { const el = document.getElementById('modal-items'); return { open: document.getElementById('menu-modal').classList.contains('active'), tab: el.dataset.tab, fit: el.scrollHeight <= el.clientHeight + 2, cards: el.querySelectorAll('.furn-card').length, clip: [...el.querySelectorAll('.furn-card')].filter(c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.up-btn')].some(b => { const q = b.getBoundingClientRect(); return q.right > r.right + 1 || q.bottom > r.bottom + 1; }); }).length, rep: el.querySelectorAll('[data-act="repair"]').length }; });
     await shot('berendezes_v293_katalogus');
     await S(() => document.getElementById('btn-back-game').click()); await sleep(300);
     await shot('berendezes_v293');
     const tab = await S(() => { const a = document.querySelector('.tab-btn.active'); return a && a.dataset.tab; });
     await S(() => { const c = window.__c1k, s = c.state; s.res.furn.dmg = {}; s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; });
-    const ok = m.open && m.tab === 'furn' && m.fit && m.cards === 6 && m.rep === 2 && tab === 'weapons';
+    const ok = m.open && m.tab === 'furn' && m.fit && m.clip === 0 && m.cards === 6 && m.rep === 2 && tab === 'weapons';
     return { ok, info: JSON.stringify(m) + ' fül: ' + tab };
   });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
