@@ -205,6 +205,27 @@ await step('ostrom: HP fogy, szünet/bolt megállítja, kilépéskor kint várna
   const ok = r.rates.join() === '4,12,25' && r.n0 === 3 && r.hpDrop && r.capOk && r.monVis && r.pauseHold && r.siegeNull && r.outside === r.nOut && r.monHidden;
   return { ok, info: JSON.stringify(r) };
 });
+await step('áttörés: betörnek, létrán felmásznak, kilépés tiltva (v29.1)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; c.doShelterAction();
+    const g = c.shelterGeom(); s.barricadeHp = 1; s.siege.n = 8; c.siegeTick(1);
+    const alive = () => s.enemies.filter(e => e.hp > 0);
+    o.broken = s.doorBroken; o.inN = alive().length; o.allHall = alive().every(e => (e.lvl | 0) === 0);
+    s.player.x = g.doorX; let a = c.shelterAction(); o.exitBlocked = a && a.k === 'exit' && a.ok === false;
+    // egy szörny a hős alatt (a hős fent áll), a többi elkábítva messze
+    const [m, ...rest] = alive(); for (const e of rest) { e.stun = 99; e.x = s.width + 120; }
+    s.siege.acc = -1e9; s.player.x = 150; s.player.invulnTimer = 0; m.x = 158; m.stun = 0; m.frenzy = 0; const hp0 = s.hp, x0 = m.x;
+    await wait(800); o.noFloorHit = s.hp === hp0; o.toLadder = m.x > x0;
+    for (let k = 0; k < 40 && (m.lvl | 0) !== 1; k++) await wait(150);
+    o.up = (m.lvl | 0) === 1; o.footOk = Math.abs(m.y + m.foot - (g.upY + 32)) < 2;
+    for (const e of s.enemies) e.hp = 0; await wait(200);
+    s.player.x = g.doorX; a = c.shelterAction(); o.exitOk = a && a.k === 'exit' && a.ok === true;
+    c.exitShelter(); s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp; for (const e of s.enemies) e.hp = 0;
+    return o; });
+  const ok = r.broken && r.inN >= 4 && r.allHall && r.exitBlocked && r.noFloorHit && r.toLadder && r.up && r.footOk && r.exitOk;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

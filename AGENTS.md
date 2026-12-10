@@ -302,3 +302,18 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - `newScreen()` clears boss hazards (`bfx` tents/hz/roar/dark).
   - `updateAlert`: no HORDA-ÉJSZAKA during an expedition, RONCS alerts only on the KAPU screen.
   - Debug: `__c1k.heroFloorY/bfx/updateAlert`; test step "végső-ellenőrzés javításai (v29.0.1)" in `tests/expedition.mjs`.
+- v29.1 **MENEDÉK – M2: shelter interior, siege, breach** (plan `docs/superpowers/plans/2026-12-10-menedek-m2.md`):
+  - **Entry / exit:** on the KAPU screen, at the wreck's airlock (`player.x ≤ getBarricadeX() + 60`, phase `home`) with the gate closed and unbroken, the action shield `#btn-act` (first in `#bottom-act`, only visible when an action exists; short state BE / KI / LE / FEL / ZÁRVA) or **E** enters the shelter (`enterShelter`). The ZSILIP door in the anteroom leads back out (`exitShelter`), blocked while any monster is inside.
+  - **Shelter screen:** phase `shelter` (`inShelter()`). `homeScreen()` and `gateOn()` are false inside. `shelterGeom()` gives `upY` (anteroom hero y, 0.40 h), `hallY`, `ladderX` (0.30 w), `doorX`, `anteX1`, `trophyX`. `state.shel = { lvl, cl, from, to }`: 1 = anteroom, 0 = hall. Climbing takes `SHEL_CLIMB` 0.9 s, via E / W / S / joystick up-down at the ladder (`shelterVInput`). `drawShelter` is code-drawn in both HD and LOW: ribbed wall, pipes, anteroom slab with railing, ZSILIP door, ladder, hall floor on `laneFootY()`, two red emergency lamps, a locked TRÓFEATEREM door. HD fog, ceiling-lamp glows and `drawMood` are skipped inside; darkness base 0.9 (no aggregator until M3). The HUD meter shows `MENEDÉK`.
+  - **Siege:** `state.siege = { t, n, acc, kAcc, z, thudT }` exists only inside; `siegeTick(dt)` runs from `update`, so pause and the shop stop it.
+    - Entering takes the monsters alive in front of the gate as `n`; `z = zoneLevel(best m)`.
+    - Arrivals: `siegeRate(t, z) = (3 + z) × 1/2/3/5` per minute (0–60 s / –180 s / –300 s / later), capped at `siegeCap(z) = 10 + 2z`.
+    - Turrets thin it out at `0.5 × turretPower()` per minute (`turretPower()` = the sum of the slot levels).
+    - Gate damage: `n × SIEGE_DPS (2) / GATE_HP_MULT` per second.
+    - Leaving spawns `min(n, cap)` monsters in front of the gate.
+    - `#gate-mon` (top right, only inside): gate HP bar, `KINT: n`, `ÁTTÖRÉSIG ~m:ss` from `siegeEta()` (1 s projection, ≤ 900 s) or `TARTJA` / `A KAPU ÁTSZAKADT`; distant thuds while `n > 0`.
+  - **Breach** (`siegeCheckBreach`): at gate HP 0 inside, `doorBroken`, banner `ÁTTÖRÉS! // A RAJ BENT VAN`, and `min(n, 4 + z)` monsters burst in at the hall's right edge (`shelterIntruder`). While the gate is broken, new arrivals come inside (at most `SHEL_INSIDE_MAX` 12 alive).
+  - **Levels:** monsters carry `e.lvl`, and `clampEnemyY` puts `lvl 1` on the anteroom slab. `shelterAI` (called first in `floorAI`) walks a monster on the wrong level to the ladder; it climbs for 1 s and does no damage while walking or climbing.
+  - Debug: `__c1k.inShelter/shelterGeom/shelterAction/doShelterAction/enterShelter/exitShelter/siegeRate/siegeTick/siegeEta/turretPower/setPause/getBarricadeX`.
+  - Tests: three new steps in `tests/expedition.mjs`; smoke step "menedék (v29.1)".
+  - Not yet: turrets drawn/firing on the KAPU screen, aggregator/light/power, meat/hunger/sleep, death in bed (M3+).
