@@ -54,6 +54,23 @@ await step('méter-HUD: kiruccanás előtt rejtve, utána "▶ 40 m"', async () 
   const t = await S(() => { const el = document.getElementById('hud-wave-txt'); return { txt: el.textContent, d: getComputedStyle(el.parentElement).display }; });
   return { ok: r.before === 'none' && r.m === 40 && r.z === 1 && r.z5 === 5 && !r.home && !r.gate && t.txt === '▶ 40 m' && t.d !== 'none', info: JSON.stringify({ r, t }) };
 });
+await step('expGo: előre 40 m, szakasz-raj zárja a kijáratot, balra mindig vissza lehet', async () => {
+  const r = await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+    s.exp = { i: 0, best: 0, nests: [], beacon: 0 }; c.expGo(1);
+    const a = { i: s.exp.i, ph: s.phase, w: s.wave, foes: s.enemies.filter(e => e.adv && e.hp > 0).length, x: s.player.x };
+    s.player.x = 12; s.keys.add('KeyA'); return a; });
+  await sleep(500);
+  const b = await S(() => { const s = window.__c1k.state; s.keys.delete('KeyA'); return { i: s.exp.i, ph: s.phase, x: s.player.x }; });
+  return { ok: r.i === 1 && r.ph === 'advance' && r.w === 1 && r.foes >= 7 && b.i === 0, info: JSON.stringify({ r, b }) };
+});
+await step('exitLeftWhileFoes + retreat 80 m-es lépés + helyszín a méterből', async () => {
+  const r = await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+    s.exp = { i: 12, best: 12, nests: [], beacon: 0 }; c.expGo(1);
+    const fwd = { m: c.expMeters(), w: s.wave, biome: s.biome, ph: s.phase };
+    c.expGo(-1); const back = { i: s.exp.i, ph: s.phase, x: Math.round(s.player.x), chase: s.enemies.filter(e => e.frenzy > 0).length, adv: s.enemies.filter(e => e.adv).length, best: s.exp.best };
+    return { fwd, back, w: s.width }; });
+  return { ok: r.fwd.m === 520 && r.fwd.w === 7 && r.fwd.biome === 1 && r.back.i === 11 && r.back.ph === 'retreat' && r.back.x === r.w - 46 && r.back.chase >= 2 && r.back.adv === 0 && r.back.best === 13, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
