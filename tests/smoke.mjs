@@ -656,7 +656,10 @@ async function run(browser, prof) {
     const chip = page.locator(`#weapon-strip .wslot[data-wid="${w0}"]`); const bx = await chip.boundingBox();
     await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await page.mouse.down(); await page.waitForTimeout(1600); await page.mouse.up();
     const l1 = await lv();
-    await page.click('#btn-open-shop'); await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
+    const cov = await S(() => { const b = document.getElementById('btn-open-shop'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      const s = window.__c1k.state; return { r: [r.x, r.y, r.width, r.height].map(Math.round).join(','), top: t ? (t.id || t.className || t.tagName) : 'null', run: s.running, go: s.gameOver, pause: s.paused }; });
+    try { await page.click('#btn-open-shop', { timeout: 5000 }); } catch (err) { return { ok: false, info: 'BOLT gomb nem kattintható: ' + JSON.stringify(cov) }; }
+    await page.waitForSelector('#menu-modal.active', { timeout: 3000 });
     const over = [];
     for (const t of ['weapons', 'armor', 'barricade', 'build']) {
       await page.click(`.tab-btn[data-tab="${t}"]`); await page.waitForTimeout(250);
@@ -672,14 +675,14 @@ async function run(browser, prof) {
   });
   await step('v26: zárt kapunál a szörnyek a kapu elé ütköznek, nem lógnak bele (keskeny kapu)', async () => {
     const r = await S(() => new Promise(res => {
-      const c = window.__c1k, s = c.state, sv = { g: s.gate, d: s.door, dt: s.doorTarget, ph: s.phase, px: s.player.x };
+      const c = window.__c1k, s = c.state, sv = { g: s.gate, d: s.door, dt: s.doorTarget, ph: s.phase, px: s.player.x, bh: s.barricadeHp };
       for (const e of s.enemies) e.hp = 0;
-      s.gate = Math.max(1, s.gate); s.door = 0; s.doorTarget = 0; s.phase = 'defend';
+      s.gate = Math.max(1, s.gate); s.door = 0; s.doorTarget = 0; s.phase = 'defend'; s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp * 50; s.hp = s.maxHp;
       const G = c.gateGeom(); s.player.x = G.leverX - 60;
       const es = ['spitter', 'brute', 'hound', 'stalker'].map((k, i) => { const e = c.spawnEnemy(k); e.x = G.x1 + 50 + i * 60; e.hp = e.maxHp = 1e6; return e; });
       setTimeout(() => {
         const out = es.map(e => ({ k: e.typeKey, gap: Math.round(e.x - c.frontOf(e) - G.x1), bar: !!e.atBar }));
-        for (const e of es) e.hp = 0; Object.assign(s, { gate: sv.g, door: sv.d, doorTarget: sv.dt, phase: sv.ph }); s.player.x = sv.px;
+        for (const e of es) e.hp = 0; Object.assign(s, { gate: sv.g, door: sv.d, doorTarget: sv.dt, phase: sv.ph, barricadeHp: Math.min(sv.bh, s.barricadeMaxHp) }); s.player.x = sv.px;
         res(out);
       }, 4500);
     }));
