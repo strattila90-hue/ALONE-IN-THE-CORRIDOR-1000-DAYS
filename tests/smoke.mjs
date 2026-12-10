@@ -689,6 +689,48 @@ async function run(browser, prof) {
     const ok = r.filter(x => x.bar).length >= 2 && r.every(x => x.gap >= 0);
     return { ok, info: r.map(x => `${x.k} ${x.gap}px${x.bar ? ' (kapunál)' : ''}`).join(', ') };
   });
+  await step('v27: véges lőszer (kifogy → csőpuska), felvétel, fáklya csalogat, kapucsúszka csíp, láncfűrész vág, csúszka látszik', async () => {
+    const e0 = errors.length;
+    const r = await S(() => new Promise(res => {
+      const c = window.__c1k, s = c.state, out = {}, sv = { g: s.gate, d: s.door, dt: s.doorTarget, ph: s.phase, px: s.player.x, w: s.currentWeaponId, uw: s.unlockedWeapons.slice() };
+      for (const e of s.enemies) e.hp = 0;
+      s.gate = Math.max(1, s.gate); s.phase = 'defend'; s.door = 1; s.doorTarget = 1; s.doorBroken = false; s.hp = s.maxHp;
+      const G = c.gateGeom(); s.player.x = G.leverX;
+      // lőszer: kiürítés → automatikus váltás az alapfegyverre
+      if (!s.unlockedWeapons.includes('smg_9mm')) s.unlockedWeapons.push('smg_9mm');
+      if (!s.unlockedWeapons.includes('chainsaw')) s.unlockedWeapons.push('chainsaw');
+      for (const id of s.unlockedWeapons) if (id !== 'pipe_shotgun') c.ammoSet(id, 0);
+      c.selectWeapon('smg_9mm'); s.fireCooldown = 0; c.fireWeapon();
+      // láncfűrész
+      setTimeout(() => {
+        out.switched = s.currentWeaponId;
+        c.ammoPickup(true); out.picked = c.ammoOf('smg_9mm') > 0 || c.ammoOf('chainsaw') > 0;
+        c.ammoSet('chainsaw', c.ammoMax('chainsaw')); c.selectWeapon('chainsaw');
+        const t = c.spawnEnemy('brute'); t.x = s.player.x + 50; t.hp = t.maxHp = 5000; t.speed = 0;
+        for (let i = 0; i < 15; i++) { s.fireCooldown = 0; s.weaponHeat = 0; c.fireWeapon(); }
+        out.saw = 5000 - t.hp; t.hp = 0;
+        // fáklya
+        const fl = []; for (let i = 0; i < 3; i++) { const e = c.spawnEnemy('swarmer'); e.x = s.player.x + 200 + i * 40; e.hp = e.maxHp = 1e5; fl.push(e); }
+        const n0 = s.flareN; c.throwFlare(); out.flareUsed = n0 - s.flareN;
+        setTimeout(() => {
+          out.lured = fl.filter(e => e.lure).length; if (!out.lured) out.dbg = { hush: s.hush, f: (s.flareObjs || []).map(f => [Math.round(f.x), f.landed, +f.life.toFixed(1), f.hp]), xs: fl.map(e => [Math.round(e.x), e.hp, e.held, e.flee, e.dropZ, e.onDeck]), px: Math.round(s.player.x), W: s.width, dev: s.devouring, go: s.gameOver }; for (const e of fl) e.hp = 0; s.flareObjs.length = 0;
+          // kapucsúszka + csípés
+          const b = c.spawnEnemy('brute'); b.x = G.gx; b.hp = b.maxHp = 1e5; s.door = 1; s.doorTarget = 1; s.player.x = G.leverX;
+          out.setOk = c.setGateTarget(0.35);
+          const sl = document.getElementById('gate-slider'); out.slider = !!sl && getComputedStyle(sl).display !== 'none' && sl.getBoundingClientRect().width > 60;
+          setTimeout(() => {
+            out.door = +s.door.toFixed(2); out.pinchDmg = Math.round(1e5 - b.hp); b.hp = 0;
+            s.unlockedWeapons = sv.uw; for (const id of sv.uw) c.ammoSet(id, c.ammoMax(id)); c.selectWeapon(sv.w);
+            Object.assign(s, { gate: sv.g, door: sv.d, doorTarget: sv.dt, phase: sv.ph, doorManual: false }); s.player.x = sv.px;
+            res(out);
+          }, 1300);
+        }, 2200);
+      }, 900);
+    }));
+    const errs = errors.slice(e0);
+    const ok = r.switched === 'pipe_shotgun' && r.picked && r.saw > 0 && r.flareUsed === 1 && r.lured >= 2 && r.setOk && r.slider && r.door > 0.2 && r.door < 0.5 && r.pinchDmg > 0 && errs.length === 0;
+    return { ok, info: JSON.stringify(r) + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
+  });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;
@@ -713,6 +755,17 @@ async function run(browser, prof) {
       return { ok: Math.abs(got - Math.max(-0.5, Math.min(0.5, want))) < 0.2 && fired, info: `cél ${want.toFixed(2)} rad, cső ${got.toFixed(2)} rad, lövés ${fired}` };
     });
     return r;
+  });
+  await step('v27 halál-mozi: a hős halálakor filmes kivégzés (lefejezés/szétszaggatás/raj), vér a képernyőn, majd game over hiba nélkül', async () => {
+    const e0 = errors.length;
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.paused = false; const e = c.spawnEnemy('stalker'); e.x = s.player.x + 50; s.player.invulnTimer = 0; s.hp = 1; s.shield = 0; c.damagePlayer(80); });
+    await sleep(1800);
+    const mid = await S(() => { const s = window.__c1k.state; return { dc: !!s.dc, script: s.dc && s.dc.script, glass: (s.glass || []).length, cls: document.body.classList.contains('dc-on') }; });
+    await shot('9_death');
+    await page.waitForFunction(() => window.__c1k.state.gameOver, null, { timeout: 12000 }).catch(() => {});
+    const go = await S(() => ({ over: window.__c1k.state.gameOver, cls: document.body.classList.contains('dc-on') }));
+    const errs = errors.slice(e0);
+    return { ok: mid.dc && mid.cls && go.over && !go.cls && errs.length === 0, info: `mozi ${mid.script}, vérfolt ${mid.glass}, game over ${go.over}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
   rec('nincs konzol/oldal hiba', errors.length === 0, errors.slice(0, 3).join(' | ').slice(0, 300));
   await ctx.close();

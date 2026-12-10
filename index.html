@@ -1502,6 +1502,28 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
   #btn-salvo.shb{bottom:92px}
 }
 </style>
+<style id="v27-ui">
+/* v27: fáklya-pajzs, lőszer-csík a fegyverchipeken, kapu-csúszka, lőszer-gombok a boltban */
+#bottom-act #btn-flare.shb{--c1:#4a2a26 !important;--c2:#170c0a !important;--gl:transparent !important}
+#bottom-act #btn-flare.empty{opacity:.5}
+.wslot .am{position:absolute;left:4px;right:4px;bottom:2px;height:3px;background:rgba(20,14,10,.85);border-radius:2px;overflow:hidden;pointer-events:none}
+.wslot .am i{display:block;height:100%;width:100%;background:#c9a24a;transform-origin:left center}
+.wslot .am.inf i{background:#6f8a62}
+.wslot.empty canvas{opacity:.35;filter:grayscale(1)}
+.wslot.empty .am{background:#6a1010}
+#gate-slider{position:fixed;z-index:40;display:none;align-items:center;gap:5px;height:30px;padding:0 7px;border-radius:15px;background:rgba(12,9,8,.8);border:2px solid #46423c;box-shadow:0 2px 8px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+#gate-slider .gs-lb{font:400 12px/1 "HollowMary",monospace;color:#bfb4a2;letter-spacing:.04em;pointer-events:none}
+#gate-slider .gs-track{position:relative;flex:1;height:20px;border-radius:10px;background:repeating-linear-gradient(135deg,#2a2622 0 6px,#1a1715 6px 12px);border:1px solid #5e5a53;cursor:ew-resize;touch-action:none}
+#gate-slider .gs-fill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left center;background:linear-gradient(90deg,rgba(130,34,22,.75),rgba(90,140,70,.75));border-radius:10px;pointer-events:none}
+#gate-slider .gs-thumb{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9cfbd,#7a6f60 60%,#3a332c);border:2px solid #120d0a;box-shadow:0 0 6px rgba(255,200,120,.35);pointer-events:none}
+#gate-slider.drag .gs-thumb{box-shadow:0 0 12px rgba(255,210,140,.85)}
+#gate-slider.far{opacity:.45}
+#gate-slider.broken .gs-thumb{background:#5a1010}
+body:has(#gameover-screen.active) #gate-slider,body:has(#start-screen.active) #gate-slider,body:has(#menu-modal.active) #gate-slider,body:has(#pause-screen.active) #gate-slider,body:has(#intro-screen.on) #gate-slider{visibility:hidden}
+#modal-items .item-actions .ammo-btn{background:linear-gradient(180deg,#4d4a2a,#23210f) !important;color:#efe3b8 !important}
+#modal-items .item-actions:has(.ammo-btn){display:flex;gap:6px;flex-wrap:wrap}
+body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on #gate-slider,body.dc-on #btn-seal,body.dc-on #btn-build,body.dc-on #btn-salvo,body.dc-on #wave-banner,body.dc-on #story-line,body.dc-on #combo-box,body.dc-on #right-action-pad,body.dc-on #ver-tag,body.dc-on #desktop-hint{visibility:hidden !important}
+</style>
 <style id="v26-ui">
 /* ===== v26 (tulajdonosi kérés): bal pajzssor nélkül, alsó harci sáv, visszafogott pajzsok, görgetés nélküli bolt ===== */
 #left-action-pad,#ability-strip{display:none !important}
@@ -1694,6 +1716,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
     <symbol id="i-sh-build" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M31 4 a11 11 0 0 0 -10 15 L6 34 a5 5 0 0 0 7 7 L28 26 a11 11 0 0 0 15 -10 L36 21 L29 19 L27 12 Z" fill="#f4efe4"/><circle cx="9.6" cy="37.6" r="2.4" fill="#f59e0b"/></g></symbol>
     <symbol id="i-sh-swap" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 13 H30 V6 L44 17 L30 28 V21 H4 Z" fill="#f4efe4"/><path d="M44 31 H18 V24 L4 35 L18 46 V39 H44 Z" fill="#f59e0b"/></g></symbol>
     <symbol id="i-sh-grenade" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M20 7 H30 V13 H20 Z" fill="#3b4652"/><path d="M29 8 C36 5 40 9 38 15" fill="none" stroke="#f4efe4" stroke-width="3"/><ellipse cx="24" cy="29" rx="14" ry="16" fill="#f4efe4"/><rect x="10" y="24" width="28" height="7" fill="#4ade80"/><path d="M24 14 V44" stroke="#120a08" stroke-width="2" fill="none"/></g></symbol>
+    <symbol id="i-sh-flare" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 42 L28 20 L34 24 L20 46 Z" fill="#f4efe4"/><path d="M21 31 L27 35" stroke="#e11d48" stroke-width="4"/><path d="M31 21 C27 14 32 9 34 3 C37 10 44 12 39 21 C37 24 33 24 31 21 Z" fill="#facc15"/><path d="M33 19 C32 15 34 12 35 9 C37 13 39 15 37 19 Z" fill="#ef4444" stroke="none"/></g></symbol>
     <symbol id="i-sh-adren" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M30 4 L44 18 L40 22 L36 18 L18 36 L12 30 L30 12 L26 8 Z" fill="#f4efe4"/><path d="M28 18 L18 28 L22 32 L32 22 Z" fill="#facc15" stroke="none"/><path d="M12 30 L5 43 L18 36" fill="#f4efe4"/><path d="M5 43 L2 46" stroke="#f4efe4" stroke-width="2.4"/></g></symbol>
     <symbol id="i-sh-salvo" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M9 30 L13 8 L17 30 Z" fill="#f4efe4"/><path d="M20 30 L24 4 L28 30 Z" fill="#f4efe4"/><path d="M31 30 L35 8 L39 30 Z" fill="#f4efe4"/><path d="M13 8 L15 15 H11 Z M24 4 L26 12 H22 Z M35 8 L37 15 H33 Z" fill="#ef4444" stroke="none"/><rect x="5" y="29" width="38" height="13" rx="3" fill="#ef4444"/><path d="M9 35.5 H39" stroke="#f4efe4" stroke-width="3" stroke-dasharray="5 4"/></g></symbol>
     <symbol id="i-sh-auto" viewBox="0 0 48 48"><g transform="rotate(-10 24 26)" stroke="#120a08" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="25" r="15" fill="#f4efe4"/><circle cx="24" cy="25" r="8.5" fill="#160d0a"/><circle cx="24" cy="25" r="4.2" fill="#4ade80"/><path d="M24 4 V12 M24 38 V46 M3 25 H11 M37 25 H45" stroke="#f4efe4" stroke-width="3.6" fill="none"/></g></symbol>
@@ -2001,7 +2024,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v26.1';
+      const GAME_VERSION = 'v27.0';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -2281,6 +2304,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         { id: 'bio_cannon', name: 'Biomassza Szétfeszítő', cost: 1550, damage: 40, fireRate: 0.5, heatPerShot: 15, pellets: 7, spread: 0.5, speed: 760, splash: 0, pierce: 2, shake: 4, color: '#a3e635', desc: 'Savas nyálkát és csontszilánkot szór. Ami élt, az szétloccsan.' },
         { id: 'nail_gun', name: 'Ipari Szegecsbelövő', cost: 60, damage: 13, fireRate: 0.1, heatPerShot: 3.2, pellets: 1, spread: 0.06, speed: 1050, splash: 0, pierce: 2, shake: 0, color: '#d6d3d1', desc: 'Hajógyári szegecselő. A forró szögek átfúrják a húst, és hátralökik a testet.' },
         { id: 'saw_launcher', name: 'Húsdaráló Fűrészvető', cost: 850, damage: 44, fireRate: 0.42, heatPerShot: 11, pellets: 1, spread: 0.5, speed: 600, splash: 0, pierce: 9, shake: 2, color: '#e5e7eb', desc: 'Forgó körfűrészlapok, amelyek a padlóról és a mennyezetről visszapattanva darálják a rajt.' },
+        { id: 'chainsaw', name: 'Hentes Láncfűrész', cost: 700, damage: 11, fireRate: 0.07, heatPerShot: 1.6, pellets: 1, spread: 0, speed: 0, splash: 0, pierce: 99, shake: 0.6, color: '#e5e7eb', kind: 'chainsaw', reach: 74, desc: 'v27 közelharci láncfűrész: üzemanyaggal jár, végtagot tép, kettévág. Csak a közvetlenül előtted álló szörnyeket éri el.' },
         { id: 'chain_tesla', name: 'Láncvillám Generátor', cost: 1400, damage: 72, fireRate: 0.5, heatPerShot: 15, pellets: 1, spread: 0, speed: 0, splash: 0, pierce: 1, shake: 2.5, color: '#a5b4fc', desc: 'Villámív, amely szörnyről szörnyre ugrik (5 cél), és rövid időre megbénítja őket.' },
         { id: 'napalm_mortar', name: 'Napalm Aknavető', cost: 2200, damage: 130, fireRate: 1.0, heatPerShot: 26, pellets: 1, spread: 0, speed: 0, splash: 125, pierce: 1, shake: 6, color: '#f97316', desc: 'Ívben repülő gyújtóakna: hatalmas robbanás, utána lángoló tócsa égeti a rajt.' },
         // v16: filmes, látványos fegyverek
@@ -2301,7 +2325,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       const WEAPON_FX = {
         pipe_shotgun: { knock: 70 }, nail_gun: { knock: 40, kind: 'nail' }, smg_9mm: { knock: 18 }, pulse_rifle: { knock: 22, kind: 'pulse' },
         flamethrower: { damage: 8, kind: 'flame', fx: 'burn', life: 0.75, knock: 0 }, minigun: { knock: 16 },
-        plasma_cannon: { knock: 90, kind: 'plasma' }, hyper_railgun: { knock: 120, kind: 'beam' }, saw_launcher: { knock: 30, kind: 'saw' },
+        plasma_cannon: { knock: 90, kind: 'plasma' }, hyper_railgun: { knock: 120, kind: 'beam' }, saw_launcher: { knock: 30, kind: 'saw' }, chainsaw: { knock: 0, kind: 'chainsaw' },
         arc_lance: { knock: 25, kind: 'pulse', fx: 'stun' }, rocket_launcher: { knock: 160, kind: 'rocket', fx: 'burn' },
         cryo_burst: { knock: 10, kind: 'pulse', fx: 'slow' }, chain_tesla: { kind: 'chain', fx: 'stun', chain: 5, knock: 0 },
         bio_cannon: { knock: 50, kind: 'bio', fx: 'acid' }, singularity: { knock: 0, kind: 'plasma', pull: true }, napalm_mortar: { kind: 'mortar', fx: 'burn', knock: 0 },
@@ -3294,7 +3318,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         pipe_shotgun: 'shell', auto_shotgun: 'shell', dragon_breath: 'shell', revolver: 'gun', smg_9mm: 'auto', minigun: 'auto',
         nail_gun: 'pneu', harpoon: 'pneu', laser_gatling: 'eauto', pulse_rifle: 'energy', plasma_cannon: 'energy', hyper_railgun: 'rail',
         arc_lance: 'energy', cryo_burst: 'energy', chain_tesla: 'energy', ion_storm: 'energy', sun_lance: 'rail', singularity: 'heavyE',
-        antimatter: 'heavyE', rocket_launcher: 'boom', quad_rocket: 'boom', napalm_mortar: 'boom', cluster_mortar: 'boom', bio_cannon: 'wet', saw_launcher: 'pneu'
+        antimatter: 'heavyE', rocket_launcher: 'boom', quad_rocket: 'boom', napalm_mortar: 'boom', cluster_mortar: 'boom', bio_cannon: 'wet', saw_launcher: 'pneu', chainsaw: 'saw'
       };
       AudioEngine.weaponTail = function (id) {
         if (!this.ok()) return;
@@ -3670,6 +3694,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       // Fegyverformák: minden fegyver saját, látható modellt kap a hős kezében.
       const GUN_SHAPES = {
         default: { l: 22, body: '#4b5057', acc: '#8a8f94', h: 4 },
+        chainsaw: { l: 28, body: '#b4440f', acc: '#c9ced3', h: 6 }, // v27
         pipe_shotgun: { l: 24, body: '#5b4a2f', acc: '#8a6a45', h: 4, pump: 1 },
         nail_gun: { l: 18, body: '#c98a1f', acc: '#2a2d31', h: 6, mag: 1 },
         smg_9mm: { l: 18, body: '#2f3338', acc: '#6b7078', h: 4, mag: 1 },
@@ -4231,6 +4256,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.kills = 0;
         state.score = 0;
         state.unlockedWeapons = ['pipe_shotgun'];
+        document.body.classList.remove('dc-on'); state.ammo = {}; state.flareN = 3; state.flareObjs = []; state.glass = []; state.dc = null; state.noise = 0; state.doorManual = false; state.ammoSwitch = 0; state.redFlash = 0; // v27
         state.currentWeaponId = 'pipe_shotgun';
         state.weaponHeat = 0;
         state.fireCooldown = 0;
@@ -4333,7 +4359,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const G = gateGeom(), pl = state.player;
         if (Math.abs(pl.x - G.leverX) > 64) { if (!state.lvHintT || state.time - state.lvHintT > 1.2) { state.lvHintT = state.time; addFloatingText(pl.x, pl.y - 46, 'MENJ A KARHOZ!', '#fde68a', 1.1, 13); } return; }
         if (state.doorBroken && state.doorTarget === 1) { addFloatingText(G.leverX, G.top - 20, 'A KAPU ÁTSZAKADT – JAVÍTSD A BOLTBAN', '#f87171', 1.6, 12); return; }
-        state.doorTarget = state.doorTarget === 1 ? 0 : 1; state.leverT = state.time;
+        state.doorTarget = state.doorTarget >= 0.5 ? 0 : 1; state.leverT = state.time; state.doorManual = false; // v27: a kar teljesen nyit / zár
         AudioEngine.playTone(120, 60, 0.18, 'square', 0.06); AudioEngine.metalGroan(); triggerShake(2, 0.12);
         showWaveBanner(state.doorTarget ? '⇧ KAPU NYÍLIK' : '⇩ KAPU ZÁRUL');
         if (state.phase === 'arrive' && state.doorTarget === 1) { setPhase('defend'); startWave(state.wave + 1); } // a kar indítja a napot
@@ -4342,14 +4368,17 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function updateDoor(dt) {
         if (!(state.gate > 0)) return;
         const prev = state.door || 0, tgt = state.doorBroken ? 1 : (state.doorTarget || 0);
-        if (prev < tgt) state.door = Math.min(tgt, prev + dt / 2.4);
-        else if (prev > tgt) state.door = Math.max(tgt, prev - dt / doorCloseTime());
+        const man = state.doorManual && !state.doorBroken; // v27: a csúszkával gyorsabban mozgatható
+        if (prev < tgt) state.door = Math.min(tgt, prev + dt / (man ? 0.9 : 2.4));
+        else if (prev > tgt) state.door = Math.max(tgt, prev - dt / (man ? 0.75 : doorCloseTime()));
+        if (man && state.door !== prev) AudioEngine.gateHydro();
         if (state.door !== prev && Math.random() < dt * 6) { triggerShake(0.8, 0.06); if (Math.random() < 0.4) AudioEngine.playTone(60 + Math.random() * 20, 45, 0.2, 'sawtooth', 0.025); }
         const G = gateGeom();
         if (prev >= 0.12 && state.door < 0.12) { // a szárnyak összecsapnak: aki a nyílásban maradt, összezúzódik
           triggerShake(5, 0.3); AudioEngine.bodyThud(true, 0); spawnParticles(G.gx, G.foot - G.H * 0.5, 22, '#ffd27a', 60, 240, 0.4, 2.5, { gravity: 260 });
-          for (const e of state.enemies) if (e.hp > 0 && !e.isBoss && Math.abs(e.x - G.gx) < G.fw / 2 + e.hw * 0.6) { addFloatingText(e.x, e.y - e.hh, 'ÖSSZEZÚZVA!', '#ff4d5e', 1, 14); damageEnemy(e, 99999, true, {}); }
+          for (const e of state.enemies) if (e.hp > 0 && !e.isBoss && Math.abs(e.x - G.gx) < G.fw / 2 + e.hw * 0.6) { addFloatingText(e.x, e.y - e.hh, 'ÖSSZEZÚZVA!', '#ff4d5e', 1, 14); squashFx(e, G); damageEnemy(e, 99999, true, {}); }
         }
+        gatePinch(dt, G, prev); // v27: a résben ragadt szörnyet becsípik a szárnyak
         if (state.barricadeHp <= 0 && !state.doorBroken) { state.doorBroken = true; state.doorTarget = 1; showWaveBanner(' A KAPU ÁTSZAKADT!'); triggerShake(8, 0.4); AudioEngine.playExplosion(); bark('low', true); }
         if (state.doorBroken && state.barricadeHp > state.barricadeMaxHp * 0.25) state.doorBroken = false; // javítva
         // pihenő: zárt kapu mögött, ha nincs szörny az innenső oldalon, lassan gyógyul
@@ -4363,6 +4392,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const pl = state.player, G = gateGeom(), sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1) * (e.frenzy > 0 ? 1.7 : 1) * (e.enraged ? 1.35 : 1);
         const wall = state.gate > 0 && doorBlocked() && e.x >= G.x1 - 4, stopX = G.x1 + frontOf(e) + 2;
         e.y = clampEnemyY(e, e.y);
+        if (e.pinch > 0) { e.pinch -= dt; e.atBar = true; e.kx = 0; return; } // v27: a kapuszárnyak közé szorult
         if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
         if (wall && e.x <= stopX + 1) { // dörömböl a kapun
           e.x = stopX; e.atBar = true;
@@ -4376,7 +4406,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           return;
         }
         e._wall = false;
-        let v = e.speed * sm * gaitSpd(e) * reactSpd(e);
+        let v = e.speed * sm * gaitSpd(e) * reactSpd(e) * noiseMul(e); // v27: a zaj odacsalja őket
         const d = e.x - pl.x;
         if (e.spitType) { // köpők: távolságot tartanak, a nyitott kapun át lőnek
           if (d < 170) v = -v * 0.6; else if (d < 270) v = 0;
@@ -4392,6 +4422,620 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           if (e.typeKey === 'bomber') damageEnemy(e, 99999, false, { dot: true }); else e.kx += 160;
         }
       }
+      // ===================== v27: LŐSZER, FÁKLYA, KAPU-CSÚSZKA, LÁNCFŰRÉSZ, HALÁL-MOZI, VÉRES ÜVEG (tulajdonosi kérés) =====================
+      // ---- véges lőszer: a Rozsdás Csőpuska végtelen, minden más fegyver készlete fogy; a szörnyek után lőszerdoboz esik, magától felszívódik ----
+      const AMMO_SEC = 32, BASE_WEAPON = 'pipe_shotgun';
+      function weaponById(id) { return WEAPONS.find(w => w.id === id); }
+      function ammoMax(id) { const w = weaponById(id); if (!w || id === BASE_WEAPON) return Infinity; return Math.round(clamp(AMMO_SEC / w.fireRate, 14, 420)); }
+      function ammoOf(id) { const m = ammoMax(id); if (!isFinite(m)) return Infinity; const a = state.ammo || (state.ammo = {}), v = a[id]; return v == null ? m : clamp(v, 0, m); }
+      function ammoSet(id, v) { const m = ammoMax(id); if (!isFinite(m)) return; (state.ammo || (state.ammo = {}))[id] = clamp(v, 0, m); }
+      function ammoFrac(id) { const m = ammoMax(id); return isFinite(m) ? ammoOf(id) / m : 1; }
+      function ammoText(id) { const m = ammoMax(id); return isFinite(m) ? String(Math.floor(ammoOf(id))) : '∞'; }
+      function ammoUse(id) { if (!isFinite(ammoMax(id))) return true; const a = ammoOf(id); if (a < 1) return false; ammoSet(id, a - 1); return true; }
+      function bestArmedWeapon(except) { let best = null; for (const w of ownedWeapons()) if (w.id !== except && w.id !== BASE_WEAPON && ammoOf(w.id) >= 1 && (!best || w.cost > best.cost)) best = w; return best ? best.id : BASE_WEAPON; }
+      function outOfAmmo() {
+        const pl = state.player; state.fireCooldown = 0.32;
+        AudioEngine.dryFire();
+        if (!state.ammoOutT || state.time - state.ammoOutT > 1) { state.ammoOutT = state.time; addFloatingText(pl.x + 10, pl.y - 52, 'ÜRES!', '#f87171', 0.9, 15); }
+        if (!(state.ammoSwitch > 0)) state.ammoSwitch = 0.45;
+      }
+      function ammoNeed() { return ownedWeapons().some(w => ammoFrac(w.id) < 0.999); }
+      function ammoDrop(e) {
+        if (e.isBoss) { for (let k = 0; k < 3; k++) spawnPickup(e.x + (k - 1) * 20, e.y - 10, 'ammo', 1); return; }
+        const ch = e.elite ? 1 : (e.radius >= 24 ? 0.34 : 0.2) * (ammoNeed() ? 1 : 0.3);
+        if (Math.random() < ch) { if (state.heavy) ammoPickup(true); else spawnPickup(e.x + 10, e.y - 8, 'ammo', 1); } // v27: nagy hordánál közvetlenül jóváírva (kevesebb rajz és hang)
+      }
+      function ammoPickup(quiet) {
+        const cur = state.currentWeaponId; let tgt = cur !== BASE_WEAPON && ammoFrac(cur) < 1 ? cur : null;
+        if (!tgt) { let lo = 1; for (const w of ownedWeapons()) { const f = ammoFrac(w.id); if (f < lo) { lo = f; tgt = w.id; } } }
+        let given = 0;
+        if (tgt) { const m = ammoMax(tgt), add = Math.max(4, Math.round(m * 0.16)); given = Math.min(add, m - ammoOf(tgt)); ammoSet(tgt, ammoOf(tgt) + add); }
+        for (const w of ownedWeapons()) if (w.id !== tgt && isFinite(ammoMax(w.id))) ammoSet(w.id, ammoOf(w.id) + Math.max(1, Math.round(ammoMax(w.id) * 0.05)));
+        if (quiet) return;
+        const pl = state.player;
+        if (tgt) addFloatingText(pl.x, pl.y - 40, `+${Math.max(1, Math.round(given))} LŐSZER`, '#d9c27a', 0.8, 13);
+        else { state.coins += 6; state.totalEarned += 6; addFloatingText(pl.x, pl.y - 40, '+6 Cr', '#fbbf24', 0.7, 11); }
+        syncStripBadges(true);
+      }
+      function ammoResupply(frac) { for (const w of ownedWeapons()) if (isFinite(ammoMax(w.id))) ammoSet(w.id, ammoOf(w.id) + ammoMax(w.id) * frac); }
+      function ammoRefillCost(id) { const w = weaponById(id), m = ammoMax(id); if (!w || !isFinite(m)) return 0; const miss = (m - ammoOf(id)) / m; return miss < 0.005 ? 0 : Math.max(5, Math.ceil((15 + w.cost * 0.12) * miss)); }
+      function ammoRefill(id) { const c = ammoRefillCost(id); if (!c || state.coins < c) return false; state.coins -= c; ammoSet(id, ammoMax(id)); AudioEngine.playBuy(); AudioEngine.ammoClack(); updateHud(); syncStripBadges(true); return true; }
+      function ammoRefillAllCost() { return ownedWeapons().reduce((a, w) => a + ammoRefillCost(w.id), 0); }
+      function ammoRefillAll() { const c = ammoRefillAllCost(); if (!c || state.coins < c) return false; state.coins -= c; for (const w of ownedWeapons()) if (isFinite(ammoMax(w.id))) ammoSet(w.id, ammoMax(w.id)); AudioEngine.playBuy(); AudioEngine.ammoClack(); updateHud(); syncStripBadges(true); return true; }
+      function drawAmmoBox(x, y) {
+        ctx.fillStyle = '#120d08'; ctx.fillRect(x - 10, y - 7, 20, 14);
+        ctx.fillStyle = '#4d4a2a'; ctx.fillRect(x - 9, y - 6, 18, 12);
+        ctx.fillStyle = '#6b6638'; ctx.fillRect(x - 9, y - 6, 18, 3);
+        ctx.fillStyle = '#d9a93a'; for (let k = 0; k < 4; k++) ctx.fillRect(x - 7 + k * 4, y - 11, 2, 5);
+        ctx.fillStyle = '#f2d27a'; for (let k = 0; k < 4; k++) ctx.fillRect(x - 7 + k * 4, y - 12, 2, 2);
+        ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x - 4, y, 8, 2);
+      }
+
+      // ---- zaj és fény: a lövés zaja és torkolattüze odacsalja a távoli szörnyeket; csendben lassabban találnak rád ----
+      function noiseOnShot(w) {
+        state.noise = Math.min(1, (state.noise || 0) + 0.05 + Math.min(0.25, (w.shake || 0) * 0.03 + (w.cine ? 0.08 : 0)));
+        if ((w.shake >= 3 || w.cine) && state.flareObjs && state.flareObjs.length) // hangos fegyver a fáklya mellett: a közeliek visszafordulhatnak
+          for (const e of state.enemies) if (e.lure && Math.abs(e.x - state.player.x) < 260 && Math.random() < 0.12) { e.lure = null; e.faceR = false; }
+      }
+      function noiseMul(e) { if (e.isBoss || e.lure) return 1; return Math.abs(e.x - state.player.x) > 300 ? 0.82 + 0.26 * (state.noise || 0) : 1; }
+
+      // ---- jelzőfáklya: a szörnyek mögé dobva odacsalja őket; megfordulnak, és néhány másodpercig azt támadják ----
+      const FLARE_MAX = 6, FLARE_LIFE = 7.5;
+      function flareCost() { return 40 + 6 * Math.min(20, state.wave); }
+      function throwFlare() {
+        if (!state.running || state.paused || state.gameOver || state.devouring) return;
+        if ((state.flareCd || 0) > 0) return;
+        const pl = state.player;
+        if (!(state.flareN > 0)) { addFloatingText(pl.x, pl.y - 50, 'NINCS FÁKLYA', '#f87171', 0.9, 13); buzz(20); AudioEngine.dryFire(); return; }
+        state.flareN--; state.flareCd = 0.8;
+        let far = -1; for (const e of state.enemies) if (e.hp > 0 && !e.isBoss && e.x < state.width + 20 && e.x > far) far = e.x;
+        const tx = clamp(far > 0 ? far + 110 : pl.x + 340, pl.x + 160, state.width - 24);
+        (state.flareObjs || (state.flareObjs = [])).push({ sx: pl.x + 6, sy: pl.y - 30, x: pl.x, y: pl.y - 30, tx, ty: laneFootY() - 4, t: 0, T: 0.85, H: 150, landed: false, life: FLARE_LIFE, hp: 24, seed: Math.random() * 9, rot: 0 });
+        heroT.gren = state.time; AudioEngine.flareThrow(); addFloatingText(pl.x, pl.y - 44, 'FÁKLYA!', '#ff6a5a', 0.8, 13);
+        syncFlareBtn();
+      }
+      function flareSameSide(e, f) { if (!(state.gate > 0) || !doorBlocked()) return true; const G = gateGeom(); return (e.x >= G.gx) === (f.x >= G.gx); }
+      function flareUpdate(dt) {
+        if (state.flareCd > 0) state.flareCd -= dt;
+        const fs = state.flareObjs; if (!fs || !fs.length) return;
+        for (let i = fs.length - 1; i >= 0; i--) {
+          const f = fs[i];
+          if (!f.landed) {
+            f.t += dt; const k = Math.min(1, f.t / f.T);
+            f.x = f.sx + (f.tx - f.sx) * k; f.y = f.sy + (f.ty - f.sy) * k - Math.sin(k * Math.PI) * f.H; f.rot += dt * 14;
+            if (state.particles.length < pCap() * 0.7) state.particles.push({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 30, vy: 20, life: 0.35, maxLife: 0.35, color: '#ff8a6a', size: 2.5, gravity: 200, glow: true });
+            if (k >= 1) { f.landed = true; f.y = f.ty; AudioEngine.flareIgnite(); spawnParticles(f.x, f.y, 14, '#ffb4a0', 60, 220, 0.5, 3, { glow: true, gravity: 300 }); }
+            continue;
+          }
+          f.life -= dt;
+          AudioEngine.flareHiss();
+          if (state.particles.length < pCap() * 0.7) {
+            state.particles.push({ x: f.x + 5, y: f.y - 3, vx: (Math.random() - 0.5) * 60, vy: -60 - Math.random() * 90, life: 0.45, maxLife: 0.45, color: Math.random() < 0.5 ? '#ff5a48' : '#ffd0b0', size: 2 + Math.random() * 1.5, gravity: 240, glow: true });
+            if (Math.random() < dt * 6) state.particles.push({ x: f.x + 5, y: f.y - 8, vx: (Math.random() - 0.5) * 12, vy: -24, life: 1.4, maxLife: 1.4, color: 'rgba(120,70,70,.5)', size: 6, gravity: -10, glow: false });
+          }
+          addLight(f.x + 5, f.y - 6, 150 + Math.sin(state.time * 30 + f.seed) * 18, 0.06);
+          for (const e of state.enemies) { // csali: a közeli szörnyek megfordulnak
+            if (e.hp <= 0 || e.isBoss || e.onDeck || e.climb > 0 || e.lure === f || e.dropZ || e.flee || e.held) continue;
+            if (Math.abs(e.x - f.x) > 760 || !flareSameSide(e, f)) continue;
+            if (e.lure && Math.abs(e.x - e.lure.x) <= Math.abs(e.x - f.x)) continue;
+            e.lure = f; e.faceR = f.x > e.x; e.atBar = false; e._wall = false;
+            if (Math.random() < 0.3) AudioEngine.monVoice(e, 'idle');
+          }
+          if (f.life <= 0 || f.hp <= 0) {
+            fs.splice(i, 1);
+            for (const e of state.enemies) if (e.lure === f) { e.lure = null; e.faceR = false; e.lurePound = 0; }
+            spawnParticles(f.x, f.y, 8, '#55463c', 10, 60, 0.9, 4);
+          }
+        }
+      }
+      function lureAI(e, dt) { // igaz: ebben a képkockában a szörny a fáklyával foglalkozik
+        const f = e.lure;
+        if (!f || f.life <= 0 || f.hp <= 0 || !state.flareObjs || !state.flareObjs.includes(f) || !flareSameSide(e, f)) { e.lure = null; e.faceR = false; return false; }
+        e.y = clampEnemyY(e, e.y);
+        if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.0006, dt); if (Math.abs(e.kx) < 2) e.kx = 0; }
+        const off = (((e.seed * 37) % 1) - 0.5) * 44, dx = f.x + off - e.x;
+        if (Math.abs(dx) > 6) {
+          e.faceR = dx > 0; e.atBar = false;
+          const v = e.speed * (e.stun > 0 ? 0 : 1) * (e.slow > 0 ? 0.45 : 1) * 1.15 * gaitSpd(e) * reactSpd(e);
+          e.x += Math.sign(dx) * Math.min(Math.abs(dx), v * dt);
+        } else {
+          e.atBar = true; e.faceR = f.x > e.x;
+          if (e.stun <= 0 && (e.lurePound = (e.lurePound || 0) - dt) <= 0) {
+            e.lurePound = 0.9 + Math.random() * 0.4; e.pound = 0.24; f.hp -= 1;
+            spawnParticles(f.x, f.y - 4, 6, '#ff8a6a', 40, 160, 0.3, 2.5, { glow: true });
+            if (Math.random() < 0.3) AudioEngine.monVoice(e, 'atk');
+          }
+        }
+        if (state.gate > 0 && doorBlocked()) { const G = gateGeom(); if (e.x >= G.gx) e.x = Math.max(e.x, G.x1 + frontOf(e) + 2); else e.x = Math.min(e.x, G.x0 - frontOf(e) - 2); }
+        return true;
+      }
+      let flareGlowCv = null;
+      function drawFlares() {
+        const fs = state.flareObjs; if (!fs || !fs.length) return;
+        if (!flareGlowCv) {
+          flareGlowCv = document.createElement('canvas'); flareGlowCv.width = flareGlowCv.height = 128;
+          const g = flareGlowCv.getContext('2d'), gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+          gr.addColorStop(0, 'rgba(255,220,200,1)'); gr.addColorStop(0.18, 'rgba(255,70,50,.75)'); gr.addColorStop(0.55, 'rgba(160,10,10,.22)'); gr.addColorStop(1, 'rgba(120,0,0,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        }
+        for (const f of fs) {
+          const fl = f.landed ? Math.min(1, f.life / 0.8) * (0.85 + 0.15 * Math.sin(state.time * 37 + f.seed)) : 0.7;
+          ctx.save(); ctx.translate(f.x, f.y);
+          if (!f.landed) ctx.rotate(f.rot);
+          ctx.fillStyle = '#140808'; ctx.fillRect(-7, -2.5, 14, 5);
+          ctx.fillStyle = '#b3121f'; ctx.fillRect(-6, -1.5, 12, 3);
+          ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-2, -1.5, 2, 3);
+          ctx.restore();
+          const R = (f.landed ? 70 : 34) * (0.9 + 0.1 * Math.sin(state.time * 23 + f.seed));
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fl;
+          ctx.drawImage(flareGlowCv, f.x + 5 - R, f.y - 3 - R, R * 2, R * 2);
+          ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+          if (f.landed) { ctx.fillStyle = '#fff4e8'; ctx.beginPath(); ctx.arc(f.x + 6, f.y - 2, 2.6 + Math.random() * 1.2, 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+      function syncFlareBtn() {
+        const b = document.getElementById('btn-flare'); if (!b) return;
+        const t = String(state.flareN | 0), ps = document.getElementById('ps-flare');
+        if (ps && ps.textContent !== t) ps.textContent = t;
+        const em = !(state.flareN > 0); if (b._em !== em) { b._em = em; b.classList.toggle('empty', em); }
+      }
+      function makeFlareBtn() {
+        const b = document.createElement('button');
+        b.className = 'pad-btn ico-pad'; b.id = 'btn-flare'; b.type = 'button'; b.title = 'Jelzőfáklya (T): a szörnyek mögé dobva odacsalja őket'; b.setAttribute('aria-label', 'Jelzőfáklya');
+        b.innerHTML = '<span class="pi"><svg class="ic" aria-hidden="true"><use href="#i-sh-flare"/></svg></span><span class="pn">FÁKLYA</span><span class="ps" id="ps-flare">3</span>';
+        b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); throwFlare(); });
+        return b;
+      }
+
+      // ---- kapu-csúszka: a kapu alatt vízszintes csúszka; ahol elengeded, ott marad. A szárnyak becsípik, összenyomják a résben ragadt szörnyet ----
+      function gateNear() { const G = gateGeom(), x = state.player.x; return Math.abs(x - G.leverX) <= 96 || (x < G.x0 && G.x0 - x <= 150); }
+      function gateHint(t) { const pl = state.player; if (!state.lvHintT || state.time - state.lvHintT > 1.2) { state.lvHintT = state.time; addFloatingText(pl.x, pl.y - 46, t, '#fde68a', 1.1, 13); } }
+      function setGateTarget(v) {
+        if (!(state.gate > 0) || !state.running || state.paused || state.gameOver || state.devouring) return false;
+        if (state.doorBroken) { gateHint('A KAPU ÁTSZAKADT – JAVÍTSD A BOLTBAN'); return false; }
+        if (!gateNear()) { gateHint('MENJ A KAPUHOZ!'); return false; }
+        state.doorTarget = clamp(v, 0, 1); state.doorManual = true;
+        if (state.phase === 'arrive' && state.doorTarget > 0.2) { setPhase('defend'); startWave(state.wave + 1); } // a csúszka is indítja a napot
+        syncSealBtn(); return true;
+      }
+      function gateSliderInit() {
+        const el = document.createElement('div'); el.id = 'gate-slider';
+        el.innerHTML = '<span class="gs-lb">ZÁR</span><div class="gs-track"><div class="gs-fill"></div><div class="gs-thumb"></div></div><span class="gs-lb">NYIT</span>';
+        el.title = 'A kapu nyitása: húzd az ujjad – ahol elengeded, ott marad. A záródó szárnyak becsípik és összezúzzák a résben ragadt szörnyeket.';
+        document.body.appendChild(el);
+        const tr = el.querySelector('.gs-track'); let pid = null;
+        const at = ev => { const r = tr.getBoundingClientRect(); return clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1); };
+        tr.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (!setGateTarget(at(ev))) return; pid = ev.pointerId; try { tr.setPointerCapture(pid); } catch (_) {} el.classList.add('drag'); });
+        tr.addEventListener('pointermove', ev => { if (pid !== ev.pointerId) return; ev.preventDefault(); setGateTarget(at(ev)); });
+        const up = ev => { if (pid !== ev.pointerId) return; pid = null; el.classList.remove('drag'); };
+        tr.addEventListener('pointerup', up); tr.addEventListener('pointercancel', up);
+        el.addEventListener('pointerdown', ev => ev.stopPropagation());
+      }
+      let gsKey = '';
+      let gsRect = null, gsRectT = 0;
+      function gateSliderSync() {
+        const el = document.getElementById('gate-slider'); if (!el) return;
+        const show = state.gate > 0 && state.running && !state.gameOver && !state.devouring;
+        if (!show) { if (gsKey !== 'off') { gsKey = 'off'; el.style.display = 'none'; } return; }
+        if (!gsRect || state.time - gsRectT > 0.5 || state.time < gsRectT) { // v27: a vászon helyzete gyorsítótárban (nincs képkockánkénti kényszerített elrendezés)
+          const cv = document.getElementById('gameCanvas'), rr = cv && cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+          gsRect = rr && rr.width ? { left: rr.left, top: rr.top, width: rr.width } : { left: 0, top: 0, width: CW }; gsRectT = state.time;
+        }
+        const r = gsRect;
+        const k = r.width / state.width, G = gateGeom(), W = 168;
+        const L = Math.round(r.left + G.gx * k - W / 2), T = Math.round(r.top + G.foot * k + 4), near = gateNear();
+        const key = L + ':' + T + ':' + near + ':' + Math.round((state.door || 0) * 100) + ':' + Math.round((state.doorTarget || 0) * 100) + ':' + !!state.doorBroken;
+        if (key === gsKey) return; gsKey = key;
+        el.style.display = 'flex'; el.style.left = L + 'px'; el.style.top = T + 'px'; el.style.width = W + 'px';
+        el.classList.toggle('far', !near); el.classList.toggle('broken', !!state.doorBroken);
+        el.querySelector('.gs-fill').style.transform = `scaleX(${(state.door || 0).toFixed(3)})`;
+        el.querySelector('.gs-thumb').style.left = ((state.doorTarget || 0) * 100).toFixed(1) + '%';
+      }
+      function gatePinch(dt, G, prev) {
+        const o = state.door || 0;
+        for (const e of state.enemies) { if (e.lift) e.lift = 0; if (e.sq) e.sq = 0; }
+        if (o >= 0.995 || o < 0.12) return;
+        const half = G.H / 2, gap = G.H * o, closing = o < prev - 1e-5;
+        for (const e of state.enemies) {
+          if (e.hp <= 0 || e.isBoss || e.dropZ) continue;
+          if (Math.abs(e.x - G.gx) > G.fw / 2 + e.hw * 0.45) continue;
+          const body = e.hh * 2.1; if (body <= gap) continue;
+          const sq = clamp((body - gap) / body, 0, 1);
+          e.lift = half * (1 - o); e.sq = sq; e.pinch = 0.2;
+          e.pinchAcc = (e.pinchAcc || 0) + (26 + 7 * state.wave) * (0.5 + sq * 2.2) * (closing ? 2.4 : 1) * dt;
+          if (e.pinchAcc >= 6) {
+            const d = Math.floor(e.pinchAcc); e.pinchAcc -= d; damageEnemy(e, d, false, { dot: true }); e.hitFlash = 0;
+            if (state.particles.length < pCap()) spawnParticles(G.gx + (Math.random() - 0.5) * G.fw, e.y + e.foot - e.lift - Math.random() * body * 0.8, 3, bloodOf(e), 40, 200, 0.4, 3, { gravity: 500 });
+          }
+          if (!e.pinchT || state.time - e.pinchT > 0.6) {
+            e.pinchT = state.time; AudioEngine.pinchSquelch(sq);
+            if (!e.pinchMsg) { e.pinchMsg = 1; addFloatingText(e.x, e.y - e.hh - 12, 'BECSÍPVE!', '#ff4d5e', 0.9, 14); }
+            if (e.hp > 0 && Math.random() < 0.5) AudioEngine.monVoice(e, 'hurt');
+            if (e.hp > 0 && sq > 0.4 && Math.random() < 0.35) loseLimb(e, Math.random() < 0.5 ? 0 : 1);
+          }
+          if (e.hp <= 0) squashFx(e, G);
+        }
+      }
+      function squashFx(e, G) { // összenyomott test: vér fel-le fröccsen a szárnyak közül
+        const bl = bloodOf(e), y = e.y + e.foot - (e.lift || 0) - e.hh;
+        spawnParticles(G.gx, y, state.heavy ? 8 : 22, bl, 80, 340, 0.6, 3.5, { gravity: 700 });
+        if (!state.heavy) spawnGuts(G.gx, e.y + e.foot * 0.6, 2, Math.random() < 0.5 ? -1 : 1, bl);
+        addDecal(G.gx + (Math.random() - 0.5) * 20, e.y + e.foot * 0.9, bl, 18);
+        AudioEngine.boneCrack(1.2); triggerShake(3.5, 0.18);
+        if (Math.abs(e.x - state.player.x) < 170) addGlass(1, false, e.x);
+      }
+
+      // ---- láncfűrész: közelharci fegyver, üzemanyaggal jár; végtagot tép, kettévág ----
+      const SAW_IMG = 99; // a kódból rajzolt HD kép helye a HD-képtárban (a beágyazott atlaszok után)
+      let sawStripCv = null;
+      function sawStrip() { // 3 kocka (a lánc fogai kockánként tovább lépnek), képregényes vastag körvonallal
+        if (sawStripCv) return sawStripCv;
+        const FW = 360, FH = 120, c = document.createElement('canvas'); c.width = FW * 3; c.height = FH;
+        const x = c.getContext('2d'); x.lineJoin = 'round'; x.lineCap = 'round';
+        if (!x.roundRect) x.roundRect = function (a, b, w, h) { this.rect(a, b, w, h); };
+        for (let f = 0; f < 3; f++) {
+          x.save(); x.translate(f * FW, 0);
+          // vezetőlemez
+          const bar = () => { x.beginPath(); x.moveTo(168, 50); x.lineTo(330, 52); x.arc(330, 67, 15, -Math.PI / 2, Math.PI / 2); x.lineTo(168, 84); x.closePath(); };
+          x.fillStyle = '#120c0a'; bar(); x.lineWidth = 10; x.strokeStyle = '#120c0a'; x.stroke();
+          const gb = x.createLinearGradient(0, 50, 0, 84); gb.addColorStop(0, '#d8dde2'); gb.addColorStop(0.5, '#9aa3ab'); gb.addColorStop(1, '#5d656d');
+          x.fillStyle = gb; bar(); x.fill();
+          x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(176, 55, 140, 3);
+          // lánc fogai (a kockával eltolva)
+          x.fillStyle = '#2a2420';
+          for (let k = 0; k < 15; k++) {
+            const tx = 172 + ((k * 11 + f * 4) % 160);
+            x.beginPath(); x.moveTo(tx, 50); x.lineTo(tx + 6, 43); x.lineTo(tx + 9, 50); x.fill();
+            x.beginPath(); x.moveTo(tx, 84); x.lineTo(tx + 6, 91); x.lineTo(tx + 9, 84); x.fill();
+          }
+          x.strokeStyle = '#3b3530'; x.lineWidth = 2; x.beginPath(); x.moveTo(170, 50); x.lineTo(330, 51); x.moveTo(170, 84); x.lineTo(330, 83); x.stroke();
+          // alvadt vér a lemezen
+          x.fillStyle = 'rgba(110,8,16,.85)';
+          for (const [bx, by, br] of [[262, 70, 9], [282, 62, 6], [300, 74, 7], [236, 78, 5], [318, 66, 5]]) { x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.fill(); }
+          x.fillStyle = 'rgba(160,20,28,.8)'; x.fillRect(250, 82, 3, 12); x.fillRect(296, 82, 2, 9);
+          // motorház
+          x.fillStyle = '#120c0a'; x.beginPath(); x.roundRect(58, 26, 120, 78, 16); x.fill();
+          const go = x.createLinearGradient(0, 30, 0, 100); go.addColorStop(0, '#e06a24'); go.addColorStop(0.55, '#a8430f'); go.addColorStop(1, '#5e2408');
+          x.fillStyle = go; x.beginPath(); x.roundRect(64, 32, 108, 66, 12); x.fill();
+          x.fillStyle = '#2a2622'; x.beginPath(); x.roundRect(70, 72, 96, 20, 6); x.fill();
+          x.fillStyle = '#e0b020'; for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(74 + k * 18, 92); x.lineTo(82 + k * 18, 72); x.lineTo(88 + k * 18, 72); x.lineTo(80 + k * 18, 92); x.fill(); }
+          x.fillStyle = '#1b1714'; x.beginPath(); x.arc(104, 52, 15, 0, Math.PI * 2); x.fill();
+          x.fillStyle = '#6b6660'; x.beginPath(); x.arc(104, 52, 10, 0, Math.PI * 2); x.fill();
+          x.strokeStyle = '#1b1714'; x.lineWidth = 2; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + f * 0.4; x.beginPath(); x.moveTo(104, 52); x.lineTo(104 + Math.cos(a) * 10, 52 + Math.sin(a) * 10); x.stroke(); }
+          x.fillStyle = 'rgba(255,220,180,.35)'; x.fillRect(70, 36, 90, 4);
+          x.fillStyle = 'rgba(90,6,12,.8)'; x.beginPath(); x.arc(150, 44, 6, 0, Math.PI * 2); x.fill(); x.fillRect(148, 44, 3, 14);
+          // felső fogantyú
+          x.strokeStyle = '#120c0a'; x.lineWidth = 13; x.beginPath(); x.moveTo(84, 32); x.quadraticCurveTo(112, 2, 152, 30); x.stroke();
+          x.strokeStyle = '#3a3532'; x.lineWidth = 7; x.beginPath(); x.moveTo(84, 32); x.quadraticCurveTo(112, 2, 152, 30); x.stroke();
+          // hátsó markolat (ezt fogja a lövő kéz)
+          x.strokeStyle = '#120c0a'; x.lineWidth = 15; x.beginPath(); x.moveTo(64, 48); x.lineTo(30, 54); x.quadraticCurveTo(14, 72, 30, 92); x.lineTo(64, 90); x.stroke();
+          x.strokeStyle = '#3a3532'; x.lineWidth = 9; x.beginPath(); x.moveTo(64, 48); x.lineTo(30, 54); x.quadraticCurveTo(14, 72, 30, 92); x.lineTo(64, 90); x.stroke();
+          x.fillStyle = '#d33'; x.fillRect(40, 86, 12, 5);
+          x.restore();
+        }
+        sawStripCv = c; return c;
+      }
+      if (typeof HD_DATA !== 'undefined' && HD_DATA && HD_DATA.m && HD_DATA.m.weapons) HD_DATA.m.weapons.chainsaw = { frames: { main: [[SAW_IMG, 0, 0, 360, 120], [SAW_IMG, 360, 0, 360, 120], [SAW_IMG, 720, 0, 360, 120]] }, w: 360, h: 120, foot: [180, 120], grip: [36, 72], muzzle: [344, 67] };
+      { const _sc = HD.scaled.bind(HD); HD.scaled = function (g, k, a, i, h) { if (k === 'chainsaw' && this.ready && !this.bmps[SAW_IMG]) this.bmps[SAW_IMG] = sawStrip(); return _sc(g, k, a, i, h); }; }
+      function sawFrame() { return state.currentWeaponId === 'chainsaw' && state.time - (state.sawT || -9) < 0.15 ? Math.floor(state.time * 30) % 3 : 0; }
+      function sawFire(w) {
+        const coolingMult = Math.max(0.45, 1 - state.coolingLevel * 0.14), pl = state.player;
+        state.fireCooldown = w.fireRate; state.weaponHeat = Math.min(100, state.weaponHeat + w.heatPerShot * coolingMult);
+        state.muzzleFlash = 0.02; heroT.fire = state.time; state.sawT = state.time;
+        const m = getMuzzle(), reach = w.reach || 74, plFoot = pl.y + 32;
+        let hit = 0;
+        for (const e of state.enemies) {
+          if (e.hp <= 0 || e.dropZ) continue;
+          if (e.x < pl.x - 24 || e.x - frontOf(e) - pl.x > reach + 10) continue;
+          if (Math.abs(e.y + e.foot - plFoot) > 56) continue; // azonos szinten (fedélzet / padló)
+          if (state.gate > 0 && doorBlocked()) { const G = gateGeom(); if ((pl.x < G.gx) !== (e.x < G.gx)) continue; }
+          hit++;
+          const crit = Math.random() < (w.critC || 0);
+          damageEnemy(e, w.damage * (crit ? (w.critM || 2) : 1), crit, { vx: 1, saw: true });
+          const bl = bloodOf(e), cx = Math.min(m.x, e.x - frontOf(e) * 0.5), cy = clamp(m.y, e.y + e.foot - e.hh * 2, e.y + e.foot - 4);
+          if (state.particles.length < pCap()) spawnParticles(cx, cy, state.heavy ? 2 : 5, bl, 80, 330, 0.35, 3, { gravity: 650 });
+          if (!state.heavy && Math.random() < 0.18) paintSplat(cx + 6, e.y + e.foot * 0.85, bl, 6, -1);
+          if (Math.random() < 0.12) spawnParticles(cx, cy, 3, '#ffd27a', 60, 220, 0.2, 2, { glow: true });
+          if (e.hp > 0 && e.hp < e.maxHp * 0.7 && Math.random() < 0.05) loseLimb(e, Math.random() < 0.6 ? 0 : 1);
+          if (hit >= 3) break;
+        }
+        AudioEngine.sawRev(hit > 0);
+        if (hit) { triggerShake(1.2, 0.05); buzz(5); state.gunKick = Math.max(state.gunKick || 0, 0.05); }
+        else state.gunKick = Math.max(state.gunKick || 0, 0.015);
+      }
+
+      // ---- véres üveg: nagy, lecsorgó vérfoltok a képernyőn (közeli szétrobbanásnál, nagy sebzésnél, és a halál-moziban) ----
+      function glassSprite(r, seed) { // fröccs az üvegen: kis sűrű mag, sugarasan elnyúló cseppek, apró permet, vékony csillanás
+        const S = Math.ceil(r * 2.8), c = document.createElement('canvas'); c.width = c.height = S;
+        const x = c.getContext('2d'), cx = S / 2, cy = S / 2;
+        let s = seed; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+        const dark = 'rgba(88,4,12,.92)', mid = 'rgba(140,10,22,.9)';
+        x.fillStyle = dark;
+        for (let k = 0; k < 5; k++) { const a = rnd() * 6.28, d = rnd() * r * 0.18; x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * (0.16 + rnd() * 0.14), 0, Math.PI * 2); x.fill(); }
+        for (let k = 0; k < 14; k++) { // elnyúló sugarak (vastagodó végű csepp)
+          const a = rnd() * 6.28, L = r * (0.45 + rnd() * 0.75), w0 = r * (0.05 + rnd() * 0.07), ex = cx + Math.cos(a) * L, ey = cy + Math.sin(a) * L;
+          x.fillStyle = rnd() < 0.5 ? dark : mid;
+          x.beginPath(); x.moveTo(cx + Math.cos(a + 1.57) * w0, cy + Math.sin(a + 1.57) * w0); x.lineTo(ex, ey); x.lineTo(cx + Math.cos(a - 1.57) * w0, cy + Math.sin(a - 1.57) * w0); x.fill();
+          x.beginPath(); x.arc(ex, ey, w0 * (0.6 + rnd() * 0.8), 0, Math.PI * 2); x.fill();
+        }
+        for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, d = r * (0.3 + rnd() * 0.95), rr = 0.8 + rnd() * r * 0.035; x.fillStyle = rnd() < 0.6 ? dark : mid; x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rr, 0, Math.PI * 2); x.fill(); }
+        x.strokeStyle = 'rgba(255,225,225,.4)'; x.lineWidth = Math.max(1, r * 0.03);
+        x.beginPath(); x.arc(cx - r * 0.05, cy - r * 0.05, r * 0.2, Math.PI * 1.05, Math.PI * 1.5); x.stroke();
+        return c;
+      }
+      const glassPool = { s: [], b: [] }; // v27: előre rajzolt fröccs-sprite-ok (nincs új vászon minden találatnál)
+      function glassPooled(r, big) {
+        const P = big ? glassPool.b : glassPool.s, N = big ? 4 : 6;
+        if (P.length < N) { const c = glassSprite(big ? 80 : 34, 1000 + P.length * 7919 + (big ? 50000 : 0)); P.push(c); return P[P.length - 1]; }
+        return P[Math.floor(Math.random() * P.length)];
+      }
+      function addGlass(n, big, wx) {
+        const G = state.glass || (state.glass = []);
+        if (!big && G.length >= 5) return;
+        for (let i = 0; i < n; i++) {
+          const r = big ? 50 + Math.random() * 60 : 22 + Math.random() * 24;
+          let x; // a kép széle felé: a közép (a főhős, a jelenet) látszik
+          if (wx != null) x = clamp(wx * (CW / state.width) + (Math.random() - 0.5) * 120, r, CW - r);
+          else x = Math.random() < 0.5 ? Math.random() * CW * 0.3 : CW * (0.7 + Math.random() * 0.3);
+          const y = big ? CH * (0.1 + Math.random() * 0.75) : CH * (0.08 + Math.random() * 0.5);
+          const drips = []; for (let k = 0, nd = 1 + Math.floor(Math.random() * (big ? 5 : 3)); k < nd; k++) drips.push({ dx: (Math.random() - 0.5) * r * 1.1, w: 2 + Math.random() * (big ? 5 : 3), len: 0, max: r * (0.8 + Math.random() * (big ? 3 : 1.6)), spd: 14 + Math.random() * 40 });
+          const life = big ? 7 + Math.random() * 2 : 3.2 + Math.random();
+          G.push({ x, y, r, life, max: life, cv: glassPooled(r, big), drips });
+        }
+        while (G.length > 16) G.shift();
+      }
+      function glassUpdate(dt) {
+        const G = state.glass; if (!G || !G.length) return;
+        for (let i = G.length - 1; i >= 0; i--) { const s = G[i]; s.life -= dt; if (s.life <= 0) { G.splice(i, 1); continue; } for (const d of s.drips) if (d.len < d.max) d.len += d.spd * dt * (1 - d.len / d.max * 0.7); }
+      }
+      function drawGlass() {
+        const G = state.glass; if (!G || !G.length) return;
+        for (const s of G) {
+          const a = Math.min(1, s.life / s.max * 2.5) * 0.92; ctx.globalAlpha = a;
+          const S = Math.ceil(s.r * 2.8); ctx.drawImage(s.cv, s.x - S / 2, s.y - S / 2, S, S);
+          ctx.fillStyle = 'rgba(96,4,12,.9)';
+          for (const d of s.drips) { if (d.len < 1) continue; ctx.fillRect(s.x + d.dx - d.w / 2, s.y, d.w, d.len); ctx.beginPath(); ctx.arc(s.x + d.dx, s.y + d.len, d.w * 0.8, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.globalAlpha = 1;
+      }
+      function v27Kill(e, overkill) { // a közelben szétrobbanó szörny vére a képernyőre fröccsen
+        const near = Math.abs(e.x - state.player.x) < 130 && Math.abs(e.y + e.foot - state.player.y - 32) < 80;
+        if (near && !state.heavy && (overkill || state.currentWeaponId === 'chainsaw') && state.time - (state.glassT || -9) > 0.5) { state.glassT = state.time; addGlass(1, false, e.x); }
+        ammoDrop(e);
+      }
+
+      // ---- halál-mozi: lassítás, ráközelítés, filmcsíkok; lefejezés / kettétépés / rajtaütés, vérszökőkút, csonkok, véres üveg ----
+      const DC_BIG = new Set(['brute', 'tower', 'boss', 'kraken', 'cyborg', 'twin', 'bloat']);
+      const DC_SMALL = new Set(['swarmer', 'larva', 'spider', 'hound', 'bomber']);
+      function heroSnapshot() {
+        const keep = ctx, pl = state.player, sv = { inv: pl.invulnTimer, dv: state.devouring, go: state.gameOver, hit: heroT.hit };
+        try {
+          const SW = 240, SH = 260, s = hdMode ? HD.scale : 1 / PX, cv = document.createElement('canvas');
+          cv.width = Math.ceil(SW * s); cv.height = Math.ceil(SH * s);
+          const x = cv.getContext('2d');
+          pl.invulnTimer = 0; state.devouring = false; state.gameOver = false; heroT.hit = -9;
+          ctx = x; x.setTransform(s, 0, 0, s, s * (SW / 2 - pl.x), s * (SH * 0.72 - pl.y)); x.imageSmoothingEnabled = !!hdMode;
+          drawPlayer();
+          ctx = keep; Object.assign(state, { devouring: sv.dv, gameOver: sv.go }); pl.invulnTimer = sv.inv; heroT.hit = sv.hit;
+          const W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data;
+          let x0 = W, y0 = H, x1 = -1, y1 = -1;
+          for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+          if (x1 <= x0 || y1 <= y0) return null;
+          const span = yy => { let l = -1, r = -1; for (let xx = x0; xx <= x1; xx++) if (d[(yy * W + xx) * 4 + 3] > 60) { if (l < 0) l = xx; r = xx; } return l < 0 ? [x0, x1] : [l, r]; };
+          const hh = y1 - y0, neck = Math.round(y0 + hh * 0.2), waist = Math.round(y0 + hh * 0.55);
+          return { cv, s, ox: pl.x - SW / 2, oy: pl.y - SH * 0.72, x0, y0, x1, y1, neck, waist, sN: span(neck), sW: span(waist) };
+        } catch (err) { ctx = keep; Object.assign(state, { devouring: sv.dv, gameOver: sv.go }); pl.invulnTimer = sv.inv; heroT.hit = sv.hit; return null; }
+      }
+      function dcPiece(S, a, b, cutT, cutB, spT, spB) {
+        const p = { sx: S.x0, sy: a, sw: S.x1 - S.x0 + 1, sh: b - a, cutT, cutB, spT, spB };
+        p.w = p.sw / S.s; p.h = p.sh / S.s; p.x = S.ox + (p.sx + p.sw / 2) / S.s; p.y = S.oy + (p.sy + p.sh / 2) / S.s;
+        p.x0 = p.x; p.y0 = p.y; p.vx = 0; p.vy = 0; p.rot = 0; p.vr = 0; p.free = false; p.rest = false;
+        return p;
+      }
+      function deathCineStart() {
+        const pl = state.player, foot = pl.y + 32;
+        let killer = null, bd = 1e9;
+        for (const e of state.enemies) if (e.hp > 0) { const d = Math.abs(e.x - pl.x) + Math.abs(e.y + e.foot - foot) * 0.5; if (d < bd) { bd = d; killer = e; } }
+        if (!killer) { killer = spawnEnemy('stalker'); killer.x = Math.min(state.width + 40, pl.x + 320); killer.y = clampEnemyY(killer, killer.y); }
+        let script = killer.isBoss || DC_BIG.has(killer.typeKey) ? 'rip' : DC_SMALL.has(killer.typeKey) ? 'swarm' : 'decap';
+        if (Math.random() < 0.25) script = ['decap', 'rip', 'swarm'][Math.floor(Math.random() * 3)];
+        const S = heroSnapshot(), dc = { t: 0, script, killer, S, pieces: [], fount: [], done: {}, zoom: 1, fx: pl.x + 14, fy: pl.y - 6, foot, chompT: 0 };
+        if (S) {
+          if (script === 'rip') dc.pieces.push(dc.upper = dcPiece(S, S.y0, S.waist, false, true, null, S.sW), dc.legs = dcPiece(S, S.waist, S.y1 + 1, true, false, S.sW, null));
+          else dc.pieces.push(dc.head = dcPiece(S, S.y0, S.neck, false, true, null, S.sN), dc.torso = dcPiece(S, S.neck, S.waist, true, true, S.sN, S.sW), dc.legs = dcPiece(S, S.waist, S.y1 + 1, true, false, S.sW, null));
+          for (const p of dc.pieces) p.joined = true;
+        }
+        killer.lure = null; killer.faceR = false; killer.stun = 0;
+        state.dc = dc; state.hitStop = 0; document.body.classList.add('dc-on'); // a harci HUD eltűnik a mozi alatt
+        AudioEngine.stinger(1.4); AudioEngine.heartbeat(1); buzz(120);
+      }
+      function dcWorld(p, lx, ly) { const c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + lx * c - ly * s, y: p.y + lx * s + ly * c }; }
+      function dcCutX(p, sp) { return sp ? ((sp[0] + sp[1]) / 2 - p.sx - p.sw / 2) / state.dc.S.s : 0; }
+      function dcFree(p, vx, vy, vr) { p.free = true; p.joined = false; p.vx = vx; p.vy = vy; p.vr = vr; }
+      function dcFountain(p, top, dur, power) { const d = state.dc; d.fount.push({ p, top, until: d.t + dur, power }); }
+      function dcShatter(p) { // a darab szétszakad: húscafatok (a padlóba égnek), vér
+        const d = state.dc, S = d.S; if (!S || p.gone) return;
+        p.gone = true;
+        try {
+          const w = Math.max(4, Math.round(p.w)), h = Math.max(4, Math.round(p.h)), c = document.createElement('canvas'); c.width = w; c.height = h;
+          const x = c.getContext('2d'); x.translate(w / 2, h / 2); x.rotate(p.rot); x.drawImage(S.cv, p.sx, p.sy, p.sw, p.sh, -w / 2, -h / 2, w, h);
+          const top = p.y - h / 2, ey = top + h * 0.55, fe = { x: p.x, y: ey, foot: Math.max(4, (d.foot - ey) / 0.7) };
+          shatterSprite(fe, c, Math.random() < 0.5 ? -1 : 1, 1.1, '#8a0f1c');
+        } catch (_) {}
+        spawnParticles(p.x, p.y, 30, '#8a0f1c', 80, 360, 0.7, 4, { gravity: 600 });
+        spawnGuts(p.x, d.foot - 4, 3, Math.random() < 0.5 ? -1 : 1, '#8a0f1c');
+        for (let k = 0; k < 4; k++) addDecal(p.x + (Math.random() - 0.5) * 50, d.foot - 2 + Math.random() * 8, 'rgba(120,8,16,.7)', 16 + Math.random() * 14);
+        AudioEngine.burst && AudioEngine.burst(); AudioEngine.boneCrack(1.4); triggerShake(6, 0.3);
+      }
+      function deathCineUpdate(dt) {
+        const d = state.dc; if (!d) return;
+        const t0 = d.t; d.t += dt; const t = d.t, at = x => t0 < x && t >= x;
+        const pl = state.player, K = d.killer;
+        d.zoom = 1 + 0.85 * Math.min(1, t / 0.7) * (t > 4.4 ? Math.max(0, 1 - (t - 4.4) / 1.2) * 0.4 + 0.6 : 1);
+        // a gyilkos odaugrik és támad
+        if (K && K.hp > 0 && !d.kDone) {
+          const tx = pl.x + 14 + frontOf(K) * 0.7, dx = tx - K.x;
+          if (Math.abs(dx) > 3) { K.x += Math.sign(dx) * Math.min(Math.abs(dx), 700 * dt); K.atBar = false; } else K.atBar = true;
+          K.y = K.onDeck ? K.y : clampEnemyY(K, K.y); K.faceR = false;
+          K.animTimer += dt * 8; K.animFrame = Math.floor(K.animTimer) % 4;
+        }
+        const bite = (big) => { if (K) K.pound = 0.3; AudioEngine.chomp(big); triggerShake(big ? 6 : 4, 0.2); buzz(big ? 90 : 40); spawnParticles(pl.x + 6, pl.y - 30, big ? 26 : 12, '#a3101e', 60, 300, 0.6, 3.5, { gravity: 600 }); if (big || Math.random() < 0.4) addGlass(1, big); };
+        const P = d.pieces, H = d.head, T = d.torso, L = d.legs, U = d.upper;
+        if (at(0.1) || at(0.62)) AudioEngine.heartbeat(0.8);
+        if (d.script === 'decap') {
+          if (at(0.7)) { bite(false); AudioEngine.heroScream(true); }
+          if (at(1.05)) { bite(true); AudioEngine.neckSnap(); state.redFlash = 0.35; if (H) { dcFree(H, -60 - Math.random() * 80, -390, -7 - Math.random() * 4); if (T) dcFountain(T, true, 2.6, 1); dcFountain(H, false, 0.9, 0.5); } addGlass(2, true); }
+          if (at(1.9)) { if (T) dcFree(T, -40, -40, -2.4); if (L) dcFree(L, -10, 0, -1.2); AudioEngine.bodyThud(true, 0.1); }
+          if (t > 2.5 && t < 3.6 && t - d.chompT > 0.3) { d.chompT = t; bite(false); }
+          if (at(3.6)) { if (T) dcShatter(T); addGlass(2, true); }
+          if (at(4.0)) { if (L) dcShatter(L); }
+        } else if (d.script === 'rip') {
+          if (at(0.7)) { bite(false); AudioEngine.heroScream(false); }
+          if (t > 0.7 && t < 1.25) for (const p of P) if (p.joined) p.y = p.y0 - 34 * Math.min(1, (t - 0.7) / 0.4) + (Math.random() - 0.5) * 3;
+          if (at(1.25)) {
+            AudioEngine.ripTear(); state.redFlash = 0.4; triggerShake(8, 0.35); buzz(150);
+            if (U) { dcFree(U, 150, -260, 4.5); dcFountain(U, false, 2.2, 1); }
+            if (L) { dcFree(L, -20, 20, -1.6); dcFountain(L, true, 2.4, 0.9); }
+            spawnGuts(pl.x, pl.y, 4, 1, '#8a0f1c'); addGlass(2, true);
+          }
+          if (U && !U.gone && t > 2.0 && t < 3.4 && K) { // a darabot a pofájában rázza
+            U.free = false; U.x += (K.x - frontOf(K) * 0.5 - U.x) * Math.min(1, dt * 8); U.y += (K.y + K.foot - K.hh * 1.6 - U.y) * Math.min(1, dt * 8); U.rot = 1.2 + Math.sin(t * 22) * 0.35;
+            if (t - d.chompT > 0.28) { d.chompT = t; bite(false); }
+          }
+          if (at(3.4)) { if (U) dcShatter(U); addGlass(2, true); }
+          if (at(4.0)) { if (L) dcShatter(L); }
+        } else { // swarm: a raj ráveti magát
+          if (t > 0.5 && t < 3.0 && t - d.chompT > 0.2) { d.chompT = t; bite(Math.random() < 0.3); if (Math.random() < 0.5) AudioEngine.heroScream(true); }
+          if (t < 2.7) for (const p of P) if (p.joined) { p.x = p.x0 + (Math.random() - 0.5) * 4; p.y = p.y0 + (Math.random() - 0.5) * 3 + Math.min(1, t / 2) * 6; }
+          if (at(1.3)) { if (H) { dcFree(H, 120, -330, 6); if (T) dcFountain(T, true, 2.0, 0.8); } AudioEngine.neckSnap(); addGlass(2, true); state.redFlash = 0.3; }
+          if (at(2.0)) { if (L) { dcFree(L, 150, -160, 5); dcFountain(L, true, 1.2, 0.6); } AudioEngine.ripTear(); addGlass(2, true); }
+          if (at(2.7)) { if (T) dcShatter(T); addGlass(2, true); }
+          if (at(3.6)) { if (L) dcShatter(L); if (H) dcShatter(H); }
+        }
+        if (at(4.1)) AudioEngine.flatline();
+        // a szabad darabok fizikája
+        for (const p of P) {
+          if (!p.free || p.gone) continue;
+          p.vy += 980 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+          const half = Math.abs(Math.sin(p.rot)) * p.w / 2 + Math.abs(Math.cos(p.rot)) * p.h / 2;
+          if (p.y + half > d.foot) { p.y = d.foot - half; if (Math.abs(p.vy) > 160) { AudioEngine.meatSlap(0, 1.2); addDecal(p.x, d.foot, 'rgba(120,8,16,.7)', 14); } p.vy = -p.vy * 0.28; p.vx *= 0.55; p.vr *= 0.5; if (Math.abs(p.vy) < 40) { p.vy = 0; p.vr *= 0.6; } }
+        }
+        // vérszökőkutak a csonkokból
+        for (const f of d.fount) {
+          if (t > f.until || f.p.gone || state.particles.length > pCap()) continue;
+          const p = f.p, sp = f.top ? p.spT : p.spB, ly = f.top ? -p.h / 2 : p.h / 2, q = dcWorld(p, dcCutX(p, sp), ly), up = f.top ? -1 : 1;
+          const n = Math.ceil(dt * 90 * f.power), pulse = 0.6 + 0.4 * Math.max(0, Math.sin(t * 9));
+          for (let k = 0; k < n; k++) {
+            const a = p.rot + (up < 0 ? -Math.PI / 2 : Math.PI / 2) + (Math.random() - 0.5) * 0.7, v = (180 + Math.random() * 260) * pulse * f.power;
+            state.particles.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9, maxLife: 0.9, color: Math.random() < 0.75 ? '#a3101e' : '#5a0710', size: 2.5 + Math.random() * 2.5, gravity: 900, glow: false });
+          }
+          if (Math.random() < dt * 6) addDecal(q.x + (Math.random() - 0.5) * 60, d.foot - 2, 'rgba(120,8,16,.6)', 8 + Math.random() * 10);
+        }
+        if (state.redFlash > 0) state.redFlash -= dt;
+      }
+      function dcSlow() { const t = state.dc ? state.dc.t : 9; return t < 0.6 ? 0.3 : t < 2.4 ? 0.5 : 0.85; }
+      function dcGash(p, sp, top) { // véres, cafatos vágási szél a darabon (helyi koordinátában), középen csontcsonk
+        const S = state.dc.S, l = sp ? (sp[0] - p.sx - p.sw / 2) / S.s : -p.w * 0.2, r = sp ? (sp[1] - p.sx - p.sw / 2) / S.s : p.w * 0.2, y = top ? -p.h / 2 : p.h / 2, w = r - l, dir = top ? -1 : 1;
+        ctx.fillStyle = '#3a0408'; ctx.beginPath(); ctx.ellipse((l + r) / 2, y, w / 2 + 1, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a3101e'; ctx.beginPath(); ctx.moveTo(l, y);
+        for (let k = 1; k <= 8; k++) ctx.lineTo(l + w * k / 8, y + dir * ((k % 2) ? 3 + ((p.sx + k * 7) % 4) : 0));
+        ctx.lineTo(r, y - dir * 2); ctx.lineTo(l, y - dir * 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e8dcc8'; ctx.beginPath(); ctx.ellipse((l + r) / 2, y, Math.max(2, w * 0.1), 2.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c8b8a0'; ctx.fillRect((l + r) / 2 - 1, y - 1, 2, 2);
+      }
+      function drawDeathHero() {
+        const d = state.dc, S = d.S;
+        for (const p of d.pieces) {
+          if (p.gone) continue;
+          ctx.save(); ctx.translate(p.x, p.y); if (p.rot) ctx.rotate(p.rot);
+          ctx.drawImage(S.cv, p.sx, p.sy, p.sw, p.sh, -p.w / 2, -p.h / 2, p.w, p.h);
+          if (p.cutT && !(p.joined && d.t < 0.01)) dcGash(p, p.spT, true);
+          if (p.cutB && !p.joined) dcGash(p, p.spB, false);
+          ctx.restore();
+        }
+      }
+      const zoomCv = document.createElement('canvas'), zctx = zoomCv.getContext('2d');
+      function dcZoomPost() { // ráközelítés: a kész képkocka kinagyítva a főhős körül
+        const d = state.dc; if (!d || !(d.zoom > 1.01)) return;
+        if (zoomCv.width !== buf.width || zoomCv.height !== buf.height) { zoomCv.width = buf.width; zoomCv.height = buf.height; }
+        zctx.setTransform(1, 0, 0, 1, 0, 0); zctx.drawImage(buf, 0, 0);
+        const sc = buf.width / state.width, sw = buf.width / d.zoom, sh = buf.height / d.zoom;
+        const sx = clamp(d.fx * sc - sw / 2, 0, buf.width - sw), sy = clamp(d.fy * sc - sh * 0.55, 0, buf.height - sh);
+        bctx.save(); bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.imageSmoothingEnabled = !!hdMode;
+        bctx.drawImage(zoomCv, sx, sy, sw, sh, 0, 0, buf.width, buf.height); bctx.restore();
+      }
+      function dcScreen() { // filmcsíkok, vörös árnyalat, felirat (képernyő-koordinátában)
+        const d = state.dc; if (!d) return;
+        const t = d.t, e = Math.min(1, t / 0.6), bar = CH * 0.12 * e;
+        ctx.fillStyle = `rgba(70,0,6,${0.22 * e})`; ctx.fillRect(0, 0, CW, CH);
+        if (state.redFlash > 0) { ctx.fillStyle = `rgba(200,0,12,${Math.min(0.36, state.redFlash)})`; ctx.fillRect(0, 0, CW, CH); }
+        if (t > 4.3) { ctx.fillStyle = `rgba(0,0,0,${Math.min(0.75, (t - 4.3) * 0.6)})`; ctx.fillRect(0, 0, CW, CH); }
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, bar); ctx.fillRect(0, CH - bar, CW, bar);
+        if (t > 4.4 && !d.over) {
+          const a = Math.min(1, (t - 4.4) / 0.5), fs = Math.round(Math.min(64, CW * 0.06));
+          ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `400 ${fs}px "HollowMary", monospace`;
+          ctx.fillStyle = '#000'; ctx.fillText('R. VOSS ELESETT', CW / 2 + 3, CH * 0.44 + 3);
+          ctx.fillStyle = '#d11a2a'; ctx.fillText('R. VOSS ELESETT', CW / 2, CH * 0.44);
+          ctx.font = `400 ${Math.round(fs * 0.36)}px "HollowMary Text", monospace`; ctx.fillStyle = '#e8d9c2';
+          ctx.fillText(`${state.wave}. NAP${state.deathCause ? ' • ' + String(state.deathCause).toUpperCase() : ''}`, CW / 2, CH * 0.44 + fs * 0.8);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // ---- képkockánkénti frissítés (játék közben) ----
+      function v27Update(dt) {
+        state.noise = Math.max(0, (state.noise || 0) - dt * 0.35);
+        flareUpdate(dt);
+        glassUpdate(dt);
+        if (state.ammoSwitch > 0 && (state.ammoSwitch -= dt) <= 0) {
+          const cur = state.currentWeaponId;
+          if (ammoOf(cur) < 1) {
+            const nx = bestArmedWeapon(cur), w0 = weaponById(cur);
+            selectWeapon(nx);
+            if (nx === BASE_WEAPON) showWaveBanner(`KIFOGYOTT: ${w0.name.toUpperCase()} // CSAK A CSŐPUSKA MARADT`);
+            else addFloatingText(state.player.x, state.player.y - 70, `KIFOGYOTT: ${w0.name.toUpperCase()}`, '#f87171', 1.3, 13);
+          }
+        }
+        if (state.gate > 0 && (state.keys.has('Comma') || state.keys.has('Period'))) setGateTarget((state.doorTarget || 0) + (state.keys.has('Period') ? 1 : -1) * dt * 0.9);
+        if (state.currentWeaponId === 'chainsaw' && state.time - (state.sawT || -9) > 0.12) AudioEngine.sawIdle();
+        gateSliderSync();
+        syncFlareBtn();
+      }
+      // ---- új hangok ----
+      Object.assign(AudioEngine, {
+        v27T: {},
+        rl(k, s) { if (!this.ok()) return false; const n = this.ctx.currentTime; if (n - (this.v27T[k] || 0) < s) return false; this.v27T[k] = n; return true; },
+        dryFire() { if (!this.rl('dry', 0.08)) return; this.playTone(1900, 1700, 0.018, 'square', 0.07); this.nz(0.03, 'highpass', 3800, 0, 0.08); this.playTone(420, 300, 0.03, 'square', 0.03, 0.05); },
+        ammoClack() { if (!this.rl('clack', 0.06)) return; this.nz(0.05, 'bandpass', 2400, 1600, 0.12, { q: 4 }); this.playTone(640, 300, 0.04, 'square', 0.05); this.nz(0.06, 'bandpass', 1800, 900, 0.1, { q: 3, delay: 0.09 }); this.playTone(900, 500, 0.03, 'triangle', 0.04, 0.1); },
+        flareThrow() { this.whoosh(0.35, 0.08); this.playTone(240, 180, 0.05, 'square', 0.03); },
+        flareIgnite() { this.nz(0.06, 'highpass', 3000, 0, 0.16); this.nz(0.6, 'bandpass', 3400, 1500, 0.12, { q: 1.4, fx: 0.2 }); this.playTone(160, 90, 0.12, 'sine', 0.08); },
+        flareHiss() { if (!this.rl('fh', 0.32)) return; this.nz(0.4, 'bandpass', 2200 + Math.random() * 1400, 1800, 0.035, { q: 0.8 }); if (Math.random() < 0.5) this.nz(0.02, 'highpass', 4500, 0, 0.05, { delay: Math.random() * 0.2 }); },
+        gateHydro() { if (!this.rl('gh', 0.16)) return; this.osc('sawtooth', 88, 112, 0.2, 0.035, { lp: 620 }); this.nz(0.16, 'lowpass', 520, 300, 0.03, { q: 2 }); },
+        pinchSquelch(sq) { this.splatter(1.3); this.nz(0.26, 'lowpass', 700, 140, 0.16, { q: 6 }); if (sq > 0.5) this.boneCrack(0.9); this.playTone(72, 58, 0.22, 'square', 0.035); },
+        sawIdle() { if (!this.rl('sawI', 0.085)) return; this.playTone(46 + Math.random() * 8, 40, 0.07, 'sawtooth', 0.035); if (Math.random() < 0.3) this.nz(0.04, 'lowpass', 500, 200, 0.02); },
+        sawRev(hit) {
+          if (!this.rl('sawR', 0.06)) return;
+          this.osc('sawtooth', 165 + Math.random() * 20, 235, 0.085, 0.07, { lp: 2600 });
+          this.osc('square', 82, 118, 0.085, 0.035, { lp: 900 });
+          this.nz(0.07, 'bandpass', 2400, 2000, 0.05, { q: 2 });
+          if (hit) { this.nz(0.09, 'bandpass', 950, 480, 0.13, { q: 3 }); this.splatter(1); if (Math.random() < 0.15) this.boneCrack(0.7); }
+        },
+        sawStart() { this.playTone(55, 140, 0.22, 'sawtooth', 0.07); this.playTone(60, 160, 0.2, 'sawtooth', 0.07, 0.26); this.osc('sawtooth', 120, 240, 0.35, 0.07, { lp: 2400, delay: 0.5 }); },
+        heartbeat(v = 1) { this.playTone(58, 38, 0.12, 'sine', 0.3 * v); this.playTone(52, 36, 0.11, 'sine', 0.22 * v, 0.2); },
+        chomp(big) { this.boneCrack(big ? 1.5 : 1); this.nz(0.18, 'lowpass', 900, 160, big ? 0.22 : 0.14, { q: 5 }); this.playTone(95, 45, 0.14, 'sine', big ? 0.22 : 0.14); this.splatter(1.4); this.meatSlap(0.06, 1); },
+        neckSnap() { this.boneCrack(1.8); this.boneCrack(1.2); this.nz(0.12, 'highpass', 2600, 900, 0.2); this.nz(0.6, 'lowpass', 1200, 200, 0.18, { q: 8, delay: 0.05 }); this.gurgle && this.gurgle(0.6, 500, 0.08, 18); },
+        ripTear() { this.nz(0.55, 'bandpass', 300, 2600, 0.26, { q: 2.5, sw: 0.9 }); this.boneCrack(1.6); this.splatter(1.6); this.nz(0.4, 'lowpass', 600, 120, 0.2, { q: 6, delay: 0.1 }); this.playTone(80, 30, 0.4, 'sine', 0.2); },
+        heroScream(cut) {
+          const d = cut ? 0.32 : 0.9;
+          this.osc('sawtooth', 380, cut ? 520 : 300, d, 0.09, { vib: 0.04, vibF: 7, bp: 1100, q: 2.5 });
+          this.osc('sawtooth', 760, cut ? 1000 : 600, d, 0.04, { vib: 0.05, vibF: 6, bp: 2400, q: 3 });
+          this.nz(d, 'bandpass', 1500, 900, 0.05, { q: 1.5 });
+          if (cut) this.playTone(120, 60, 0.12, 'square', 0.06, d);
+        },
+        flatline() { for (let k = 0; k < 3; k++) this.playTone(988, 988, 0.1, 'sine', 0.06, k * 0.42); this.playTone(988, 988, 1.9, 'sine', 0.055, 1.3); }
+      });
+      gateSliderInit();
       // ---- képernyőváltás: az előző képkocka balra kiúszik ----
       const flipCv = document.createElement('canvas'), flipx = flipCv.getContext('2d');
       function flipShot() { flipCv.width = buf.width; flipCv.height = buf.height; flipx.drawImage(buf, 0, 0); state.flipT = state.time; }
@@ -4402,6 +5046,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.enemies.length = 0; state.enemyProjectiles.length = 0; state.projectiles.length = 0;
       }
       function collectPickupQuiet(pk) { // a hátrahagyott zsákmány nem vész el
+        if (pk.kind === 'ammo') { ammoPickup(true); return; } // v27
         if (pk.kind === 'medkit') state.hp = Math.min(state.maxHp, state.hp + (pk.value || 0));
         else if (pk.kind !== 'cell' && pk.value) { state.coins += pk.value; state.totalEarned += pk.value; }
       }
@@ -4415,7 +5060,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           coins: state.coins, totalEarned: state.totalEarned, kills: state.kills, score: state.score, bestCombo: state.bestCombo || 0,
           unlockedWeapons: state.unlockedWeapons.slice(), currentWeaponId: state.currentWeaponId, armorTier: state.armorTier, wUp: state.wUp, aUp: state.aUp,
           barricadeLevel: state.barricadeLevel, barricadeMaxHp: state.barricadeMaxHp, coolingLevel: state.coolingLevel, magnetLevel: state.magnetLevel, droneLevel: state.droneLevel | 0,
-          slots: state.slots, unlockedTraps: [...(state.unlockedTraps || [])], seen: [...(state.seen || [])] };
+          ammo: state.ammo || {}, flareN: state.flareN | 0, slots: state.slots, unlockedTraps: [...(state.unlockedTraps || [])], seen: [...(state.seen || [])] };
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (err) { Dbg.report('E400', err && err.message); }
         syncContinue();
       }
@@ -4433,6 +5078,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (Array.isArray(d.slots) && d.slots.length === 4) state.slots = d.slots;
         state.unlockedTraps = new Set(d.unlockedTraps || []); state.seen = new Set(d.seen || []);
         state.biome = d.biome | 0; state.biomeCyc = d.biomeCyc | 0;
+        state.ammo = Object.assign({}, d.ammo || {}); state.flareN = d.flareN != null ? clamp(d.flareN | 0, 0, FLARE_MAX) : 3; // v27
         applyArmorStats(true);
         newScreen(); setPhase('arrive');
         state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.barricadeHp = state.barricadeMaxHp;
@@ -4456,6 +5102,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         AudioEngine.bodyThud(true, 0); triggerShake(4, 0.25);
         const newBiome = setBiomeFor(state.wave + 1);
         storyCard(state.wave); // v24: napló / hangüzenet a kapuk között
+        ammoResupply(0.25); state.flareN = Math.min(FLARE_MAX, (state.flareN | 0) + 1); state.doorManual = false; // v27: napi utánpótlás a kapunál
         saveCheckpoint(); // v22.6: ellenőrzőpont minden kapunál
         if (newBiome) { // v22.5: új helyszín a következő naptól
           const B = curBiome(), d0 = Math.floor(state.wave / BIOME_DAYS) * BIOME_DAYS + 1;
@@ -4559,6 +5206,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
       }
       function phaseUpdate(dt) {
+        v27Update(dt); // v27
         updateDoor(dt);
         const p = state.phase; if (!p || p === 'defend') { syncSealBtn(); return; }
         const t = state.time - state.phaseT;
@@ -5830,7 +6478,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         heavyE: { cas: 'cell',  fl: 'ring',  dur: 0.16, kick: 0.24, back: 10,  smoke: 0, vent: 1 },
         boom:   { cas: null,    fl: 'back',  dur: 0.13, kick: 0.2,  back: 8,   smoke: 6 },
         wet:    { cas: null,    fl: 'splat', dur: 0.1,  kick: 0.12, back: 5,   smoke: 0 },
-        flame:  { cas: null,    fl: 'flame', dur: 0.08, kick: 0.01, back: 0.8, smoke: 0 }
+        flame:  { cas: null,    fl: 'flame', dur: 0.08, kick: 0.01, back: 0.8, smoke: 0 },
+        saw:    { cas: null,    fl: 'none',  dur: 0.02, kick: 0.01, back: 0.5, smoke: 0 } // v27: láncfűrész
       };
       function wfxOf(id) { return WFX[id === 'flamethrower' ? 'flame' : (W_TAIL[id] || 'gun')]; }
       function weaponFx(w, m, aim) {
@@ -5964,6 +6613,9 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           return;
         }
         AudioEngine.init();
+        if (!ammoUse(w.id)) { outOfAmmo(); return; } // v27: véges lőszer
+        noiseOnShot(w);
+        if (w.kind === 'chainsaw') { sawFire(w); return; }
         AudioEngine.playWeapon(w.id);
         const coolingMult = Math.max(0.45, 1 - state.coolingLevel * 0.14);
         state.fireCooldown = w.fireRate;
@@ -6127,6 +6779,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       }
 
       function spawnPickup(x, y, kind, value) {
+        if (kind === 'ammo' && state.pickups.length > 90) { ammoPickup(true); return; } // v27
         if (state.pickups.length > 90 && kind !== 'medkit' && kind !== 'cell') { // v13: tömeges ölésnél a kredit egyből jóváíródik (nincs több száz érme a padlón)
           state.coins += value; state.totalEarned += value; state.score += value * 3; return;
         }
@@ -6174,6 +6827,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.waveKills++;
         state.score += Math.round(enemy.xp * 10 * comboMult());
         registerKill(enemy);
+        v27Kill(enemy, overkill); // v27
         if (enemy.burn > 0 && !enemy.isBoss) { // v25: elégett – parázs, hamu, füst
           spawnParticles(enemy.x, enemy.y - enemy.hh * 0.4, state.heavy ? 6 : 18, '#ff8a3a', 40, 220, 0.7, 2.5, { glow: true, gravity: -40 });
           if (!state.heavy) { spawnParticles(enemy.x, enemy.y - enemy.hh * 0.3, 10, '#3a3430', 20, 90, 1.1, 4, { gravity: -30 }); if (Math.random() < 0.3) addFloatingText(enemy.x, enemy.y - enemy.hh - 14, 'ELÉGETT!', '#fb923c', 0.8, 12); }
@@ -6288,6 +6942,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           addDecal(state.player.x, state.player.y + 26, 'rgba(185, 28, 28, 0.52)', 16);
           spawnParticles(state.player.x, state.player.y, 8, '#ef4444', 50, 180, 0.32, 3, { gravity: 400 });
           addFloatingText(state.player.x, state.player.y - 30, `-${rem} HP`, '#f87171', 0.8, 14);
+          if (rem >= 12 && state.time - (state.glassT || -9) > 0.6) { state.glassT = state.time; addGlass(1, false); } // v27
           if (wasHigh && state.hp <= state.maxHp * 0.35 && state.hp > 0) bark('low', true);
         }
         if (state.hp <= 0) { state.deathCause = state.lastHitBy || ''; startDevourSequence(); }
@@ -6296,10 +6951,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       function startDevourSequence() {
         if (state.devouring || state.gameOver) return;
         state.devouring = true;
-        state.devourTimer = 3.2;
+        state.devourTimer = 6.2; // v27: halál-mozi
+        deathCineStart();
         state.devourStepTimer = 0.25;
         releaseAllFire();
-        showWaveBanner(' A RAJ FALANCSÁBA KEZDTE A FŐHŐST!');
+        // v27: a halál-mozi saját felirattal zárul (a régi szalag nem takarja)
         for (let i = 0; i < state.enemies.length; i++) {
           const e = state.enemies[i];
           const ang = (i / Math.max(1, state.enemies.length)) * Math.PI * 2;
@@ -6319,6 +6975,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       }
 
       function finishGameOver() {
+        if (state.dc) state.dc.over = true; document.body.classList.remove('dc-on'); // v27
         state.devouring = false;
         state.gameOver = true;
         state.running = false;
@@ -7108,7 +7765,12 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (state.devouring) {
           state.devourTimer -= dt;
           state.devourStepTimer -= dt;
+          const rdt = dt; dt *= state.dc ? dcSlow() : 1; // v27: lassítás
+          for (let i = state.enemies.length - 1; i >= 0; i--) if (state.enemies[i].hp <= 0 && state.enemies[i] !== (state.dc && state.dc.killer)) state.enemies.splice(i, 1);
+          if (state.dc) deathCineUpdate(rdt);
+          glassUpdate(rdt);
           for (const e of state.enemies) {
+            if (state.dc && (e === state.dc.killer || (state.dc.script !== 'swarm' && state.dc.t < 2.3))) continue;
             const dx = e.devourTargetX - e.x;
             const dy = e.devourTargetY - e.y;
             const dist = Math.hypot(dx, dy);
@@ -7117,7 +7779,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             e.animTimer += dt * 10;
             e.animFrame = Math.floor(e.animTimer) % 4;
           }
-          if (state.devourStepTimer <= 0) {
+          if (state.devourStepTimer <= 0 && !state.dc) {
             state.devourStepTimer = 0.28;
             AudioEngine.playDevour();
             triggerShake(3.0, 0.12);
@@ -7337,6 +7999,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           if (state.enemies.length < 60) gaitFx(e, gph0);
           e.animFrame = Math.floor(e.animTimer) % 4;
           if (e.elite) eliteUpdate(e, dt); // v24
+          if (e.lure && !e.isBoss && lureAI(e, dt)) continue; // v27: a fáklyát támadja
           if (offDeck) { floorAI(e, dt); if (e.isBoss) { bossSfx(e, dt, Math.abs(e.x - x0) > 0.05); bossUpdate(e, dt); } continue; }
           let mult = enemyBehavior(e, dt, barX);
 
@@ -7407,7 +8070,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           } else if (!e.onDeck && e.typeKey !== 'wraith' && trapHold(e, dt)) { // v19: blokkoló csapdánál áll és üti
           } else {
             const sm = (e.slow > 0 ? 0.45 : 1) * (e.stun > 0 ? 0 : 1) * (e.buff > 0 ? 1.35 : 1) * (e.frenzy > 0 ? 1.7 : 1);
-            e.x -= e.speed * mult * sm * gaitSpd(e) * reactSpd(e) * dt;
+            e.x -= e.speed * mult * sm * gaitSpd(e) * reactSpd(e) * noiseMul(e) * dt;
             if (e.onDeck) { e.y = deckFootY() - e.foot; e.x = Math.min(e.x, barX + 12 + e.hw * 0.4); } // a fedélzeten balra, a katona felé
             else e.y = clampEnemyY(e, e.y + e.vy * dt * (e.stun > 0 ? 0 : 1));
           }
@@ -7474,7 +8137,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           const dx = state.player.x - pk.x;
           const dy = state.player.y - pk.y;
           const dist = Math.hypot(dx, dy);
-          const isCurrency = pk.kind === 'blood_shard' || pk.kind === 'coin_gold' || pk.kind === 'coin_bronze';
+          const isCurrency = pk.kind === 'blood_shard' || pk.kind === 'coin_gold' || pk.kind === 'coin_bronze' || pk.kind === 'ammo'; // v27: a lőszer is magától felszívódik
           const pullRadius = isCurrency ? Math.hypot(state.width, state.height) : magnetRadius;
           const pullSpeed = isCurrency ? 760 : 260;
           if (Math.hypot(dx, dy * 0.35) < pullRadius && dist > 1) { // v19: a fedélzetről a padlóra – a magasság kevésbé számít
@@ -7482,6 +8145,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             pk.y += (dy / dist) * pullSpeed * dt;
           }
           if (dist < 34) {
+            if (pk.kind === 'ammo') { AudioEngine.ammoClack(); ammoPickup(false); state.pickups.splice(i, 1); continue; } // v27
             AudioEngine.playPickup(pk.kind);
             if (pk.kind === 'medkit') {
               state.hp = Math.min(state.maxHp, state.hp + pk.value);
@@ -8243,6 +8907,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(g.x - s / 2, gy - s / 2, s / 2, s / 3);
         }
         drawWorms();
+        drawFlares(); // v27
         if (onDeckPhase()) drawTurrets(hd); // v19 (ereszkedéskor becsomagolva)
         for (const hl of state.hallu) {
           const sp = silhouette(getEnemySprite(hl.type, 0), '#020004');
@@ -8262,6 +8927,10 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         let heroDrawn = false;
         for (const e of drawList) { if (!heroDrawn && e._sy >= state.player.y) { drawPlayer(); heroDrawn = true; } drawEnemy(e); }
         if (!heroDrawn) drawPlayer();
+        if (state.gate > 0 && state.enemies.some(e => e.sq > 0)) { // v27: a becsípett szörny fölött újra a szárnyak (csak a szárnyak sávja)
+          const G = gateGeom(), half = G.H / 2, c = half * (1 - (state.door || 0));
+          ctx.save(); ctx.beginPath(); ctx.rect(G.x0 - 4, G.top - 2, G.fw + 8, c + 2); ctx.rect(G.x0 - 4, G.foot - c, G.fw + 8, c + 6); ctx.clip(); drawGate2D(); ctx.restore();
+        }
 
         for (const pt of state.particles) {
           if (pt.glow) continue;
@@ -8288,6 +8957,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 
         for (const pk of state.pickups) {
           const py = pk.y + Math.sin(pk.bob) * 4;
+          if (pk.kind === 'ammo') { drawAmmoBox(pk.x, py); continue; } // v27
           if (pk.kind === 'medkit') {
             ctx.fillStyle = '#065f46'; ctx.fillRect(pk.x - 8, py - 8, 16, 16);
             ctx.fillStyle = '#34d399'; ctx.fillRect(pk.x - 2, py - 6, 4, 12); ctx.fillRect(pk.x - 6, py - 2, 12, 4);
@@ -8378,6 +9048,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
 
         ctx.restore();
+        if (state.dc) dcZoomPost(); // v27: halál-mozi ráközelítés
         if (hd) {
           // HD: a képernyő-effektek (feliratok, vignetta) is a pufferbe kerülnek, CSS-képpont koordinátákkal;
           // az átlátszó fedővászon üres és változatlan marad, így nem kell minden képkockán továbbítani és összeállítani
@@ -8637,7 +9308,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         let lastFont = 0;
-        for (const t of state.floatingTexts) {
+        for (const t of (state.dc ? [] : state.floatingTexts)) {
           const a = Math.max(0, Math.min(1, (t.life / t.maxLife) * 2));
           const size = Math.round((t.size || 13) * Math.max(0.85, Math.min(1.6, kx)));
           if (size !== lastFont) { lastFont = size; ctx.font = `900 ${size}px "HollowMary", monospace`; }
@@ -8648,6 +9319,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         }
         ctx.globalAlpha = 1;
 
+        drawGlass(); // v27: véres üveg
+        if (state.dc) dcScreen(); // v27
         if (state.scare > 0) drawJumpScare(CW, CH);
       }
 
@@ -8931,7 +9604,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         // kar + fegyver a vállpont körül
         const G = hdGunM(state.currentWeaponId);
         if ((armed || M.puppet && st.anim !== 'death' && st.anim !== 'grenade' && st.anim !== 'adren') && G) {
-          const L = gunLayout(g, G), a = aimQ(), gimg = HD.scaled('weapons', state.currentWeaponId, 'main', 0, L.h * S);
+          const L = gunLayout(g, G), a = aimQ(), gimg = HD.scaled('weapons', state.currentWeaponId, 'main', sawFrame(), L.h * S); // v27: a láncfűrész lánca forog
           const shY = g.sy + breath + (pose ? pose.bands[0][3] : 0), shX = pose ? pose.bands[0][2] + (g.footY - g.Hh * (pose.legs.y0 > 0.6 ? 0.38 : 0.42) - g.sy) * Math.sin(pose.rot) : 0;
           ctx.save(); ctx.globalAlpha = inv;
           ctx.translate(g.sx + tr + shX, shY); ctx.rotate(a - (state.gunKick || 0)); ctx.translate(-(state.gunBack || 0), 0); // v22.8: visszarúgás – a cső felcsap és hátrarándul
@@ -8967,6 +9640,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       }
 
       function drawPlayer() {
+        if (state.dc && state.dc.S && (state.devouring || state.gameOver)) { drawDeathHero(); return; } // v27: halál-mozi
         if (useHD() && drawPlayerHD()) return;
         const pl = state.player;
         const px = pl.x + state.gunRecoilX;
@@ -9256,10 +9930,10 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const S = HD.scale, H = e.hh * 2.2;
         const img0 = HD.scaled('monsters', e.typeKey, anim, fi, H * S); if (!img0) return false;
         const img = e.lost ? limbCut(img0, e.typeKey, e.lost) : img0; // v25: kitépett végtag
-        const k = H / M.h, W = img.width / S, flip = HD_MON_FLIP[e.typeKey] ? -1 : 1;
+        const k = H / M.h, W = img.width / S, flip0 = HD_MON_FLIP[e.typeKey] ? -1 : 1, flip = flip0 * (e.faceR ? -1 : 1); // v27: a fáklya felé fordul
         const fx = M.foot[0] * k, fy = M.foot[1] * k;
-        { const fr = flip > 0 ? fx : W - fx; if (!(e._front >= fr)) e._front = fr; } // v26: a test eleje a talponttól (ütközéshez)
-        const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
+        { const fr = flip0 > 0 ? fx : W - fx; if (!(e._front >= fr)) e._front = fr; } // v26: a test eleje a talponttól (ütközéshez)
+        const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0) - (e.lift || 0);
         const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.025;
         const tw = Math.sin(state.time * 31 + e.seed * 7) > 0.97 ? (e.seed % 2 > 1 ? -2 : 2) : 0;
         const gp = state.heavy ? null : gaitPose(e, H);
@@ -9279,7 +9953,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         if (lean) ctx.transform(1, 0, lean, 1, 0, 0); // előredőlés a menetirányba (a talp körül)
         if (pose && pose.rot) ctx.rotate(pose.rot);
         if (gp && gp.rot) ctx.rotate(-gp.rot); // a járásmód billentése (negatív = előre, a bal felé haladó szörnynél)
-        ctx.scale(flip * sx, sy);
+        ctx.scale(flip * sx * (1 + 0.18 * (e.sq || 0)), sy * (1 - 0.32 * (e.sq || 0))); // v27: becsípve összenyomódik
         ctx.globalAlpha = alpha;
         hdBody(img, fx, fy, W, H, pose);
         if (state.heavy) {
@@ -9358,10 +10032,14 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       }
       function enemyDeathSprite(e) { return (useHD() && hdDeathSprite(e.typeKey)) || getEnemySprite(e.typeKey, e.animFrame); }
 
-      function drawEnemy(e) {
+      function drawEnemy(e) { // v27: LOW úton tükrözve, ha a fáklya felé fordul
+        if (e.faceR && !useHD()) { ctx.save(); ctx.translate(e.x * 2, 0); ctx.scale(-1, 1); drawEnemy0(e); ctx.restore(); return; }
+        drawEnemy0(e);
+      }
+      function drawEnemy0(e) {
         const sp = getEnemySprite(e.typeKey, e.animFrame);
         if (useHD() && drawEnemyHD(e, sp)) return;
-        const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0);
+        const bob = (e.hop ? -e.hop * 16 : 0) - (e.dropZ || 0) - (e.lift || 0);
         const br = 1 + Math.sin(state.time * 5 + e.seed * 3) * 0.035;
         const tw = Math.sin(state.time * 31 + e.seed * 7) > 0.97 ? (e.seed % 2 > 1 ? -3 : 3) : 0;
         const dh = sp.height * br;
@@ -9479,7 +10157,11 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
           const lvl = String(weaponLevel(wUpOf(w.id))), q = cheapestUp(w), can = !!q && state.coins >= q.c;
           const lv = b.querySelector('.lv'); if (lv && lv.textContent !== lvl) lv.textContent = lvl;
           if (b._can !== can) { b._can = can; b.classList.toggle('can', can); }
-          b.title = w.name + (q ? ` – nyomva tartva: +1 ${q.name} (${q.c} Cr)` : ' – minden fejlesztés kész');
+          { const f = ammoFrac(w.id), em = f * ammoMax(w.id) < 1; let am = b.querySelector('.am'); // v27: lőszer-csík
+            if (!am) { am = document.createElement('span'); am.className = 'am'; am.innerHTML = '<i></i>'; b.appendChild(am); }
+            const sw = isFinite(ammoMax(w.id)) ? f.toFixed(2) : '1'; if (am._w !== sw) { am._w = sw; am.firstChild.style.transform = `scaleX(${sw})`; am.classList.toggle('inf', !isFinite(ammoMax(w.id))); }
+            if (b._em !== em) { b._em = em; b.classList.toggle('empty', em); } }
+          { const tt = w.name + ` – lőszer: ${ammoText(w.id)}` + (q ? ` – nyomva tartva: +1 ${q.name} (${q.c} Cr)` : ' – minden fejlesztés kész'); if (b._tt !== tt) { b._tt = tt; b.title = tt; } }
         }
       }
       function stripHold(b, w) {
@@ -9518,6 +10200,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         });
       }
 
+      let hudAmmoW = null, hudAmmoT = 0;
       function updateHud() {
         setCls('btn-build', 'on', state.running && !state.gameOver); // v19
         setCls('btn-salvo', 'on', state.running && !state.gameOver); syncSalvoBtn(); // v20
@@ -9525,7 +10208,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         setTxt('hud-hp-txt', `${Math.ceil(state.hp)}/${state.maxHp}`); setW('hp-fill', (state.hp / state.maxHp) * 100);
         setTxt('hud-shd-txt', `${Math.ceil(state.shield)}/${state.maxShield}`); setW('shield-fill', state.maxShield > 0 ? (state.shield / state.maxShield) * 100 : 0);
         setTxt('hud-bar-txt', `${Math.ceil(state.barricadeHp * barMult())}/${state.barricadeMaxHp * barMult()}`); setW('barricade-fill', (state.barricadeHp / state.barricadeMaxHp) * 100);
-        setTxt('hud-weap-txt', w.name.split(' ').slice(-1)[0].toUpperCase()); setW('heat-fill', state.weaponHeat);
+        if (w.id !== hudAmmoW || state.time - hudAmmoT > 0.2 || state.time < hudAmmoT) { hudAmmoW = w.id; hudAmmoT = state.time; setTxt('hud-weap-txt', w.name.split(' ').slice(-1)[0].toUpperCase() + ' ' + ammoText(w.id)); } // v27: lőszer, legfeljebb 5×/s (nincs elrendezés minden lövésnél) setW('heat-fill', state.weaponHeat); // v27: lőszer
         if (hudCache.psWeap !== w.id) { hudCache.psWeap = w.id; const pc = document.getElementById('ps-weap'); if (pc) { const c2 = pc.getContext('2d'); c2.clearRect(0, 0, 48, 16); c2.drawImage(gunIcon(w.id), 0, 0); } }
         const f = state.fear;
         setTxt('hud-fear-txt', f >= 88 ? 'ŐRÜLET' : f >= 70 ? 'PÁNIK' : f >= 50 ? 'RETTEGÉS' : f >= 25 ? 'FESZÜLT' : 'NYUGODT');
@@ -9729,6 +10412,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
                 <div class="sbar">SEBZÉS<div class="t"><div class="f" style="width:${Math.min(100, (dmg * (w.pellets || 1)) / 3)}%"></div></div>${Math.round(dmg)}${w.pellets > 1 ? '×' + w.pellets : ''}</div>
                 <div class="sbar">TŰZGYORS.<div class="t"><div class="f" style="width:${Math.min(100, (rate / 17) * 100)}%;background:#7fe3c2"></div></div>${rate.toFixed(1)}/s</div>
                 <div class="sbar">KRITIKUS<div class="t"><div class="f" style="width:${st.critC * 280}%;background:#ff5a66"></div></div>${Math.round(st.critC * 100)}% ×${st.critM.toFixed(1)}</div>
+                <div class="sbar">LŐSZER<div class="t"><div class="f" style="width:${(ammoFrac(w.id) * 100).toFixed(0)}%;background:#c9a24a"></div></div>${isFinite(ammoMax(w.id)) ? Math.floor(ammoOf(w.id)) + '/' + ammoMax(w.id) : '\u221e'}</div>
                 <div class="wtags">${weaponTags(w).map(t => `<span>${t}</span>`).join('')}</div>
               </div>
               <div class="item-actions"></div>
@@ -9750,6 +10434,12 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
               btn.addEventListener('click', () => { if (buyWeapon(w)) renderModalTab(); });
             }
             card.querySelector('.item-actions').appendChild(btn);
+            if (isOwned && isFinite(ammoMax(w.id))) { // v27: lőszer-feltöltés
+              const rc = ammoRefillCost(w.id), ab = document.createElement('button'); ab.type = 'button'; ab.className = 'buy-btn ammo-btn';
+              ab.textContent = rc ? `LŐSZER ${rc} Cr` : 'LŐSZER TELE'; ab.disabled = !rc || state.coins < rc;
+              ab.addEventListener('click', () => { if (ammoRefill(w.id)) renderModalTab(); });
+              card.querySelector('.item-actions').appendChild(ab);
+            }
             if (isOwned) {
               const row = document.createElement('div');
               row.className = 'up-grid ns5';
@@ -9897,6 +10587,15 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
                 state.coins -= c; state.droneLevel = (state.droneLevel | 0) + 1; AudioEngine.playBuy(); updateHud(); renderModalTab();
               }
             },
+            { // v27: utánpótlás – jelzőfáklya és az összes fegyver lőszere
+              title: ` Utánpótlás (FÁKLYA ${state.flareN | 0}/${FLARE_MAX})`,
+              desc: 'Jelzőfáklya: a szörnyek mögé dobva megfordulnak, és néhány másodpercig azt támadják. Lőszer: minden fegyver tárja tele.',
+              stats: `Fáklya: ${flareCost()} Cr • Lőszer (mind): ${ammoRefillAllCost() || 0} Cr`,
+              btnText: (state.flareN | 0) >= FLARE_MAX ? 'FÁKLYA: TELE' : `+1 FÁKLYA (${flareCost()} Cr)`,
+              disabled: (state.flareN | 0) >= FLARE_MAX || state.coins < flareCost(),
+              onClick: () => { const c = flareCost(); if ((state.flareN | 0) >= FLARE_MAX || state.coins < c) return; state.coins -= c; state.flareN = (state.flareN | 0) + 1; AudioEngine.playBuy(); syncFlareBtn(); updateHud(); renderModalTab(); },
+              extra: { text: ammoRefillAllCost() ? `LŐSZER (${ammoRefillAllCost()} Cr)` : 'LŐSZER TELE', disabled: !ammoRefillAllCost() || state.coins < ammoRefillAllCost(), onClick: () => { if (ammoRefillAll()) renderModalTab(); } }
+            },
             {
               title: ` Mágneses Jutalom-Gyűjtő (SZINT ${state.magnetLevel}/3)`,
               desc: 'Nagyobb távolságból magához vonzza a krediteket, vérszilánkokat, medkiteket és cellákat.',
@@ -9931,6 +10630,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
             btn.disabled = c.disabled;
             btn.addEventListener('click', c.onClick);
             el.querySelector('.item-actions').appendChild(btn);
+            if (c.extra) { const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'buy-btn ammo-btn'; b2.textContent = c.extra.text; b2.disabled = c.extra.disabled; b2.addEventListener('click', c.extra.onClick); el.querySelector('.item-actions').appendChild(b2); }
             container.appendChild(el);
           }
         }
@@ -10148,6 +10848,8 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         state.fireCooldown = Math.max(state.fireCooldown, 0.12);
         AudioEngine.playTone(300, 600, 0.06, 'square', 0.05); AudioEngine.playTone(160, 90, 0.05, 'square', 0.04, 0.06);
         if (state.running) addFloatingText(state.player.x, state.player.y - 50, getCurrentWeapon().name.toUpperCase(), '#e0a02f', 1.0, 11);
+        if (id === 'chainsaw') AudioEngine.sawStart(); // v27
+        if (state.running && ammoOf(id) < 1) addFloatingText(state.player.x, state.player.y - 66, 'ÜRES – VEGYÉL LŐSZERT A BOLTBAN', '#f87171', 1.2, 12);
         updateHud();
       }
       function cycleWeapon(dir) {
@@ -10183,6 +10885,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         const bar = document.getElementById('bottom-bar'); if (!bar) return;
         const act = document.createElement('div'); act.id = 'bottom-act';
         for (const id of ['btn-grenade', 'btn-adren']) { const b = document.getElementById(id); if (b) act.appendChild(b); }
+        act.appendChild(makeFlareBtn()); // v27
         const shop = document.getElementById('btn-open-shop'); if (shop) { shop.classList.add('ico-pad'); act.appendChild(shop); }
         bar.appendChild(act);
         setTimeout(() => {
@@ -10369,6 +11072,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
         else if (e.code === 'KeyF') activateAdrenaline();
         else if (e.code === 'KeyR') fireSalvo(); // v20: rakéta-sorozatvető
         else if (e.code === 'KeyL') leverPull(); // v22: a kapu karja (nyit / zár)
+        else if (e.code === 'KeyT') throwFlare(); // v27: jelzőfáklya
         else if (e.code === 'KeyB') toggleBuild(); // v19: építési mód (ha nincs feloldott csapda: bolt ÉPÍTÉS fül)
         else if (/^(Digit|Numpad)[0-9]$/.test(e.code)) {
           const n = parseInt(e.code.slice(-1), 10), w = ownedWeapons()[n === 0 ? 9 : n - 1];
@@ -10719,7 +11423,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, frontOf, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

@@ -215,3 +215,25 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Physical contact:** monsters stop where their drawn body begins, so they no longer sink into the gate or wreck. `frontOf(e)` uses `e._front`, measured from the HD sprite's foot point in `drawEnemyHD`, and falls back to `e.hw`. It is used by `floorAI` and by the deck wall. At the wall the walk lean is off, and a blow is a short swing back and slam (`reactPose`), not a lean into the wall.
   - Debug: `__c1k.frontOf/fitShop`. Smoke steps "v26" (bar, hold-upgrade, no-scroll shop on all 4 tabs) and "v26 … kapu" (gap ≥ 0 at the closed gate).
 - v26.1 (fixes): on phone the bottom bar leaves room for the gate lever (`body:has(#btn-seal.on) #bottom-bar`), so NYIT/ZÁR never covers the BOLT shield. On desktop the bottom shields' texts are 15 px. ÉPÍTÉS slot cards: the title is the turret name (empty slot: its location), and location + level sit in the stats row, so the cards fit without scrolling on phone too.
+- v27 **death cinematic, gate slider, flares, finite ammo, chainsaw** (owner request):
+  - **Death cinematic** (`deathCineStart` / `deathCineUpdate` / `drawDeathHero` / `dcZoomPost` / `dcScreen`, `state.dc`, starts in `startDevourSequence`):
+    - One of three random scripts: `decap` (bite, the head is torn off, neck fountain, chomping), `rip` (lifted and torn in two at the waist, shaken in the jaws), `swarm` (the pack eats him limb by limb).
+    - Pieces are cut from a snapshot of the hero (`heroSnapshot`) and fly with physics; at the end they shatter into gibs (`dcShatter`).
+    - Slow motion (`dcSlow`), zoom on the killer (`dcZoomPost`), letterbox, red tint, then "R. VOSS ELESETT" and game over after ~6 s.
+    - `body.dc-on` hides the HUD.
+  - **Blood on the screen:** `addGlass` / `drawGlass` – spray-shaped splats that stick to the screen edge and run down. Added on big hits to the hero, on gory kills near him (`v27Kill`) and during the death cinematic.
+  - **Sounds** (`AudioEngine`): `dryFire`, `ammoClack`, `flareThrow/Ignite/Hiss`, `gateHydro`, `pinchSquelch`, `sawIdle/Rev/Start`, `heartbeat`, `chomp`, `neckSnap`, `ripTear`, `heroScream`, `flatline` (rate-limited by `rl`).
+  - **Gate slider** (`#gate-slider` under the gate, `gateSliderInit/Sync`, `setGateTarget`, keys `,` / `.`):
+    - The gate stays at whatever position the hand leaves it (`state.doorManual`); the lever still fully opens or closes it.
+    - It works only near the lever or the gate (`gateNear`).
+    - A monster caught between the wings is pinched (`gatePinch`: lifted, squashed, DOT damage, limb loss, "BECSÍPVE!"), and slamming the wings shut crushes it.
+  - **Noise and light:** `noiseOnShot` / `noiseMul` – shooting draws far monsters faster.
+  - **Flares** (`#btn-flare` shield in the bottom bar, T key; max `FLARE_MAX` 6, start with 3, +1 per gate, buy in BÁZIS):
+    - Thrown behind the farthest monster; burns `FLARE_LIFE` s.
+    - Non-boss monsters within range turn around (`e.faceR`) and attack it (`lureAI`), giving time to reload or reposition. A loud shot can break the lure for monsters close to the hero.
+  - **Finite ammo** (`state.ammo`, `ammoMax` ≈ 32 s of continuous fire, `ammoOf/ammoUse/outOfAmmo`):
+    - The pipe shotgun (`BASE_WEAPON`) is infinite. An empty weapon dry-fires, then switches to the best armed weapon, in the end only the pipe shotgun.
+    - Monsters drop ammo boxes (`ammoDrop`), picked up automatically (`ammoPickup`); +25% at every gate (`ammoResupply`); refill per weapon in the weapon detail or all at once in BÁZIS.
+    - Weapon chips show an ammo bar (`.am`); the HUD shows the count; saved in the checkpoint.
+  - **Chainsaw** (`chainsaw`, 700 Cr, `kind:'chainsaw'` in `WEAPON_FX`): melee (`sawFire`, reach 74, up to 3 monsters, tears limbs), code-drawn animated HD gun image (`sawStrip`, `HD_DATA.m.weapons.chainsaw` registered at runtime), idle/rev sounds. The arsenal is now 27 weapons.
+  - Debug: `__c1k.throwFlare/setGateTarget/gatePinch/ammoOf/ammoMax/ammoSet/ammoPickup/ammoRefillAll/deathCineStart/addGlass/sawFire/gateNear/noiseMul`. Smoke steps "v27" and "v27 halál-mozi".
