@@ -412,6 +412,14 @@ await step('v29.4: lövés a menedékben csak betörésnél, 2× pajzs és kapu,
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.4.1): a BÁZIS fül a kapu 10× szorzóját írja', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0; c.expStart(); s.enemies.length = 0;
+    document.querySelector('.tab-btn[data-tab="barricade"]').click(); document.getElementById('btn-open-shop').click(); await wait(300);
+    const txt = document.getElementById('modal-items').textContent; document.getElementById('btn-back-game').click(); await wait(100);
+    return { has10: /kapu: 10×/.test(txt), has5: /kapu: 5×/.test(txt) }; });
+  return { ok: r.has10 && !r.has5, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

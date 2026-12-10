@@ -112,7 +112,7 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Tap to fire:** a touch anywhere on the canvas outside the joystick zone fires and turns the gun to the finger at once (`state.aimAngle = computeAim()`, aim kept 0.8 s after a short tap), with a shrinking target ring (`state.tapMark`).
   - **AUTO quality recovery:** after a horde spike forced the pixel path (W702), AUTO goes back to HD at 60% once the frame rate is stable (≥ 57 FPS, < 50 monsters) for 2 s, then 4 s, then 8 s (at most 3 times; W706).
 - v22.7 (owner requests):
-  - **Gate HP ×5:** `GATE_HP_MULT = 5`, `hitBarrier(dmg)` (on gate days the damage is divided by `barMult()`), HUD and shop show the 5× value; the wreck on day 1 is unchanged.
+  - **Gate HP ×5** (×10 since v29.4): `GATE_HP_MULT = 5`, `hitBarrier(dmg)` (on gate days the damage is divided by `barMult()`), HUD and shop show the 5× value; the wreck on day 1 is unchanged.
   - **Continuous swarm:** while waiting at the closed gate (`arrive`, before the lever) monsters keep coming (slower trickle, cap `10 + 2×day`) and pound on the gate; during the day they come whether the gate is open or closed.
   - **Lifelike sounds:** `MON_VOICES` – every monster type has its own idle / attack / hurt / death voice (chitter, shriek, moan, servo, buzz, gurgle, growl layers via `AudioEngine.osc/chitter/shriekV/hissV/moanV/servoV/buzzV`), placed in stereo and quieter with distance (`monVoice(e, kind)`, per type+kind time limit); with no monster on screen, distant calls come from the dark. `weaponTail(id)` adds a realistic tail per weapon class (`W_TAIL`: corridor echo, casing ping, shotgun shell drop, pneumatic hiss, capacitor whine, rail recharge, heavy rumble, wet gurgle). Debug: `__c1k.AudioEngine`, `__c1k.MON_VOICES`.
 - v22.8 (owner requests):
@@ -392,3 +392,4 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - Particles are skipped when `state.heavy`; without the HD image only the code-drawn effects show.
   - **2× shield and gate:** `SHIELD_MULT = 2` (both `maxShield` assignments and the shop's tier cards; tier 0 still has 0 shield); `GATE_HP_MULT` 5 → 10.
   - Debug: `__c1k.GATE_HP_MULT/applyArmorStats/getArmorConfig`. Test step "v29.4" in `tests/expedition.mjs`, smoke step "gépek (v29.4)".
+- v29.4.1 (fix from the v29.4 review): the BÁZIS gate card shows the real multiplier (`kapu: ${GATE_HP_MULT}×`, now 10×). Test step "végső ellenőrzés javításai (v29.4.1)".
