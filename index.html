@@ -1364,6 +1364,29 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
   #start-screen:has(.menu-view.active:not(#mv-main)) .v20-views{flex:1 1 auto;min-height:0;max-height:none !important;overflow-y:auto !important}
   #start-screen:has(.menu-view.active:not(#mv-main)) .hero-title .t-big{white-space:nowrap;font-size:clamp(34px,4.6vw,64px) !important;line-height:1}
   #start-screen:has(.menu-view.active:not(#mv-main)) .hero-sub{display:none}
+  /* v28.3: telefonon a szünet-menü két oszlopban – minden pont görgetés nélkül elérhető */
+  @media (max-height:500px){
+    #pause-screen .hero-card{width:min(560px,72vw) !important;max-height:calc(100dvh - 60px);overflow-y:auto}
+    #pause-screen #pv-main .menu-stack{display:grid !important;grid-template-columns:1fr 1fr;gap:6px}
+    #pause-screen #pv-main .menu-stack>#btn-resume{grid-column:1/-1}
+    #pause-screen #pv-main .menu-stack>.hbtn,#pause-screen #pv-main .dd-row .hbtn{min-height:40px;margin:0 !important}
+    #pause-screen #pv-main .dd-row{margin:0 !important}
+    /* game over: kompakt, a gombok egymás mellett, a lefolyó vér nem takarja a feliratot */
+    #gameover-screen .hero-card{max-height:calc(100dvh - 12px);overflow-y:auto;padding-top:26px !important}
+    #gameover-screen .hero-card::after{height:34px}
+    #gameover-screen .epitaph{font-size:12px;margin:2px 0 !important}
+    #gameover-screen .stats-grid{gap:4px !important;margin:4px 0 !important}
+    #gameover-screen .menu-stack{display:grid !important;grid-template-columns:1fr 1fr;gap:6px}
+    #gameover-screen .menu-stack>#btn-continue2{grid-column:1/-1}
+    #gameover-screen .menu-stack>#btn-restart{grid-column:1 !important}
+    #gameover-screen .menu-stack>#btn-go-menu{grid-column:2 !important}
+    #gameover-screen .menu-stack>.hbtn{margin:0 !important;min-height:44px}
+  }
+  /* v28.3: a felirat a lefolyó vér előtt, sötét árnyékkal mindig olvasható */
+  #gameover-screen .hero-card>*{position:relative;z-index:1}
+  #gameover-screen .hero-card>div:first-child{text-shadow:0 0 4px #000,0 1px 0 #000}
+  /* v28.3: a game over és a főmenü alatt az ÉPÍT / RAKÉTA pajzs se látsszon át */
+  body:has(#gameover-screen.active) #btn-build,body:has(#gameover-screen.active) #btn-salvo,body:has(#start-screen.active) #btn-build,body:has(#start-screen.active) #btn-salvo{visibility:hidden}
   /* v28.1: a beállítás-csempék olvashatók (≥ 13 px) */
   #mv-settings button,#mv-settings .hbtn{font-size:13px !important;line-height:1.15}
   .settings-grid .hbtn{padding-left:26px !important;padding-right:8px !important;white-space:normal}
@@ -1374,6 +1397,16 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
     border:3px solid #5a4636 !important;box-shadow:inset 0 0 0 2px #000,0 0 0 2px rgba(0,0,0,.6),inset 0 0 18px rgba(0,0,0,.8) !important}
   #joy-knob{border-radius:50% !important;clip-path:none !important;background:radial-gradient(circle at 36% 32%,#d8b98a 0 14%,#8a6a45 42%,#3a2814 100%) !important;
     border:2px solid #000 !important;box-shadow:0 2px 6px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.25) !important}
+</style>
+<style id="v28-3">
+/* v28.3 (tulajdonosi kérés): a BOLT pajzs élénk borostyán, és rezeg, ha van megvehető fejlesztés vagy fegyver (felülírja a v26 „inkognitó” színt) */
+#bottom-bar #bottom-act #btn-open-shop.shb{--c1:#f5a524 !important;--c2:#8a2c0c !important;--gl:rgba(251,191,36,.55) !important;--fr:#ffd166 !important;--in:#fff1b8 !important;opacity:1 !important}
+#bottom-bar #bottom-act #btn-open-shop > svg.ic{filter:drop-shadow(0 1px 0 #000) !important;opacity:1 !important}
+#bottom-bar #bottom-act #btn-open-shop .hb-cap{color:#fff4cf !important;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.8)}
+#bottom-bar #bottom-act #btn-open-shop .badge-alert{background:#e11d2a !important;color:#fff !important}
+#bottom-bar #bottom-act #btn-open-shop.can-buy{animation:shopWiggle 2.2s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(255,190,60,.75))}
+@keyframes shopWiggle{0%,58%,100%{rotate:0deg;translate:0 0}62%{rotate:-9deg;translate:0 -2px}66%{rotate:8deg}70%{rotate:-7deg}74%{rotate:6deg}78%{rotate:-4deg;translate:0 -1px}82%{rotate:2deg}86%{rotate:0deg;translate:0 0}}
+@media (prefers-reduced-motion:reduce){#bottom-bar #bottom-act #btn-open-shop.can-buy{animation:none}}
 </style>
 <style id="v28-tut">
   /* v28: Leviathan-csík fázisjelölőkkel (50% düh, 25% haláltusa) és fázisszínekkel */
@@ -2155,7 +2188,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v28.2';
+      const GAME_VERSION = 'v28.3';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -7532,22 +7565,51 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         for (const wd of text.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; }
         if (line) out.push(line); return out;
       }
+      // v28.3 (tulajdonosi kérés: "nem látni mi történik a szöveg miatt"): a történet-kártya alul, lapos, széthúzott sáv –
+      // a képernyő alján, a gombokat (alsó sáv, joystick, kapucsúszka) kikerülve, képernyő-pixelben rajzolva
+      let cardBox = null, cardBoxT = -1;
+      function cardLayout() {
+        const W = CW, H = CH, obs = [];
+        for (const id of ['bottom-bar', 'joy-base', 'gate-slider', 'tut-box', 'fear-panel', 'hud-hp-txt', 'hud-shd-txt', 'hud-bar-txt', 'hud-weap-txt']) {
+          let el = document.getElementById(id); if (!el || !el.offsetParent) continue;
+          if (/^hud-/.test(id)) el = el.parentElement; // a bal alsó HUD-panelek (asztali nézet)
+          const r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== 'hidden') obs.push(r);
+        }
+        const be = document.getElementById('bottom-bar'), bar = be && be.offsetParent ? be.getBoundingClientRect() : null;
+        const below = bar ? H - bar.bottom - 4 : 0;
+        if (below >= 52 || !bar) { const bh = Math.min(64, Math.max(36, below || 58)); return { x: 0, y: H - bh, w: W, h: bh }; }
+        const top = Math.max(H * 0.82, bar.top - 2), segs = [[0, W]];
+        for (const r of obs) {
+          if (r.bottom < top) continue;
+          for (let i = segs.length - 1; i >= 0; i--) { const [a0, a1] = segs[i]; if (r.right <= a0 || r.left >= a1) continue;
+            const add = []; if (r.left - 6 > a0) add.push([a0, r.left - 6]); if (r.right + 6 < a1) add.push([r.right + 6, a1]); segs.splice(i, 1, ...add); }
+        }
+        let best = [0, W]; let bw = -1; for (const g of segs) if (g[1] - g[0] > bw) { bw = g[1] - g[0]; best = g; }
+        return { x: best[0], y: top, w: best[1] - best[0], h: H - top };
+      }
       function drawCard(w, h) {
         const C = state.card; if (!C) return;
-        const a = Math.min(1, C.t / 0.35, (C.life - C.t) / 0.6);
-        const cw = Math.min(520, w * 0.62), x = (w - cw) / 2, y = h * 0.27;
-        ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'left';
-        ctx.font = '600 13px "HollowMary Text", sans-serif';
-        const lines = wrapLines(C.text.slice(0, C.shown), cw - 36), ch = 58 + Math.max(2, wrapLines(C.text, cw - 36).length) * 17;
-        ctx.fillStyle = 'rgba(6,8,8,.88)'; ctx.fillRect(x, y, cw, ch);
-        ctx.strokeStyle = '#5a6a5e'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
-        ctx.fillStyle = '#d9a21b'; for (let k = 0; k < cw; k += 14) ctx.fillRect(x + k, y, 7, 3);
-        ctx.fillStyle = '#7dd36a'; for (let k = 0; k < 8; k++) { const hh = 3 + Math.abs(Math.sin(state.time * 9 + k * 1.7)) * 10 * (C.shown < C.text.length ? 1 : 0.2); ctx.fillRect(x + cw - 60 + k * 6, y + 22 - hh / 2, 3, hh); }
-        ctx.font = '900 13px "HollowMary", monospace'; ctx.fillStyle = '#e9dcc0'; ctx.fillText(C.title, x + 16, y + 22);
-        ctx.font = '600 11px "HollowMary Text", sans-serif'; ctx.fillStyle = '#8b9a8e'; ctx.fillText(C.sub, x + 16, y + 38);
-        ctx.font = '600 13px "HollowMary Text", sans-serif'; ctx.fillStyle = '#cfe8cf';
-        lines.forEach((l, k) => ctx.fillText(l, x + 16, y + 58 + k * 17));
-        if (C.shown < C.text.length && Math.sin(state.time * 12) > 0) { const l = lines[lines.length - 1] || ''; ctx.fillRect(x + 16 + ctx.measureText(l).width + 2, y + 47 + (lines.length - 1) * 17, 7, 12); }
+        if (!cardBox || state.time - cardBoxT > 0.5 || state.time < cardBoxT) { cardBox = cardLayout(); cardBoxT = state.time; }
+        const a = Math.min(1, C.t / 0.35, (C.life - C.t) / 0.6), B = cardBox, small = CH < 500;
+        const k = ctx.canvas.width / Math.max(1, CW); // a puffer képpont / képernyő-pixel aránya (HD: DPR, LOW: kicsinyített)
+        ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'left';
+        const g = ctx.createLinearGradient(0, B.y, 0, B.y + B.h); g.addColorStop(0, 'rgba(6,8,8,.62)'); g.addColorStop(1, 'rgba(4,5,5,.9)');
+        ctx.fillStyle = g; ctx.fillRect(B.x, B.y, B.w, B.h);
+        ctx.fillStyle = '#d9a21b'; for (let k = 0; k < B.w; k += 14) ctx.fillRect(B.x + k, B.y, 7, 2);
+        const fT = small ? 13 : 15, fX = small ? 13 : 15, lh = fX + 3, pad = 10;
+        // 1. sor: cím • al-cím + rádió-hullám jobbra
+        ctx.font = `900 ${fT}px "HollowMary", monospace`; ctx.fillStyle = '#e9dcc0';
+        const ty = B.y + 4 + fT; ctx.fillText(C.title, B.x + pad, ty);
+        const tw = ctx.measureText(C.title).width;
+        ctx.font = `600 ${fT - 1}px "HollowMary Text", sans-serif`; ctx.fillStyle = '#8b9a8e';
+        if (tw + 60 < B.w - 80) ctx.fillText('• ' + C.sub, B.x + pad + tw + 10, ty);
+        ctx.fillStyle = '#7dd36a'; for (let k = 0; k < 8; k++) { const hh = 2 + Math.abs(Math.sin(state.time * 9 + k * 1.7)) * 9 * (C.shown < C.text.length ? 1 : 0.2); ctx.fillRect(B.x + B.w - 56 + k * 6, ty - 5 - hh / 2, 3, hh); }
+        // szöveg: a teljes szélességben; ha nem fér el, a legutóbb gépelt sorok látszanak
+        ctx.font = `600 ${fX}px "HollowMary Text", sans-serif`; ctx.fillStyle = '#cfe8cf';
+        const maxL = Math.max(1, Math.floor((B.y + B.h - 4 - ty - 2) / lh));
+        let lines = wrapLines(C.text.slice(0, C.shown), B.w - pad * 2); if (lines.length > maxL) lines = lines.slice(lines.length - maxL);
+        lines.forEach((l, k) => ctx.fillText(l, B.x + pad, ty + 2 + lh * (k + 1) - 2));
+        if (C.shown < C.text.length && Math.sin(state.time * 12) > 0) { const l = lines[lines.length - 1] || ''; ctx.fillRect(B.x + pad + ctx.measureText(l).width + 2, ty + lh * lines.length - fX + 1, 6, fX - 2); }
         ctx.restore();
       }
       // ---- 3) Napi módosító ----
@@ -9484,6 +9546,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
 
       const vigCv = document.createElement('canvas'), vigx = vigCv.getContext('2d'); let vigKey = '';
+      const hitVigCv = document.createElement('canvas'); let hitVigKey = ''; // v28.3
       function drawScreenFx() {
         const kx = CW / state.width, ky = CH / state.height;
         if (state.running || state.devouring) {
@@ -9512,8 +9575,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           if (state.adrenTime > 0 && !state.dc) { ctx.fillStyle = `rgba(160,0,10,${0.1 + 0.05 * Math.sin(state.time * 12)})`; ctx.fillRect(0, 0, CW, CH); }
           if (state.cineT > 0 && settings.shake) { ctx.globalAlpha = Math.min(0.3, state.cineT * 1.6); ctx.fillStyle = state.cineCol; ctx.fillRect(0, 0, CW, CH); ctx.globalAlpha = 1; } // v16: filmes villanás
         }
-        if (state.player.invulnTimer > 0 && !state.dc) { ctx.fillStyle = 'rgba(150,0,0,' + Math.min(0.4, state.player.invulnTimer * 0.9) + ')'; ctx.fillRect(0, 0, CW, CH); }
-        if (state.running && !state.dc && state.hp < state.maxHp * 0.3) { ctx.fillStyle = 'rgba(120,0,0,' + (0.12 + 0.08 * Math.sin(state.time * 6)) + ')'; ctx.fillRect(0, 0, CW, CH); }
+        if (state.player.invulnTimer > 0 && !state.dc) { // v28.3: találatkor csak a kép széle villan vörösen – a közép (hős, szörnyek) tiszta marad
+          const a = Math.min(0.55, state.player.invulnTimer * 1.2);
+          if (hitVigKey !== CW + 'x' + CH) { hitVigKey = CW + 'x' + CH; const VW = 160, VH = Math.max(40, Math.round(160 * CH / CW)); hitVigCv.width = VW; hitVigCv.height = VH; const hx = hitVigCv.getContext('2d'), g = hx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.42, VW / 2, VH / 2, Math.max(VW, VH) * 0.62); g.addColorStop(0, 'rgba(170,0,10,0)'); g.addColorStop(1, 'rgba(170,0,10,1)'); hx.fillStyle = g; hx.fillRect(0, 0, VW, VH); }
+          ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(hitVigCv, 0, 0, CW, CH); ctx.globalAlpha = 1;
+        }
+        if (state.running && !state.dc && state.hp < state.maxHp * 0.3) { if (hitVigKey) { ctx.globalAlpha = 0.3 + 0.18 * Math.sin(state.time * 6); ctx.drawImage(hitVigCv, 0, 0, CW, CH); ctx.globalAlpha = 1; } else { ctx.fillStyle = 'rgba(120,0,0,' + (0.12 + 0.08 * Math.sin(state.time * 6)) + ')'; ctx.fillRect(0, 0, CW, CH); } } // v28.3: alacsony élet = lüktető vörös szél
 
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         let lastFont = 0;
@@ -9969,7 +10036,10 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         bomber: [[0.1, 0.4]], twin: [[0.07, 0.18], [0.25, 0.35]], bloat: [[0.25, 0.25]], stalker: [[0.12, 0.32]]
       };
       // Báb-animáció az egyképes típusokhoz: a amplitúdó (px), f frekvencia (rad/s)
-      const HD_PUPPET = { swarmer: { a: 3, f: 11 }, brute: { a: 2, f: 5 }, larva: { a: 1.5, f: 7 }, bomber: { a: 1.5, f: 6, wing: true }, twin: { a: 2.2, f: 6 }, bloat: { a: 1.4, f: 2.6 }, stalker: { a: 2.6, f: 9 } };
+      const HD_PUPPET = { swarmer: { a: 3, f: 11, hip: 0.5, la: 0.42 }, brute: { a: 2, f: 5, hip: 0.62, la: 0.32 }, larva: { a: 1.5, f: 7, hip: 0.66, la: 0.4 }, bomber: { a: 1.5, f: 6, wing: true, hip: 0.72, la: 0.2 }, twin: { a: 2.2, f: 6, hip: 0.62, la: 0.34 }, bloat: { a: 1.4, f: 2.6, hip: 0.8, la: 0.22 }, stalker: { a: 2.6, f: 9, hip: 0.6, la: 0.4 } };
+      // v28.3 (tulajdonosi kérés: "vannak szörnyek, amiknek nem mozog a lábuk"): az egyképes (báb) szörnyek lába a csípővonal alatt
+      // két félre válik (első és hátsó lábpár), amelyek ellentétes fázisban előre-hátra lendülnek (nyírás a csípő körül), a lendülő láb felemelkedik.
+      // hip: a csípővonal a kép magasságának arányában, la: a lendítés erőssége. A lépés üteme a megtett úthoz kötött (walkT).
       const HD_BANDS = [[0, 0.38], [0.38, 0.7], [0.7, 1]]; // fej, törzs, lábak
       // v22.6: szörnyenként egyedi járásmód. k: mozgásminta, f: lépésritmus, a: kilengés (a magasság arányában),
       // sm: a sebesség lüktetése a lépésekkel (átlaga 1, így az átkelési idő nem változik)
@@ -10187,11 +10257,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (fr.ability && (state.time - (e._ablT == null ? -9 : e._ablT) < 0.7 || e.charging > 0 || e.vomT > 0)) anim = 'ability';
         else if (fr.attack && (e.atBar || state.time - (e._atkT == null ? -9 : e._atkT) < 0.5)) anim = 'attack';
         const n = fr[anim].length;
-        const i = anim === 'walk' ? Math.floor(e.animTimer) % n : Math.floor((state.time + e.seed) * 7) % n;
+        const i = anim === 'walk' ? Math.floor(e.walkT || e.animTimer) % n : Math.floor((state.time + e.seed) * 7) % n;
         return [anim, i];
       }
       // Báb-póz: {sx, sy, rot, bands:[[y0, y1, dx, dy]]}. Mozgás nélkül (bénulás) áll.
-      const _pose = { sx: 1, sy: 1, rot: 0, bands: [[0, 0.38, 0, 0], [0.38, 0.7, 0, 0], [0.7, 1, 0, 0]] };
+      const _pose = { sx: 1, sy: 1, rot: 0, bands: [[0, 0.38, 0, 0], [0.38, 0.7, 0, 0], [0.7, 1, 0, 0]], legs: null };
+      const _legs = { hip: 0.7, split: 0.5, ph: 0, la: 0.3, on: 1 };
       function puppetPose(e, t) {
         const P = HD_PUPPET[e.typeKey], o = _pose;
         o.sx = 1; o.sy = 1; o.rot = 0;
@@ -10200,6 +10271,11 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         o.bands[0][2] = Math.sin(ph + 1.1) * a * 0.6; o.bands[0][3] = -lift * a * 0.5;
         o.bands[1][2] = step * a * 0.25; o.bands[1][3] = -lift * a * 0.35;
         o.bands[2][2] = -step * a; o.bands[2][3] = 0;
+        if (P.hip) { // v28.3: lépő lábak
+          const M = hdMon(e.typeKey), L = _legs; L.hip = P.hip; L.split = M ? M.foot[0] / M.w : 0.5; L.la = P.la;
+          L.ph = (e.walkT || 0) * Math.PI + e.seed; L.on = e.stun > 0 || e.atBar ? 0.25 : 1;
+          o.bands[1][1] = P.hip; o.bands[2][0] = P.hip; o.bands[2][2] = 0; o.legs = L;
+        } else o.legs = null;
         if (P.wing) o.bands[0][3] += Math.sin(t * 188) * 2 * run; // légyszárny-rezgés (~30 Hz)
         if (e.typeKey === 'brute' && e.charging > 0) o.rot = -0.18;
         if (e.typeKey === 'bloat') { const inf = e.vomT > 0 ? Math.min(1, e.vomT / 0.35) : 0.25 + 0.25 * Math.sin(t * 2 + e.seed); o.sx = o.sy = 1 + 0.18 * inf; }
@@ -10209,14 +10285,29 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       // A test kirajzolása a talppontra eltolt, transzformált kontextusba (bábnál 3 sávban)
       function hdBody(img, fx, fy, W, H, pose) {
         if (!pose) { ctx.drawImage(img, -fx, -fy, W, H); return; }
-        const ih = img.height;
+        const ih = img.height, L = pose.legs;
         for (const b of pose.bands) {
+          if (L && b === pose.bands[2]) { // v28.3: két lábpár, ellentétes lendülettel, a csípő körül nyírva
+            const y0 = Math.floor(L.hip * ih), sh = ih - y0, dh = sh * H / ih, ty = -fy + y0 * H / ih, sw = Math.round(L.split * img.width);
+            for (let side = 0; side < 2; side++) {
+              const s0 = Math.sin(L.ph + side * Math.PI), sk = s0 * L.la * L.on, lift = Math.max(0, Math.cos(L.ph + side * Math.PI)) * 0.14 * L.on;
+              const x0 = side ? Math.max(0, sw - 2) : 0, w0 = side ? img.width - x0 : Math.min(img.width, sw + 2); if (w0 <= 0) continue; // 2 px átfedés: nincs varrat
+              ctx.save(); ctx.translate(0, ty); ctx.transform(1, 0, sk, 1 - lift, 0, 0);
+              ctx.drawImage(img, x0, y0, w0, sh, -fx + x0 * W / img.width, 0, w0 * W / img.width, dh);
+              ctx.restore();
+            }
+            continue;
+          }
           const sy = Math.floor(b[0] * ih), sh = Math.min(ih - sy, Math.ceil((b[1] - b[0]) * ih) + 1);
           if (sh > 0) ctx.drawImage(img, 0, sy, img.width, sh, -fx + b[2], -fy + sy * H / ih + b[3], W, sh * H / ih);
         }
       }
       function drawEnemyHD(e, sp) {
         const M = hdMon(e.typeKey); if (!M) return false;
+        { // v28.3: a járás-képkocka a megtett úthoz kötve, de legalább ~3,2 lépés/s – a lassú szörnyek lába se álljon
+          const dA = e.animTimer - (e._lastA == null ? e.animTimer : e._lastA); e._lastA = e.animTimer;
+          if (dA > 0 && dA < 1) e.walkT = (e.walkT || 0) + dA * Math.max(1, 3.2 / Math.max(0.1, e.speed / 22));
+        }
         const [anim, fi] = enemyAnimHD(e, M);
         const S = HD.scale, H = e.hh * 2.2;
         const img0 = HD.scaled('monsters', e.typeKey, anim, fi, H * S); if (!img0) return false;
@@ -10434,6 +10525,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function setTxt(id, v) { if (hudCache[id] === v) return; hudCache[id] = v; const el = document.getElementById(id); if (el) el.textContent = v; }
       // v15: a csíkok transform-mal skálázódnak (csak GPU-kompozitálás, nincs elrendezés-újraszámolás minden lövésnél)
       function setW(id, pct) { const v = Math.max(0, Math.min(100, Math.round(pct))); const k = 'w_' + id; if (hudCache[k] === v) return; hudCache[k] = v; const el = document.getElementById(id); if (el) el.style.transform = 'scaleX(' + v / 100 + ')'; }
+      let shopNudgeOn = false, shopNudgeT = -1e9; // v28.3
       function setCls(id, cls, on) { const k = 'c_' + id + cls; if (hudCache[k] === on) return; hudCache[k] = on; const el = document.getElementById(id); if (el) el.classList.toggle(cls, on); }
       let stripSig = '';
       // ===================== v26: ALSÓ HARCI SÁV =====================
@@ -10513,7 +10605,9 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         setTxt('hud-kills-txt', String(state.kills));
         updateAlert();
         setTxt('modal-coins', `${state.coins} Cr`);
-        setCls('shop-badge', 'show', hasAffordableUpgrade());
+        { const can = hasAffordableUpgrade(); setCls('shop-badge', 'show', can); setCls('btn-open-shop', 'can-buy', can); // v28.3: a BOLT pajzs rezeg, ha van megvehető
+          if (can && !shopNudgeOn && state.running && !state.paused && performance.now() - shopNudgeT > 20000) { shopNudgeT = performance.now(); buzz([35, 60, 35]); }
+          shopNudgeOn = can; }
         const showCombo = (state.running || state.devouring) && state.combo >= 3;
         setCls('combo-box', 'show', showCombo);
         if (showCombo) {
