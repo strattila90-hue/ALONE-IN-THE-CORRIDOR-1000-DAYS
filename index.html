@@ -1278,6 +1278,110 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
 }
 @media (max-height:340px){.v20-monitor{display:none}}
 </style>
+<style id="v28-menu">
+/* ===== v28: főmenü-látványterv – élő kulcskép jobbra, letisztult rozsdás menüoszlop balra ===== */
+#start-screen.v20-start{background:#030404;justify-content:flex-start !important;align-items:stretch !important}
+#start-screen.v20-start>.hero-card{display:flex !important;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,22px) !important;
+  width:min(46vw,600px) !important;max-width:none;position:relative;z-index:2}
+#start-screen .v20-brand{gap:2px}
+#start-screen .v20-kicker{color:#c9433f;letter-spacing:.3em;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#start-screen .hero-title .t-small{letter-spacing:.26em;color:#cfc3a8;white-space:nowrap;font-size:clamp(13px,1.75vw,24px)}
+#start-screen .hero-title .t-big{font-size:clamp(44px,7.4vw,108px);color:#e9f5e2;
+  text-shadow:0 0 4px rgba(150,255,170,.75),0 0 22px rgba(40,220,100,.38),3px 4px 0 #3a080d,6px 7px 0 #000}
+#start-screen .hero-title{position:relative}
+#start-screen .hero-title::after{content:'';display:block;height:3px;margin-top:8px;width:min(100%,420px);
+  background:linear-gradient(90deg,#7a1a14,#c46a2a 35%,rgba(196,106,42,0) 100%);box-shadow:0 1px 0 #000}
+#start-screen .ver-line{color:#8f9d8f;margin-top:4px}
+/* menü: nincs doboz a fő nézet mögött; a többi nézet sötét üveglapon */
+#start-screen .v20-views{background:linear-gradient(160deg,rgba(18,14,12,.9),rgba(6,6,6,.94));border:2px solid #3e2f25;border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,220,180,.04)}
+#start-screen .v20-views:has(#mv-main.active){background:none;border-color:transparent;box-shadow:none;padding:0 !important;overflow:visible}
+#start-screen .hero-sub{color:#a9a08f;font-size:13px;letter-spacing:.04em;max-width:520px}
+#start-screen .v20-tiles{grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:clamp(6px,1vh,10px) !important}
+#start-screen .v20-tiles .tile{--ac:#c08a52;grid-column:span 3;flex-direction:row !important;justify-content:flex-start !important;align-items:center;gap:12px !important;
+  min-height:clamp(50px,8.4vh,66px) !important;padding:6px 14px 6px 16px !important;text-align:left;border-radius:10px !important;
+  border:2px solid #3d2e24 !important;color:#eadfca;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,rgba(40,30,24,.94),rgba(18,14,12,.9)) !important;
+  box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,220,180,.08),inset 0 -2px 0 rgba(0,0,0,.5) !important;transition:transform .12s,border-color .12s,box-shadow .12s}
+#start-screen .v20-tiles .tile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);opacity:.75}
+#start-screen .v20-tiles .tile .ic{font-size:clamp(22px,3.4vh,30px) !important;flex:0 0 auto;filter:drop-shadow(0 0 4px rgba(0,0,0,.9)) saturate(.55)}
+#start-screen .v20-tiles .tile .tl{font-size:clamp(14px,1.35vw,18px);letter-spacing:.08em}
+#start-screen .v20-tiles .tile .ts{display:block;margin-left:auto;font-size:11px;letter-spacing:.16em;color:color-mix(in srgb,var(--ac) 75%,#d8ccb6);opacity:.85;border:0 !important;padding:0 !important}
+#start-screen .v20-tiles .tile:hover,#start-screen .v20-tiles .tile:focus-visible{transform:translateX(4px);border-color:var(--ac) !important;
+  box-shadow:0 4px 0 #000,0 0 18px color-mix(in srgb,var(--ac) 30%,transparent),inset 0 1px 0 rgba(255,220,180,.12) !important}
+#start-screen .v20-tiles .tile.primary{--ac:#e0563f;grid-column:1/-1;min-height:clamp(56px,11vh,84px) !important;border-color:#6b2419 !important;
+  background:linear-gradient(90deg,#6e1712 0%,#3f0c0a 55%,rgba(28,8,7,.92) 100%) !important;box-shadow:0 5px 0 #000,0 0 26px rgba(160,30,20,.32),inset 0 1px 0 rgba(255,190,160,.18) !important}
+#start-screen .v20-tiles .tile.primary .tl{font-size:clamp(18px,2vw,28px);letter-spacing:.12em;color:#ffe9dc;text-shadow:2px 2px 0 #000}
+#start-screen .v20-tiles .tile.primary .ic{filter:drop-shadow(0 0 6px rgba(255,120,80,.6))}
+#start-screen .v20-tiles .tile.primary::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,200,160,.12) 45%,transparent 60%);transform:translateX(-100%);animation:v28sheen 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes v28sheen{0%,62%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#start-screen #btn-continue.tile.primary{--ac:#7fbf6a;border-color:#2f5a2a !important;background:linear-gradient(90deg,#24461f 0%,#132611 55%,rgba(10,16,9,.92) 100%) !important;box-shadow:0 5px 0 #000,0 0 24px rgba(80,180,70,.25) !important}
+#start-screen #btn-continue:not([style*="none"]) ~ #btn-start{grid-column:span 6;min-height:clamp(48px,7.6vh,60px) !important}
+#start-screen #btn-continue:not([style*="none"]) ~ #btn-start .tl{font-size:clamp(15px,1.5vw,20px)}
+/* segéd-sor: INTRÓ / APK / FRISSÍTÉS / TELEPÍTÉS – kisebb lapok */
+#start-screen .v20-tiles #btn-intro,#start-screen .v20-tiles #btn-apk,#start-screen .v20-tiles #btn-refresh3,#start-screen .v20-tiles #btn-install{grid-column:span 2;min-height:48px !important;padding:4px 10px 4px 12px !important;gap:8px !important;
+  background:rgba(16,13,11,.86) !important}
+#start-screen .v20-tiles #btn-intro .ic,#start-screen .v20-tiles #btn-apk .ic,#start-screen .v20-tiles #btn-refresh3 .ic,#start-screen .v20-tiles #btn-install .ic{font-size:20px !important}
+#start-screen .v20-tiles #btn-intro .tl,#start-screen .v20-tiles #btn-apk .tl,#start-screen .v20-tiles #btn-refresh3 .tl,#start-screen .v20-tiles #btn-install .tl{font-size:13px}
+#start-screen .v20-tiles #btn-intro .ts,#start-screen .v20-tiles #btn-apk .ts,#start-screen .v20-tiles #btn-install .ts{display:none}
+#start-screen .v20-tiles #btn-refresh3{flex-wrap:nowrap}
+#start-screen .v20-tiles #btn-refresh3 .ts,#start-screen .v20-tiles #btn-refresh3 .ts.rv{display:block !important;margin-left:0;font-size:10px;letter-spacing:.08em}
+#start-screen .v20-tiles #btn-refresh3{flex-direction:column !important;align-items:flex-start;justify-content:center !important;gap:1px !important;padding-left:12px !important}
+#start-screen .v20-tiles #btn-refresh3 .ic{position:absolute;right:8px;top:50%;transform:translateY(-50%);opacity:.8}
+.v20-tiles [data-view="mv-story"]{--ac:#b5524a !important}.v20-tiles [data-view="mv-controls"]{--ac:#8b7bb0 !important}.v20-tiles [data-view="mv-settings"]{--ac:#9aa3a6 !important}.v20-tiles [data-view="mv-records"]{--ac:#c9a248 !important}
+#btn-intro{--ac:#b98f3c !important}#btn-apk{--ac:#6fae6a !important}#btn-refresh3{--ac:#5fa79b !important}#btn-install{--ac:#5d8fb0 !important}
+/* a megfigyelő-kamera a jobb alsó sarokban */
+#start-screen .v28-cam{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:3;margin:0;padding:4px;
+  border-radius:8px;opacity:.9;box-shadow:0 0 0 2px #3d2e24,0 10px 30px rgba(0,0,0,.8)}
+#start-screen .v28-cam #title-art{height:clamp(60px,15vh,130px) !important}
+#start-screen .v28-cam .mon-lbl{left:9px;top:8px;font-size:9px}
+@media (max-height:500px){
+  #start-screen.v20-start>.hero-card{width:min(56vw,470px) !important;gap:6px !important}
+  #start-screen .hero-title .t-big{font-size:clamp(34px,6.2vw,50px)}
+  #start-screen .hero-title::after{margin-top:4px}
+  #start-screen .hero-sub,#start-screen .v20-kicker{display:none}
+  #start-screen .v20-tiles .tile{min-height:48px !important;padding:4px 10px 4px 12px !important;gap:8px !important}
+  #start-screen .v20-tiles .tile.primary{min-height:50px !important}
+  #start-screen .v20-tiles .tile .ts{display:none}
+  #start-screen .v20-tiles .tile .tl{font-size:13px}
+  #start-screen .v20-tiles .tile .ic{font-size:20px !important}
+  #start-screen .v20-tiles #btn-refresh3 .ic{display:none}
+  #start-screen .v28-cam #title-art{height:clamp(50px,14vh,64px) !important}
+  #start-screen .v20-views:not(:has(#mv-main.active)){max-height:calc(100vh - 110px)}
+}
+@media (max-width:760px) and (min-height:501px){#start-screen.v20-start>.hero-card{width:100% !important}}
+</style>
+<style id="v28-tut">
+  /* v28: Leviathan-csík fázisjelölőkkel (50% düh, 25% haláltusa) és fázisszínekkel */
+  #boss-hud .bar-track{position:relative;overflow:visible}
+  #boss-hud .bmk{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#f5d6a0;box-shadow:0 0 4px rgba(0,0,0,.8);pointer-events:none}
+  #boss-hud .bmk::after{content:"";position:absolute;left:-4px;bottom:-6px;border:5px solid transparent;border-bottom-color:#f5d6a0;transform:rotate(180deg);transform-origin:50% 25%}
+  #boss-hud.enr #boss-fill{background:linear-gradient(90deg,#ff7a1a,#b3330a)!important}
+  #boss-hud.thr #boss-fill{background:linear-gradient(90deg,#ff2236,#6b0410)!important;animation:v28thr .5s ease-in-out infinite alternate}
+  #boss-hud.thr #boss-name{color:#ffb3a8}
+  @keyframes v28thr{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+
+/* v28: bevezető-buborék + célpont-gyűrű */
+#tut-box{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(64px,calc(env(safe-area-inset-top) + 60px));z-index:45;width:min(470px,calc(100vw - 32px));display:none;
+  padding:10px 14px 10px;border-radius:12px;border:2px solid #6b4a2a;background:linear-gradient(180deg,rgba(28,20,14,.95),rgba(10,8,7,.95));
+  box-shadow:0 12px 34px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,220,170,.1);color:#eadfca;pointer-events:none}
+#tut-box.on{display:block}
+#tut-box.pop{animation:tutPop .35s ease-out}
+@keyframes tutPop{0%{transform:translateY(-10px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+#tut-box .tb-h{display:flex;align-items:center;gap:10px}
+#tut-box .tb-n{font:400 12px/1 "HollowMary",monospace;color:#c08a52;letter-spacing:.1em}
+#tut-box .tb-t{font:400 17px/1.1 "HollowMary",monospace;letter-spacing:.12em;color:#ffd9a8;text-shadow:2px 2px 0 #000}
+#tut-box .tb-p{margin:6px 0 8px;font:500 14px/1.35 "HollowMary Text",sans-serif;letter-spacing:.02em;color:#e2d6c0}
+#tut-box .tb-f{display:flex;align-items:center;gap:10px}
+#tut-box .tb-bar{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#c46a2a,#e0b062);transform-origin:left center;transform:scaleX(.06);transition:transform .2s}
+#tut-box .tb-skip{pointer-events:auto;min-height:34px;padding:4px 12px;border-radius:8px;border:2px solid #4a3626;background:#1a1310;color:#cdbb9c;font:400 12px/1 "HollowMary",monospace;letter-spacing:.1em;cursor:pointer}
+#tut-ring{position:fixed;z-index:44;display:none;border-radius:14px;border:3px solid #e0b062;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 22px rgba(224,176,98,.7);pointer-events:none;animation:tutRing 1s ease-in-out infinite}
+#tut-ring.on{display:block}
+@keyframes tutRing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.04)}}
+body:has(#menu-modal.active) #tut-box,body:has(#pause-screen.active) #tut-box,body:has(#gameover-screen.active) #tut-box,body:has(#start-screen.active) #tut-box,body.dc-on #tut-box,
+body:has(#menu-modal.active) #tut-ring,body:has(#pause-screen.active) #tut-ring,body:has(#start-screen.active) #tut-ring,body.dc-on #tut-ring{display:none !important}
+@media (max-height:500px){#tut-box{top:56px;padding:7px 10px;width:min(430px,52vw)}#tut-box .tb-p{font-size:13px;margin:4px 0 6px}#tut-box .tb-t{font-size:15px}}
+</style>
 <style id="v20-intro">
 #intro-screen{position:absolute;inset:0;z-index:60;background:#000;display:none;overflow:hidden;touch-action:none}
 #intro-screen.on{display:block}
@@ -1524,7 +1628,7 @@ svg.ic.shi{stroke:none;paint-order:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,
 body:has(#gameover-screen.active) #gate-slider,body:has(#start-screen.active) #gate-slider,body:has(#menu-modal.active) #gate-slider,body:has(#pause-screen.active) #gate-slider,body:has(#intro-screen.on) #gate-slider{visibility:hidden}
 #modal-items .item-actions .ammo-btn{background:linear-gradient(180deg,#4d4a2a,#23210f) !important;color:#efe3b8 !important}
 #modal-items .item-actions:has(.ammo-btn){display:flex;gap:6px;flex-wrap:wrap}
-body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on #gate-slider,body.dc-on #btn-seal,body.dc-on #btn-build,body.dc-on #btn-salvo,body.dc-on #wave-banner,body.dc-on #story-line,body.dc-on #combo-box,body.dc-on #right-action-pad,body.dc-on #ver-tag,body.dc-on #desktop-hint{visibility:hidden !important}
+body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on #gate-slider,body.dc-on #btn-seal,body.dc-on #btn-build,body.dc-on #btn-salvo,body.dc-on #wave-banner,body.dc-on #story-line,body.dc-on #combo-box,body.dc-on #right-action-pad,body.dc-on #ver-tag,body.dc-on #desktop-hint{visibility:hidden !important}
 </style>
 <style id="v26-ui">
 /* ===== v26 (tulajdonosi kérés): bal pajzssor nélkül, alsó harci sáv, visszafogott pajzsok, görgetés nélküli bolt ===== */
@@ -1811,6 +1915,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       </div>
       <div class="bar-track" style="width:100%; height:9px; margin-top:0;">
         <div class="bar-fill" id="boss-fill"></div>
+        <i class="bmk" style="left:50%" title="DÜH"></i><i class="bmk" style="left:25%" title="HALÁLTUSA"></i>
       </div>
     </div>
 
@@ -1914,12 +2019,12 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
 
     <div class="overlay-screen active v20-start" id="start-screen">
       <canvas id="title-bg" aria-hidden="true"></canvas>
+      <div class="v20-monitor v28-cam"><canvas id="title-art" width="480" height="220" style="display:block;margin:0 auto 8px;height:clamp(90px,30vh,230px);width:auto;max-width:100%;image-rendering:pixelated;border:3px solid #000;box-shadow:0 0 0 2px #5a4636,0 0 24px rgba(160,0,20,.45)"></canvas><span class="mon-lbl"><i></i>CAM-03 // ÉLŐ</span></div>
       <div class="hero-card">
         <div class="v20-brand">
           <div class="v20-kicker">ISV HOLLOW MARY // LEZUHANT TEHERŰRHAJÓ // 3. RAKTÉR</div>
           <h1 class="hero-title glitch-title"><span class="t-small">ALONE IN THE CORRIDOR</span><span class="t-big">1000 DAYS</span></h1>
           <div class="ver-line">VERZIÓ <b class="ver"></b></div>
-          <div class="v20-monitor"><canvas id="title-art" width="480" height="220" style="display:block;margin:0 auto 8px;height:clamp(90px,30vh,230px);width:auto;max-width:100%;image-rendering:pixelated;border:3px solid #000;box-shadow:0 0 0 2px #5a4636,0 0 24px rgba(160,0,20,.45)"></canvas><span class="mon-lbl"><i></i>CAM-03 // ÉLŐ</span></div>
           <div class="record-line" id="record-line"></div>
         </div>
         <div class="v20-views">
@@ -1983,6 +2088,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
               <p class="ctl-list">A hajóroncs fedélzetéről védekezel. Ha a roncs fala átszakad, a szörnyek felmásznak hozzád. Minden 5. nap a <b>Leviathan</b> ébred. Az áramszünetekben csak a lámpád fénye és a <b>szemük</b> látszik. A <b>Lidérc</b> csak a fényben lassul le.</p>
             </div>
           </div>
+          <button class="hbtn small" id="btn-tut-again" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>BEVEZETŐ ÚJRA</button>
           <button class="hbtn small back-btn" data-view="mv-main" type="button"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>VISSZA</button>
         </div>
 
@@ -2025,7 +2131,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v27.1';
+      const GAME_VERSION = 'v28.0';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -4307,6 +4413,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         const th = document.getElementById('touch-hint');
         // v20: az irányítás-tipp csak az első 3 játékban jelenik meg, röviden
         let hintN = 0; try { hintN = +localStorage.getItem('c1k_hints') || 0; localStorage.setItem('c1k_hints', hintN + 1); } catch (_) {}
+        setTimeout(() => { if (state.running && !state.gameOver && state.wave <= 1) tutStart(); }, 900); // v28: első játék – bevezető
         if (th && hintN < 3) { th.classList.add('show'); clearTimeout(resetGame._th); resetGame._th = setTimeout(() => th.classList.remove('show'), 4000); }
         const dh = document.getElementById('desktop-hint'); // a billentyű-súgó is csak az első játékokban, 10 mp-ig
         if (dh) { dh.classList.toggle('show', hintN < 3); clearTimeout(resetGame._dh); if (hintN < 3) resetGame._dh = setTimeout(() => dh.classList.remove('show'), 10000); }
@@ -4409,10 +4516,11 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         e._wall = false;
         let v = e.speed * sm * gaitSpd(e) * reactSpd(e) * noiseMul(e); // v27: a zaj odacsalja őket
         const d = e.x - pl.x;
-        if (e.spitType) { // köpők: távolságot tartanak, a nyitott kapun át lőnek
-          if (d < 170) v = -v * 0.6; else if (d < 270) v = 0;
+        if (e.spitType) { // v28: köpni csak egészen közelről – előbb odajönnek
+          const near = spitNear(e);
+          if (d < near * 0.7) v = 0;
           const clearShot = !(state.gate > 0) || !doorBlocked() || e.x < G.x0;
-          if (clearShot && (e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1)) <= 0 && e.stun <= 0 && e.x < state.width - 20) { e.attackCooldown = e.isBoss ? (e.throes ? 0.7 : e.enraged ? 0.95 : 1.4) : 2.3; spawnEnemyProjectile(e); }
+          if (clearShot && d < near && (e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1)) <= 0 && e.stun <= 0 && e.x < state.width - 20) { e.attackCooldown = e.isBoss ? (e.throes ? 0.7 : e.enraged ? 0.95 : 1.4) : 2.3; spawnEnemyProjectile(e); }
         }
         e.x -= v * dt;
         if (wall) e.x = Math.max(e.x, stopX);
@@ -4478,7 +4586,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         if ((w.shake >= 3 || w.cine) && state.flareObjs && state.flareObjs.length) // hangos fegyver a fáklya mellett: a közeliek visszafordulhatnak
           for (const e of state.enemies) if (e.lure && Math.abs(e.x - state.player.x) < 260 && Math.random() < 0.12) { e.lure = null; e.faceR = false; }
       }
-      function noiseMul(e) { if (e.isBoss || e.lure) return 1; return Math.abs(e.x - state.player.x) > 300 ? 0.82 + 0.26 * (state.noise || 0) : 1; }
+      function noiseMul(e) { const tk = state.tut && !state.tut.gate ? 0.5 : 1; if (e.isBoss || e.lure) return tk; return tk * (Math.abs(e.x - state.player.x) > 300 ? 0.82 + 0.26 * (state.noise || 0) : 1); } // v28: a bevezető alatt fél tempó
 
       // ---- jelzőfáklya: a szörnyek mögé dobva odacsalja őket; megfordulnak, és néhány másodpercig azt támadják ----
       const FLARE_MAX = 6, FLARE_LIFE = 7.5;
@@ -4775,10 +4883,10 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         const G = state.glass || (state.glass = []);
         if (!big && G.length >= 5) return;
         for (let i = 0; i < n; i++) {
-          const r = big ? 50 + Math.random() * 60 : 22 + Math.random() * 24;
+          const r = big ? (state.dc ? 34 + Math.random() * 26 : 50 + Math.random() * 60) : 22 + Math.random() * 24; // v28: a halál-mozinál kisebb
           let x; // a kép széle felé: a közép (a főhős, a jelenet) látszik
           if (wx != null) x = clamp(wx * (CW / state.width) + (Math.random() - 0.5) * 120, r, CW - r);
-          else x = Math.random() < 0.5 ? Math.random() * CW * 0.3 : CW * (0.7 + Math.random() * 0.3);
+          else { const m = state.dc ? 0.14 : 0.3; x = Math.random() < 0.5 ? Math.random() * CW * m : CW * (1 - m + Math.random() * m); } // v28: halál-mozinál csak a szélén
           const y = big ? CH * (0.1 + Math.random() * 0.75) : CH * (0.08 + Math.random() * 0.5);
           const drips = []; for (let k = 0, nd = 1 + Math.floor(Math.random() * (big ? 5 : 3)); k < nd; k++) drips.push({ dx: (Math.random() - 0.5) * r * 1.1, w: 2 + Math.random() * (big ? 5 : 3), len: 0, max: r * (0.8 + Math.random() * (big ? 3 : 1.6)), spd: 14 + Math.random() * 40 });
           const life = big ? 7 + Math.random() * 2 : 3.2 + Math.random();
@@ -4969,8 +5077,16 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       function dcScreen() { // filmcsíkok, vörös árnyalat, felirat (képernyő-koordinátában)
         const d = state.dc; if (!d) return;
         const t = d.t, e = Math.min(1, t / 0.6), bar = CH * 0.12 * e;
-        ctx.fillStyle = `rgba(70,0,6,${0.22 * e})`; ctx.fillRect(0, 0, CW, CH);
-        if (state.redFlash > 0) { ctx.fillStyle = `rgba(200,0,12,${Math.min(0.36, state.redFlash)})`; ctx.fillRect(0, 0, CW, CH); }
+        { // v28: vörös lepel helyett sötét, filmes vinyetta – a közép (a főhős és a gyilkosa) tisztán látszik
+          const g = ctx.createRadialGradient(CW / 2, CH * 0.5, Math.min(CW, CH) * 0.32, CW / 2, CH * 0.5, Math.max(CW, CH) * 0.62);
+          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${0.7 * e})`); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+          if (state.redFlash > 0) { // rövid vörös lüktetés csak a széleken + fehér becsapódás-villanás
+            const a = Math.min(1, state.redFlash / 0.35);
+            const r = ctx.createRadialGradient(CW / 2, CH * 0.5, Math.min(CW, CH) * 0.4, CW / 2, CH * 0.5, Math.max(CW, CH) * 0.62);
+            r.addColorStop(0, 'rgba(160,0,10,0)'); r.addColorStop(1, `rgba(160,0,10,${0.45 * a})`); ctx.fillStyle = r; ctx.fillRect(0, 0, CW, CH);
+            if (state.redFlash > 0.25) { ctx.fillStyle = `rgba(255,240,225,${(state.redFlash - 0.25) * 1.2})`; ctx.fillRect(0, 0, CW, CH); }
+          }
+        }
         if (t > 4.3) { ctx.fillStyle = `rgba(0,0,0,${Math.min(0.75, (t - 4.3) * 0.6)})`; ctx.fillRect(0, 0, CW, CH); }
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, bar); ctx.fillRect(0, CH - bar, CW, bar);
         if (t > 4.4 && !d.over) {
@@ -5209,6 +5325,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       }
       function phaseUpdate(dt) {
         v27Update(dt); // v27
+        tutUpdate(dt); // v28
         updateDoor(dt);
         const p = state.phase; if (!p || p === 'defend') { syncSealBtn(); return; }
         const t = state.time - state.phaseT;
@@ -5995,7 +6112,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         if (state.dayMod === 'tough') { e.hp = e.maxHp = Math.round(e.maxHp * 1.5); }
         maybeElite(e); // v24: elit mutáns
         if (NEW_TYPES.includes(typeKey) && state.seen && !state.seen.has(typeKey)) { state.seen.add(typeKey); addFloatingText(state.width * 0.62, floorTopY() + 40, `ÚJ FAJ: ${base.name.toUpperCase()}`, '#ff5a66', 2.6, 16, 8); }
-        if (['spitter', 'kraken', 'cyborg'].includes(typeKey)) e.holdX = getBarricadeX() + 170 + Math.random() * 150;
+        // v28: a köpők már nem állnak meg messze – közel jönnek, és csak onnan köpnek (spitNear)
         state.enemies.push(e);
         if (e.isBoss) {
           document.getElementById('boss-hud').classList.add('active');
@@ -6883,6 +7000,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         }
       }
 
+      function spitNear(e) { return e.isBoss ? 230 : 120 + (e.hw || 0) * 0.5; } // v28: ennél messzebbről nem köpnek
       function spawnEnemyProjectile(enemy) {
         const type = enemy.spitType;
         if (!type) return;
@@ -7035,7 +7153,12 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
           addFloatingText(e.x - e.hw, e.y - e.hh - 16, '‼', '#ff3344', 0.9, 22);
         } else if (kind === 'slam') { // csáp tör fel a katona alatt – a repedés figyelmeztet
           const n = e.throes ? 4 : e.enraged ? 3 : 1;
-          for (let k = 0; k < n; k++) B.tents.push({ d: k * 0.42, x: null, tel: 0.95, life: 0, hit: false, seed: Math.random() * 10, dmg: e.dmg * 0.9 });
+          if ((e.throes || e.enraged) && e.abl % 4 === 1) { // v28: söprő csápsor – végigfut a padlón, át kell ugrani/hátrálni előle
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            for (let k = 0; k < 5; k++) B.tents.push({ d: k * 0.2, x: null, off: dir * (k - 2) * 56, base: pl.x, tel: 1.15, life: 0, hit: false, seed: Math.random() * 10, dmg: e.dmg * 0.75 });
+            addFloatingText(pl.x, pl.y - 120, 'CSÁPSOR!', '#ff7a5a', 1.1, 16);
+          } else
+          for (let k = 0; k < n; k++) B.tents.push({ d: k * 0.42, x: null, tel: e.throes ? 1.0 : 1.2, life: 0, hit: false, seed: Math.random() * 10, dmg: e.dmg * 0.9 });
           AudioEngine.metalGroan();
         } else { // ivadékok a sebeiből
           addFloatingText(e.x, e.y - e.hh - 10, 'IVADÉKOK!', '#ff5a66', 1.1, 15);
@@ -7072,7 +7195,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         for (let i = B.tents.length - 1; i >= 0; i--) {
           const T = B.tents[i];
           if (T.d > 0) { T.d -= dt; continue; }
-          if (T.x == null) { T.x = Math.max(20, Math.min(state.width - 20, pl.x + (T.off != null ? T.off : T.seed > 5 ? (Math.random() - 0.5) * 50 : 0))); if (T.kind !== 'bolt') AudioEngine.boneCrack(0.6); }
+          if (T.x == null) { T.tel0 = T.tel; T.x = Math.max(20, Math.min(state.width - 20, (T.base != null ? T.base : pl.x) + (T.off != null ? T.off : T.seed > 5 ? (Math.random() - 0.5) * 50 : 0))); if (T.kind !== 'bolt') AudioEngine.boneCrack(0.6); }
           if (T.tel > 0) {
             T.tel -= dt;
             if (Math.random() < dt * 30 && state.particles.length < pCap()) state.particles.push({ x: T.x + (Math.random() - 0.5) * 40, y: laneFootY() - 2, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 70, life: 0.5, maxLife: 0.5, color: Math.random() < 0.5 ? '#6b5a45' : '#3f342a', size: 2 + Math.random() * 2, gravity: 300 });
@@ -7139,15 +7262,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         const fy = laneFootY();
         for (const T of B.tents) {
           if (T.x == null) continue;
-          if (T.tel > 0) {
-            const k = 1 - T.tel / 0.95, p = 0.5 + 0.5 * Math.sin(state.time * 30);
-            ctx.save(); ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = 0.35 + 0.45 * k * p; ctx.drawImage(redGlow, T.x - 46, fy - 26, 92, 40);
-            ctx.restore();
-            ctx.strokeStyle = T.kind === 'bolt' ? `rgba(196,181,253,${0.5 + 0.5 * k})` : T.kind === 'ice' ? `rgba(190,240,255,${0.5 + 0.5 * k})` : `rgba(255,${60 + 80 * p | 0},60,${0.5 + 0.5 * k})`; ctx.lineWidth = 2;
-            ctx.beginPath(); // repedés a padlón
-            for (let j = -3; j <= 3; j++) { const L = (12 + 22 * k) * (1 - Math.abs(j) * 0.18); ctx.moveTo(T.x, fy); ctx.lineTo(T.x + j * 6 + Math.sin(T.seed + j) * 4, fy - 2 - Math.abs(Math.cos(T.seed * j)) * 3); ctx.lineTo(T.x + Math.sign(j || 1) * L, fy - 1); }
-            ctx.stroke();
+          if (T.tel > 0) { drawTentTelegraph(T, fy);
           } else {
             const u = T.life < 0.12 ? T.life / 0.12 : Math.max(0, 1 - (T.life - 0.45) / 0.4);
             if (T.kind === 'bolt') drawBolt(T.x, fy, u, T.seed); else if (T.kind === 'ice') drawIce(T.x, fy + 2, 110 * u, T.seed); else drawTentacle(T.x, fy + 2, 130 * u, T.seed, state.time);
@@ -7159,6 +7274,65 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
           const r = 30 + 50 * k; ctx.drawImage(redGlow, e.x - e.hw * 1.2 - r, e.y - e.hh * 0.3 - r, r * 2, r * 2);
           ctx.restore();
         }
+      }
+      // v28: szép, egyértelmű jelzés, hová tör fel a csáp – izzó veszélykör (épp a találati sáv ±34 px),
+      // összehúzódó visszaszámláló gyűrű, fénycsóva, izzó repedések, felpúposodó padlólemezek és figyelmeztető jel
+      function drawTentTelegraph(T, fy) {
+        const T0 = T.tel0 || 0.95, k = Math.max(0, Math.min(1, 1 - T.tel / T0)), t = state.time;
+        const c = T.kind === 'ice' ? [150, 230, 255] : T.kind === 'bolt' ? [190, 165, 255] : [255, 70, 36];
+        const rgb = (a, m) => `rgba(${Math.min(255, c[0] * (m || 1)) | 0},${Math.min(255, c[1] * (m || 1)) | 0},${Math.min(255, c[2] * (m || 1)) | 0},${a})`;
+        const x = T.x, R = 38, beat = 0.5 + 0.5 * Math.sin(t * (10 + 24 * k)), late = k > 0.78;
+        ctx.save();
+        // sötét, izzó folt a padlón
+        const g = ctx.createRadialGradient(x, fy, 2, x, fy, R * 1.5);
+        g.addColorStop(0, rgb(0.55 + 0.35 * k)); g.addColorStop(0.55, rgb(0.22 + 0.2 * k * beat)); g.addColorStop(1, rgb(0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, fy, R * 1.5, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+        // fénycsóva a padlóból felfelé
+        if (!state.heavy) {
+          const H = 60 + 170 * k, bw = 20 + 26 * k;
+          const lg = ctx.createLinearGradient(0, fy, 0, fy - H);
+          lg.addColorStop(0, rgb(0.42 * (0.6 + 0.4 * beat))); lg.addColorStop(1, rgb(0));
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - bw, fy); ctx.lineTo(x - bw * 0.35, fy - H); ctx.lineTo(x + bw * 0.35, fy - H); ctx.lineTo(x + bw, fy); ctx.closePath(); ctx.fill();
+        }
+        ctx.globalAlpha = 0.5 + 0.5 * k; ctx.drawImage(T.kind ? tintGlow(T.kind === 'ice' ? '#9be7ff' : '#a78bfa') : redGlow, x - 70, fy - 34, 140, 56); ctx.globalAlpha = 1;
+        // a veszélykör pereme (forgó szaggatott vonal) – ez a találati sáv
+        ctx.lineWidth = 2.5; ctx.strokeStyle = rgb(0.75 + 0.25 * beat, 1.2); ctx.setLineDash([9, 6]); ctx.lineDashOffset = -t * 40;
+        ctx.beginPath(); ctx.ellipse(x, fy, R, 9, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        // összehúzódó visszaszámláló gyűrű: amikor eléri a peremet, feltör
+        const rr = R + (1 - k) * 110;
+        ctx.lineWidth = 2 + 3 * k; ctx.strokeStyle = rgb(0.25 + 0.7 * k, 1.3);
+        ctx.beginPath(); ctx.ellipse(x, fy, rr, 9 + (rr - R) * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+        // izzó, növő repedések
+        ctx.lineWidth = 2; ctx.strokeStyle = rgb(0.6 + 0.4 * beat, 1.4); ctx.beginPath();
+        for (let j = -4; j <= 4; j++) {
+          if (!j) continue; const L = (10 + 30 * k) * (1 - Math.abs(j) * 0.1), sx = Math.sign(j);
+          const mx = x + sx * L * 0.5 + Math.sin(T.seed * 3 + j) * 4, my = fy + Math.cos(T.seed + j * 1.7) * 4;
+          ctx.moveTo(x, fy); ctx.lineTo(mx, my); ctx.lineTo(x + sx * L, fy + Math.sin(T.seed * j) * 6);
+        }
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+        // felpúposodó padlólemezek a végén
+        if (k > 0.45) {
+          const q = (k - 0.45) / 0.55, sh = Math.sin(t * 60) * q * 1.5;
+          for (const sd of [-1, 1]) {
+            ctx.save(); ctx.translate(x + sd * 12 + sh, fy + 1); ctx.rotate(-sd * q * 0.45);
+            ctx.fillStyle = '#2b2621'; ctx.fillRect(sd > 0 ? 0 : -22, -4 - q * 7, 22, 5);
+            ctx.fillStyle = rgb(0.8); ctx.fillRect(sd > 0 ? 0 : -22, -q * 7 + 1, 22, 1.5);
+            ctx.restore();
+          }
+        }
+        // figyelmeztető háromszög a veszélykör fölött (rajzolt, nem betű)
+        const wy = fy - 150 - 8 * Math.sin(t * 6), ws = 15 + 4 * beat * k;
+        ctx.globalAlpha = 0.65 + 0.35 * beat; ctx.lineJoin = 'round';
+        ctx.fillStyle = 'rgba(20,6,4,0.75)'; ctx.strokeStyle = rgb(1, 1.25); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x, wy - ws); ctx.lineTo(x + ws * 1.1, wy + ws * 0.8); ctx.lineTo(x - ws * 1.1, wy + ws * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = rgb(1, 1.3); ctx.fillRect(x - 1.6, wy - ws * 0.45, 3.2, ws * 0.7); ctx.fillRect(x - 1.6, wy + ws * 0.38, 3.2, 3.2);
+        ctx.globalAlpha = 0.5; ctx.strokeStyle = rgb(0.6); ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]);
+        ctx.beginPath(); ctx.moveTo(x, wy + ws * 0.9); ctx.lineTo(x, fy - 14); ctx.stroke(); ctx.setLineDash([]);
+        // utolsó pillanat: villanás
+        if (late) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (k - 0.78) / 0.22 * 0.7; ctx.drawImage(redGlow, x - 50, fy - 30, 100, 44); }
+        ctx.restore();
       }
       function drawBolt(x, fy, u, seed) { // villám a mennyezetből
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -8002,7 +8176,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
           }
           if (e.isBoss) bossUpdate(e, dt); // v23.1: dühroham, haláltusa, képességek
 
-          if (e.spitType && e.x < state.width - 50 && e.x > barX + 30 && e.stun <= 0) {
+          if (e.spitType && e.x < state.width - 50 && e.x > barX + 30 && e.stun <= 0 && Math.abs(e.x - state.player.x) < spitNear(e) + 40) { // v28: csak közelről
             e.attackCooldown -= dt * (e.buff > 0 ? 1.4 : 1);
             if (e.attackCooldown <= 0) {
               e.attackCooldown = e.isBoss ? (e.enraged ? 0.9 : 1.55) : 2.35;
@@ -8073,6 +8247,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
           const pct = Math.max(0, Math.round((bossRef.hp / bossRef.maxHp) * 100));
           setTxt('boss-hp-txt', `${pct}%`);
           setW('boss-fill', pct);
+          const bh = document.getElementById('boss-hud'); if (bh) { bh.classList.toggle('enr', !!bossRef.enraged && !bossRef.throes); bh.classList.toggle('thr', !!bossRef.throes); } // v28: fázisszínek
         } else {
           document.getElementById('boss-hud').classList.remove('active');
         }
@@ -9054,7 +9229,8 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         lctx.setTransform(1, 0, 0, 1, 0, 0);
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, lightCv.width, lightCv.height);
-        lctx.fillStyle = hdMode ? `rgba(5,0,3,${base})` : `rgba(3,0,6,${base})`;
+        const dcB = state.dc ? Math.min(base, 0.62) : base; // v28: a halál-mozinál a jelenet ki van világítva
+        lctx.fillStyle = hdMode ? `rgba(5,0,3,${dcB})` : `rgba(3,0,6,${dcB})`;
         lctx.fillRect(0, 0, lightCv.width, lightCv.height);
         lctx.setTransform(lk, 0, 0, lk, lk * (state.shx || 0), lk * (state.shy || 0));
         lctx.globalCompositeOperation = 'destination-out';
@@ -9084,6 +9260,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         } else {
           hole(w * 0.5, h * 0.6, w * 0.45, 0.6);
         }
+        if (state.dc) { const d = state.dc; hole(d.fx, d.fy - 10, 190, 1); hole(d.fx, d.fy - 10, 120, 1); if (d.killer) hole(d.killer.x, d.killer.y - (d.killer.hh || 20) * 0.4, 150, 0.9); } // v28: reflektor a főhősre és a gyilkosára
         const barX = getBarricadeX();
         if (state.barricadeHp > 0) for (let y = h * 0.3; y < h * 0.9; y += 70) hole(barX + 10, y, 46, 0.35 + 0.1 * Math.sin(state.time * 10 + y));
         const alarm = 0.35 + 0.35 * Math.sin(state.time * 5.2);
@@ -9258,7 +9435,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         const kx = CW / state.width, ky = CH / state.height;
         if (state.running || state.devouring) {
           const f = state.fear / 100;
-          if (f > 0.25) {
+          if (f > 0.25 && !state.dc) { // v28: a halál-mozi alatt nincs vörös félelem-réteg
             // v13: a félelem-vignetta kis vásznon készül (csak ha változik), és felnagyítva kerül ki – nincs teljes felbontású gradiens minden képkockán
             const fq = Math.round(f * 40), hq = Math.round((state.heartPulse || 0) * 4), key = fq + ':' + hq + ':' + CW + 'x' + CH;
             if (vigKey !== key) {
@@ -9279,11 +9456,11 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
             ctx.drawImage(buf, 0, 0, buf.width, buf.height, -o, o * 0.4, CW, CH);
             ctx.globalAlpha = 1;
           }
-          if (state.adrenTime > 0) { ctx.fillStyle = `rgba(160,0,10,${0.1 + 0.05 * Math.sin(state.time * 12)})`; ctx.fillRect(0, 0, CW, CH); }
+          if (state.adrenTime > 0 && !state.dc) { ctx.fillStyle = `rgba(160,0,10,${0.1 + 0.05 * Math.sin(state.time * 12)})`; ctx.fillRect(0, 0, CW, CH); }
           if (state.cineT > 0 && settings.shake) { ctx.globalAlpha = Math.min(0.3, state.cineT * 1.6); ctx.fillStyle = state.cineCol; ctx.fillRect(0, 0, CW, CH); ctx.globalAlpha = 1; } // v16: filmes villanás
         }
-        if (state.player.invulnTimer > 0) { ctx.fillStyle = 'rgba(150,0,0,' + Math.min(0.4, state.player.invulnTimer * 0.9) + ')'; ctx.fillRect(0, 0, CW, CH); }
-        if (state.running && state.hp < state.maxHp * 0.3) { ctx.fillStyle = 'rgba(120,0,0,' + (0.12 + 0.08 * Math.sin(state.time * 6)) + ')'; ctx.fillRect(0, 0, CW, CH); }
+        if (state.player.invulnTimer > 0 && !state.dc) { ctx.fillStyle = 'rgba(150,0,0,' + Math.min(0.4, state.player.invulnTimer * 0.9) + ')'; ctx.fillRect(0, 0, CW, CH); }
+        if (state.running && !state.dc && state.hp < state.maxHp * 0.3) { ctx.fillStyle = 'rgba(120,0,0,' + (0.12 + 0.08 * Math.sin(state.time * 6)) + ')'; ctx.fillRect(0, 0, CW, CH); }
 
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         let lastFont = 0;
@@ -9453,6 +9630,76 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       // Páncél 0–1: mozgáslap (a lövés-kockáról maszkkal levágott, beégetett puska); 2–7: egyképes báb. A fegyver mindig
       // külön kép, a markolatánál fogja a kéz, a vállpont körül forog a célzás szerint.
       const heroT = { hit: -9, gren: -9, adr: -9, fire: -9, dead: -9 };
+      // ===================== v28: ELSŐ JÁTÉK – IRÁNYÍTOTT BEVEZETŐ (tutorial) =====================
+      const TUT_KEY = 'c1k_tut_v28', TUT_GATE_KEY = 'c1k_tut_gate_v28';
+      const isTouchUI = () => !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+      const TUT_STEPS = [
+        { t: 'MOZGÁS', p: 'A képernyő BAL oldalán húzd az ujjad: R. Voss jobbra-balra lép a roncs fedélzetén.', d: 'A / D (vagy ← →): R. Voss jobbra-balra lép a roncs fedélzetén.', tgt: null, done: c => Math.abs(state.player.x - c.x0) > 50 },
+        { t: 'TŰZ', p: 'A JOBB oldalon koppints vagy tartsd nyomva az ujjad: oda fordul a cső, és lő. Automata tűz nincs – te húzod meg a ravaszt.', d: 'Egérrel célzol, BAL GOMB vagy SPACE: tűz. Automata tűz nincs – te húzod meg a ravaszt.', tgt: null, done: c => c.shots >= 3 },
+        { t: 'FEGYVEREK ÉS LŐSZER', p: 'Alul a fegyvereid. Koppintás = váltás, NYOMVA TARTÁS = fejlesztés. A csík a lőszer: a csőpuska végtelen, a többi kifogyhat – a szörnyek után lőszerdoboz marad.', d: 'Alul a fegyvereid (Q / 1–9 vált, nyomva tartás = fejlesztés). A csík a lőszer: a csőpuska végtelen, a többi kifogyhat – a szörnyek után lőszerdoboz marad.', tgt: '#weapon-strip', time: 7 },
+        { t: 'GRÁNÁT ÉS FÁKLYA', p: 'GRÁNÁT: tömegre. FÁKLYA: a szörnyek mögé dobod, megfordulnak és azt támadják – így van időd.', d: 'G = gránát a tömegre. T = fáklya: a szörnyek mögé dobod, megfordulnak és azt támadják – így van időd.', tgt: '#btn-flare', time: 6 },
+        { t: 'BOLT', p: 'Minden ölés kreditet ér. A BOLT-ban fegyvert, lőszert, páncélt, tornyot és csapdát veszel.', d: 'Minden ölés kreditet ér. A BOLT-ban fegyvert, lőszert, páncélt, tornyot és csapdát veszel.', tgt: '#btn-open-shop', time: 6 },
+        { t: 'TARTSD A RONCSOT!', p: 'Ha a roncs elesik, felmásznak hozzád. Túléld a napot – utána indul az út a kapukon át. Sok szerencsét, Voss.', d: 'Ha a roncs elesik, felmásznak hozzád. Túléld a napot – utána indul az út a kapukon át. Sok szerencsét, Voss.', tgt: null, time: 5 }
+      ];
+      const TUT_GATE = { t: 'A KAPU', p: 'Állj a kapu elé, és húzd a CSÚSZKÁT: ahol elengeded, ott marad. Nyitva átjönnek a szörnyek; a záródó szárnyak összezúzzák, aki a résben ragad. A nyitással indul a következő nap.', d: 'Állj a kapu elé, és húzd a CSÚSZKÁT (vagy , . / L): ahol elengeded, ott marad. A záródó szárnyak összezúzzák, aki a résben ragad. A nyitással indul a következő nap.', tgt: '#gate-slider', time: 9 };
+      function tutSeen(k) { try { return !!localStorage.getItem(k); } catch (_) { return true; } }
+      function tutMark(k) { try { localStorage.setItem(k, '1'); } catch (_) {} }
+      function tutBox() {
+        let el = document.getElementById('tut-box'); if (el) return el;
+        el = document.createElement('div'); el.id = 'tut-box';
+        el.innerHTML = '<div class="tb-h"><span class="tb-n"></span><b class="tb-t"></b></div><p class="tb-p"></p><div class="tb-f"><i class="tb-bar"></i><button type="button" class="tb-skip">ÁTUGRÁS</button></div>';
+        document.body.appendChild(el);
+        const ring = document.createElement('div'); ring.id = 'tut-ring'; document.body.appendChild(ring);
+        el.querySelector('.tb-skip').addEventListener('click', ev => { ev.stopPropagation(); tutEnd(true); });
+        el.addEventListener('pointerdown', ev => ev.stopPropagation());
+        return el;
+      }
+      function tutStart(force) { // új játék, ha még nem látta
+        if (!force && (tutSeen(TUT_KEY) || /[?&]notut\b/.test(location.search))) { state.tut = null; return; }
+        state.tut = { i: 0, t: 0, x0: state.player.x, shots: 0, fireT: heroT.fire, gate: false };
+        tutShow();
+      }
+      function tutCur() { const T = state.tut; return T && (T.gate ? TUT_GATE : TUT_STEPS[T.i]); }
+      function tutShow() {
+        const T = state.tut, S = tutCur(); if (!S) return;
+        const el = tutBox(), touch = isTouchUI();
+        el.querySelector('.tb-n').textContent = T.gate ? '' : `${T.i + 1}/${TUT_STEPS.length}`;
+        el.querySelector('.tb-t').textContent = S.t; el.querySelector('.tb-p').textContent = touch ? S.p : S.d;
+        el.querySelector('.tb-skip').textContent = T.gate ? 'ÉRTEM' : 'ÁTUGRÁS';
+        el.classList.add('on'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+        AudioEngine.playTone && AudioEngine.playTone(880, 660, 0.08, 'square', 0.04);
+      }
+      function tutEnd(skip) {
+        const T = state.tut; state.tut = null;
+        const el = document.getElementById('tut-box'), ring = document.getElementById('tut-ring');
+        if (el) el.classList.remove('on'); if (ring) ring.classList.remove('on');
+        if (T && T.gate) tutMark(TUT_GATE_KEY); else tutMark(TUT_KEY);
+      }
+      function tutUpdate(dt) {
+        if (!state.tut && state.running && !state.gameOver && state.phase === 'arrive' && state.gate >= 1 && !tutSeen(TUT_GATE_KEY) && !/[?&]notut\b/.test(location.search)) { state.tut = { gate: true, t: 0 }; tutShow(); }
+        const T = state.tut; if (!T) return;
+        if (!state.running || state.gameOver || state.devouring) { const el = document.getElementById('tut-box'); if (el) el.classList.remove('on'); if (state.gameOver) state.tut = null; return; }
+        if (state.paused) return;
+        T.t += dt;
+        if (heroT.fire !== T.fireT) { T.fireT = heroT.fire; T.shots = (T.shots || 0) + 1; }
+        const S = tutCur(); if (!S) { tutEnd(); return; }
+        const el = tutBox(); el.classList.add('on');
+        const lim = S.time || 0, prog = lim ? Math.min(1, T.t / lim) : (S.done ? (S.done(T) ? 1 : 0) : 0);
+        el.querySelector('.tb-bar').style.transform = `scaleX(${lim ? prog.toFixed(3) : (T.t > 0.6 && S.done(T) ? 1 : 0.06)})`;
+        // célpont kiemelése
+        const ring = document.getElementById('tut-ring'), tg = S.tgt && document.querySelector(S.tgt);
+        if (tg && tg.getBoundingClientRect().width > 0 && getComputedStyle(tg).display !== 'none') {
+          const r = tg.getBoundingClientRect(); ring.style.left = (r.left - 6) + 'px'; ring.style.top = (r.top - 6) + 'px'; ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px'; ring.classList.add('on');
+        } else ring.classList.remove('on');
+        const ok = T.t > 1.4 && (lim ? T.t >= lim : S.done(T));
+        if (ok) {
+          if (T.gate) { tutEnd(); return; }
+          T.i++; T.t = 0; T.x0 = state.player.x; T.shots = 0;
+          if (T.i >= TUT_STEPS.length) { tutEnd(); showWaveBanner('BEVEZETŐ KÉSZ – A NAP FOLYTATÓDIK'); return; }
+          tutShow();
+        }
+      }
+      function tutReset() { try { localStorage.removeItem(TUT_KEY); localStorage.removeItem(TUT_GATE_KEY); } catch (_) {} }
       const HERO_SLEEVE = ['#4d5236', '#4d5236', '#3b3f42', '#2f3236', '#a8841c', '#1d2125', '#b85a18', '#5a2228'];
       function hdHeroM(tier) { if (!HD.ready) return null; const H = HD_DATA.m.hero; return H['t' + Math.min(7, Math.max(0, tier))] || H.t0; }
       function hdGunM(id) { return HD.ready && HD_DATA.m.weapons[id] || null; }
@@ -11066,8 +11313,122 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
         state.autoFire = false; // v27.1
         syncAutoBtn();
       }
+      // ===================== v28: FŐMENÜ-LÁTVÁNYTERV – élő kulcskép a saját HD rajzainkból =====================
+      // folyosó (koncepció) + köd + a mélyből előrenyomuló szörnyek + R. Voss az előtérben lámpával és torkolattűzzel
+      const KA = { on: false, w: 0, h: 0, dpr: 1, fog: null, tint: new Map(), t0: 0, emb: [] };
+      function kaTinted(img, a, col) { // sötétített (mélység) változat, gyorsítótárban
+        const k = img.width + 'x' + img.height + ':' + a + ':' + col + ':' + (img._kaId || (img._kaId = Math.random().toString(36).slice(2)));
+        let c = KA.tint.get(k); if (c) return c;
+        if (KA.tint.size > 80) KA.tint.clear();
+        c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = col; x.globalAlpha = a; x.fillRect(0, 0, c.width, c.height);
+        KA.tint.set(k, c); return c;
+      }
+      function kaFog() { // egyszer rajzolt, csempézhető toxikus köd
+        if (KA.fog) return KA.fog;
+        const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+        let s = 7; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+        for (let i = 0; i < 70; i++) {
+          const px = rnd() * 512, py = 30 + rnd() * 70, r = 24 + rnd() * 60;
+          for (const dx of [-512, 0, 512]) { const g = x.createRadialGradient(px + dx, py, 0, px + dx, py, r); g.addColorStop(0, 'rgba(120,200,120,.12)'); g.addColorStop(1, 'rgba(120,200,120,0)'); x.fillStyle = g; x.fillRect(px + dx - r, py - r, r * 2, r * 2); }
+        }
+        x.globalCompositeOperation = 'destination-in'; const vm = x.createLinearGradient(0, 0, 0, 128); vm.addColorStop(0, 'rgba(0,0,0,0)'); vm.addColorStop(0.35, '#000'); vm.addColorStop(0.7, '#000'); vm.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = vm; x.fillRect(0, 0, 512, 128);
+        return (KA.fog = c);
+      }
+      function keyArtSize() {
+        const cv = document.getElementById('title-bg'); if (!cv) return null;
+        const vw = Math.max(1, innerWidth), vh = Math.max(1, innerHeight), dpr = Math.min(vw > 1000 ? 1.5 : 2, window.devicePixelRatio || 1);
+        if (KA.w !== vw || KA.h !== vh || KA.dpr !== dpr) { KA.w = vw; KA.h = vh; KA.dpr = dpr; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); }
+        return cv;
+      }
+      function drawKeyArt(t) {
+        const cv = keyArtSize(), bgR = HD.ready && HD.frame('bg', 'intro_corridor', 'main', 0);
+        if (!cv || !bgR) return false;
+        const x = cv.getContext('2d'), vw = KA.w, vh = KA.h, phone = vh < 520;
+        x.setTransform(KA.dpr, 0, 0, KA.dpr, 0, 0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+        // 1) a folyosó, lassú "kameramozgással"
+        const iw = bgR[3], ih = bgR[4], z = 1.06 + 0.025 * Math.sin(t * 0.11), k = Math.max(vw / iw, vh / ih) * z;
+        const dw = iw * k, dh = ih * k, ox = (vw - dw) * (0.5 + 0.08 * Math.sin(t * 0.07)), oy = (vh - dh) * 0.55;
+        drawImgRect(x, bgR, ox, oy, dw, dh);
+        const flick = 0.9 + 0.1 * Math.sin(t * 7.3) - (Math.sin(t * 23) > 0.97 ? 0.35 : 0);
+        x.fillStyle = `rgba(4,8,6,${0.5 - 0.12 * flick})`; x.fillRect(0, 0, vw, vh);
+        // 2) a mélyből előrenyomuló szörnyek (távolság szerint sötétebbek, a ködben)
+        const horizon = vh * 0.62, floor = vh * (phone ? 1.0 : 0.98);
+        const x0 = vw * (phone ? 0.76 : 0.68), xw = vw - x0;
+        const mons = [ // [típus, mélység 0..1 (1 = elöl), x a jobb sávban (0..1), fázis]
+          ['screamer', 0.2, 0.3, 0.0], ['wraith', 0.32, 0.8, 1.7], ['spider', 0.5, 0.5, 0.9], ['stalker', 0.66, 0.08, 2.4], ['brute', 0.8, 0.9, 0.4]];
+        const shot = (t % 3.2) < 0.55, shotK = shot ? Math.floor((t % 3.2) / 0.11) % 2 : 0;
+        for (const [key, d0, xr, ph] of mons) {
+          const M = HD_DATA.m.monsters[key]; if (!M) continue;
+          const creep = ((t * 0.018 + ph * 0.1) % 0.12), d = Math.min(1, d0 + creep), H = Math.min(vh * 0.46, vh * (phone ? 0.4 : 0.36) * (0.3 + 0.7 * d) * Math.min(1.25, M.h / 170));
+          const an = M.frames.walk ? 'walk' : Object.keys(M.frames)[0], n = M.frames[an].length, fi = Math.floor(t * 7 + ph * 3) % n;
+          const img = HD.scaled('monsters', key, an, fi, Math.min(H, 900)); if (!img) continue;
+          const fy = horizon + (floor - horizon) * Math.pow(d, 1.3) * 0.82, fx = x0 + xw * (0.1 + 0.8 * xr) - (1 - d) * xw * 0.25;
+          const sc = H / img.height, w = img.width * sc, footX = M.foot[0] / M.w * w, hit = key === 'brute' && shot;
+          const dark = Math.max(0, 0.6 - d * 0.55) + (hit ? -0.1 : 0);
+          x.save(); x.globalAlpha = 0.35 + 0.65 * Math.min(1, d * 1.6);
+          x.drawImage(kaTinted(img, Math.round(dark * 20) / 20, '#060a08'), fx - footX + (hit ? 4 * shotK : 0), fy - H + Math.sin(t * 3 + ph) * 2, w, H);
+          x.restore();
+          if (d > 0.4) { x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.ellipse(fx, fy, w * 0.32, H * 0.035, 0, 0, Math.PI * 2); x.fill(); }
+        }
+        // 3) köd a padló fölött (két réteg, ellentétes irányba úszik)
+        const fog = kaFog();
+        for (const [yy, sp, a, hh] of [[0.56, 9, 0.9, 0.28], [0.74, -14, 1, 0.34]]) {
+          const fh = vh * hh, fw = fh * 4, off = ((t * sp) % fw + fw) % fw;
+          x.globalAlpha = a; for (let px = -off; px < vw; px += fw) x.drawImage(fog, px, vh * yy - fh / 2, fw, fh);
+        }
+        x.globalAlpha = 1;
+        // 4) R. Voss az előtérben: test + fegyver a vállnál, lámpakúp, torkolattűz sorozatban
+        const tier = 't3', HM = HD_DATA.m.hero[tier], Hh = phone ? vh * 0.5 : vh * 0.44;
+        const himg = HM && HD.scaled('hero', tier, HM.frames.main ? 'main' : 'idle', 0, Hh);
+        if (himg) {
+          const hk = Hh / HM.h, hx = vw * (phone ? 0.66 : 0.56), hy = vh * 0.97 + Math.sin(t * 1.9) * 1.5;
+          const sx = hx + (HM.shoulder[0] - HM.foot[0]) * hk, sy = hy + (HM.shoulder[1] - HM.foot[1]) * hk;
+          const aim = 0.06 + 0.03 * Math.sin(t * 0.8) - (shot ? 0.02 * shotK : 0);
+          // lámpakúp (additív)
+          x.save(); x.globalCompositeOperation = 'lighter';
+          const L = vw * 0.6, cone = x.createLinearGradient(sx, sy, sx + L, sy + L * aim);
+          cone.addColorStop(0, `rgba(255,236,190,${0.22 * flick})`); cone.addColorStop(1, 'rgba(255,236,190,0)');
+          x.fillStyle = cone; x.beginPath(); x.moveTo(sx + 30, sy - 4); x.lineTo(sx + L, sy + L * aim - L * 0.22); x.lineTo(sx + L, sy + L * aim + L * 0.2); x.closePath(); x.fill();
+          x.restore();
+          x.fillStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.ellipse(hx, hy, himg.width * 0.32, Hh * 0.03, 0, 0, Math.PI * 2); x.fill();
+          x.drawImage(kaTinted(himg, 0.18, '#081008'), hx - HM.foot[0] * hk, hy - Hh, himg.width, himg.height);
+          const G = HD_DATA.m.weapons.minigun, gh = Hh * 0.24, kw = gh / G.h, gimg = G && HD.scaled('weapons', 'minigun', 'main', 0, gh);
+          if (gimg) {
+            x.save(); x.translate(sx, sy); x.rotate(aim + (shot ? -0.015 * shotK : 0));
+            const gx = Hh * 0.15 - G.grip[0] * kw - (shot ? 3 * shotK : 0), gy = Hh * 0.06 - G.grip[1] * kw;
+            x.drawImage(gimg, gx, gy, gimg.width, gimg.height);
+            if (shot && shotK) { // torkolattűz + nyomjelzők
+              const mx = gx + G.muzzle[0] * kw, my = gy + G.muzzle[1] * kw;
+              x.globalCompositeOperation = 'lighter';
+              const fl = x.createRadialGradient(mx, my, 0, mx, my, gh * 1.1); fl.addColorStop(0, 'rgba(255,240,200,.95)'); fl.addColorStop(0.3, 'rgba(255,170,60,.6)'); fl.addColorStop(1, 'rgba(255,120,20,0)');
+              x.fillStyle = fl; x.fillRect(mx - gh * 1.1, my - gh * 1.1, gh * 2.2, gh * 2.2);
+              x.strokeStyle = 'rgba(255,214,140,.75)'; x.lineWidth = 2;
+              for (let i = 0; i < 2; i++) { const a0 = mx + 40 + ((t * 2600 + i * 180) % (vw * 0.45)); x.beginPath(); x.moveTo(a0, my + (i - 0.5) * 3); x.lineTo(a0 + 46, my + (i - 0.5) * 3 + 46 * 0.05); x.stroke(); }
+            }
+            x.restore();
+          }
+        }
+        // 5) parázs / por az előtérben
+        if (KA.emb.length < 46) KA.emb.push({ x: Math.random(), y: 0.4 + Math.random() * 0.6, v: 0.01 + Math.random() * 0.03, s: 1 + Math.random() * 2.2, p: Math.random() * 6, red: Math.random() < 0.35 });
+        for (const e of KA.emb) {
+          e.y -= e.v / 30; e.x += Math.sin(t + e.p) * 0.0006; if (e.y < 0.05) { e.y = 1.02; e.x = Math.random(); }
+          x.fillStyle = e.red ? `rgba(255,110,60,${0.35 + 0.3 * Math.sin(t * 3 + e.p)})` : `rgba(200,230,190,${0.18 + 0.12 * Math.sin(t * 2 + e.p)})`;
+          x.fillRect(e.x * vw, e.y * vh, e.s, e.s);
+        }
+        // 6) olvashatóság a menü mögött (bal oldal) + vignetta + filmcsík-szemcse
+        const lg = x.createLinearGradient(0, 0, vw * (phone ? 0.62 : 0.55), 0);
+        lg.addColorStop(0, 'rgba(3,4,4,.92)'); lg.addColorStop(0.6, 'rgba(3,4,4,.62)'); lg.addColorStop(1, 'rgba(3,4,4,0)');
+        x.fillStyle = lg; x.fillRect(0, 0, vw, vh);
+        const vg = x.createRadialGradient(vw * 0.62, vh * 0.55, Math.min(vw, vh) * 0.3, vw * 0.62, vh * 0.55, Math.max(vw, vh) * 0.8);
+        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.7)'); x.fillStyle = vg; x.fillRect(0, 0, vw, vh);
+        if (shot && shotK) { x.fillStyle = 'rgba(255,190,110,.05)'; x.fillRect(0, 0, vw, vh); }
+        cv.classList.add('on'); KA.on = true;
+        return true;
+      }
       // v19: a főmenü háttere a teljes helyszín-koncepció (HD), 35%-kal sötétítve; a #title-art animált rajza fölötte marad
       function drawTitleBg() {
+        if (drawKeyArt(performance.now() / 1000)) return; // v28: élő kulcskép
         const cv = document.getElementById('title-bg'), r = HD.ready && HD.frame('bg', 'full_concept', 'main', 0);
         if (!cv || !r) return;
         const iw = r[3], ih = r[4], vw = Math.max(1, innerWidth), vh = Math.max(1, innerHeight);
@@ -11268,11 +11629,13 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       let titleLast = 0;
       function titleLoop(now) {
         requestAnimationFrame(titleLoop);
-        if (document.hidden || !document.getElementById('start-screen').classList.contains('active') || now - titleLast < 60) return;
+        if (document.hidden || !document.getElementById('start-screen').classList.contains('active') || now - titleLast < 40) return;
         titleLast = now;
         drawTitleArt(now / 1000);
+        if (KA.on || HD.ready) drawKeyArt(now / 1000); // v28
       }
       requestAnimationFrame(titleLoop);
+      { const tb = document.getElementById('btn-tut-again'); if (tb) tb.addEventListener('click', () => { tutReset(); tb.lastChild.textContent = 'A KÖVETKEZŐ JÁTÉKBAN ÚJRA INDUL'; }); } // v28
       applyUi();
       document.getElementById('btn-start').addEventListener('click', resetGame);
       for (const id of ['btn-continue', 'btn-continue2']) document.getElementById(id).addEventListener('click', () => { goFullLandscape(); continueGame(); });
@@ -11400,7 +11763,7 @@ body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #touch-controls,body.dc-on
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, AudioEngine, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

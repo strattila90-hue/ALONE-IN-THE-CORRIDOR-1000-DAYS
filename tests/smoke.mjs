@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(f).pipe(res);
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const URL_ = `http://127.0.0.1:${server.address().port}/index.html?debug`; // ?debug -> window.__c1k.state
+const URL_ = `http://127.0.0.1:${server.address().port}/index.html?debug&notut`; // &notut: a v28 bevezető külön lépésben fut // ?debug -> window.__c1k.state
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const profiles = [
@@ -278,7 +278,7 @@ async function run(browser, prof) {
     await S(() => { const c = window.__c1k, s = c.state; s.autoFire = false; for (const e of s.enemies) e.hp = 0; s.enemies = []; s.traps = []; s.unlockedTraps.add('fence'); s.coins = 5000;
       const mid = Math.round((s.height * 0.2 + c.floorBotY()) / 2); c.placeTrap('fence', c.getBarricadeX() + 200, mid);
       const f = s.traps[0], e = c.spawnEnemy('swarmer'); e.x = f.x + 90; e.y = f.y - e.foot; e.vy = 0; e.hp = e.maxHp = 1e6; e.attackCooldown = 0.2; window.__fe = e; });
-    await sleep(2500);
+    await sleep(3500); // a zaj-alapú tempó miatt lövés nélkül lassabban ér oda
     const r = await S(() => { const s = window.__c1k.state, f = s.traps[0], e = window.__fe; return { ex: Math.round(e.x - e.hw), fx: f ? f.x : null, hp: f ? f.hp : 0, max: f ? f.maxHp : 0 }; });
     await shot('4d_fence');
     await S(() => { const s = window.__c1k.state; if (window.__fe) window.__fe.hp = 0; s.traps = []; });
@@ -755,6 +755,17 @@ async function run(browser, prof) {
       return { ok: Math.abs(got - Math.max(-0.5, Math.min(0.5, want))) < 0.2 && fired, info: `cél ${want.toFixed(2)} rad, cső ${got.toFixed(2)} rad, lövés ${fired}` };
     });
     return r;
+  });
+  await step('v28: főmenü-kép, bevezető, köpés csak közelről, csáp-jelzés', async () => {
+    const e0 = errors.length;
+    const r = await S(() => new Promise(res => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.paused = false;
+      const ka = !!c.drawKeyArt(performance.now() / 1000);
+      c.tutStart(true); const t0 = s.tut ? s.tut.i : -1;
+      const sp = c.spawnEnemy('spitter'); sp.x = s.player.x + 420; sp.hp = sp.maxHp = 1e5; sp.attackCooldown = 0; const n0 = s.enemyProjectiles.length;
+      setTimeout(() => { const far = s.enemyProjectiles.length - n0; const box = document.getElementById('tut-box'); const tutOn = !!(box && box.classList.contains('on'));
+        c.tutEnd(); sp.hp = 0; res({ ka, t0, tutOn, far }); }, 1200); }));
+    const errs = errors.slice(e0);
+    return { ok: r.ka && r.t0 === 0 && r.tutOn && r.far === 0 && errs.length === 0, info: `kulcskép ${r.ka}, bevezető ${r.t0}/${r.tutOn}, messziről köpés ${r.far}` + (errs.length ? '; ' + errs[0].slice(0, 160) : '') };
   });
   await step('v27 halál-mozi: a hős halálakor filmes kivégzés (lefejezés/szétszaggatás/raj), vér a képernyőn, majd game over hiba nélkül', async () => {
     const e0 = errors.length;
