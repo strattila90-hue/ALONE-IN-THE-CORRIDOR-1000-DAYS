@@ -129,6 +129,36 @@ await step('legmesszebb-rekord: bestM a statisztikában', async () => {
     const st = c.loadStats(); return { bestM: st.bestM }; });
   return { ok: r.bestM >= 1240, info: JSON.stringify(r) };
 });
+await step('végső-ellenőrzés javításai (v29.0.1)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {};
+    for (const e of s.enemies) e.hp = 0;
+    // (a) átméretezés kint: a katona marad a padlón, ugyanott
+    s.exp = { i: 2, best: 2, nests: [], beacon: 0 }; c.expGo(1); for (const e of s.enemies) e.hp = 0;
+    s.player.x = 500; window.dispatchEvent(new Event('resize'));
+    o.resizeX = Math.round(s.player.x); o.resizeFloor = Math.abs(s.player.y - c.heroFloorY()) < 1;
+    // (b) expStart ment (v2, scr 0)
+    localStorage.removeItem('c1k_save'); c.expStart(); const d = c.loadCheckpoint(); o.saveStart = !!d && d.v === 2 && d.scr === 0;
+    // (d) képernyőváltás törli a boss-veszélyeket
+    const B = c.bfx(); B.hz.push({ k: 'oil', x: 100, t: 5 }); B.tents.push({ x: 100, t: 1 }); B.dark = 1;
+    s.exp = { i: 3, best: 3, nests: [], beacon: 0 }; c.expGo(1); for (const e of s.enemies) e.hp = 0;
+    o.bfxClear = B.hz.length === 0 && B.tents.length === 0 && !B.dark;
+    // (e) nincs hamis HORDA / RONCS a folyosón
+    s.wave = 9; s.barricadeHp = 0; c.updateAlert(); o.alert = document.getElementById('alert-txt').textContent;
+    s.barricadeHp = s.barricadeMaxHp;
+    // (c)(f)(g) hazaérés visszavonulásból: utánpótlás, fáklya, napló, átszakadt kapu marad, üldözők a kapu előtt
+    s.exp = { i: 2, best: 6, nests: [], beacon: 0 }; s.dayMod = 'vaksotet'; s.flareN = 1; s.card = null;
+    s.doorBroken = true; s.barricadeHp = 0; c.expGo(-1);
+    const G = c.gateGeom();
+    o.home = c.homeScreen(); o.flare = s.flareN; o.card = !!s.card; o.dayMod = s.dayMod; o.broken = s.doorBroken;
+    o.chasers = s.enemies.filter(e => e.hp > 0 && e.x > G.x1).length;
+    s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp; for (const e of s.enemies) e.hp = 0;
+    // (c) indulás otthonról: napi módosító sorsolása a legjobb táv zónájával
+    let picked = 0; for (let k = 0; k < 40; k++) { s.exp = { i: 0, best: 20, nests: [], beacon: 0 }; c.expGo(1); for (const e of s.enemies) e.hp = 0; if (s.dayMod) picked++; }
+    o.picked = picked;
+    return o; });
+  const ok = r.resizeX === 500 && r.resizeFloor && r.saveStart && r.bfxClear && r.alert === '' && r.home && r.flare === 2 && r.card && r.dayMod === null && r.broken && r.chasers >= 2 && r.picked > 0;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

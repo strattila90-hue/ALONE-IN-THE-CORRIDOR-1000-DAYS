@@ -295,3 +295,10 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - Save `v: 2` (`exp`, `scr` = screen of the save, 0 = shelter gate); `v: 1` saves continue at the KAPU screen with credits/weapons/upgrades. FOLYTATÁS tile: "MENEDÉK" / "JELADÓ • N m".
   - Tests: `node tests/expedition.mjs` (fast, phone) + smoke step "kiruccanás (v29)"; the v28.5/v28.6 smoke steps were removed. Debug: `__c1k.expStart/expGo/expArriveHome/expMeters/zoneLevel/homeScreen/isNest/isBeacon`.
   - Not yet (next steps M2–M6): shelter interior, siege simulation, deck/turrets on the KAPU screen, meat/backpack/generator, furniture, trophy room, cart rail.
+- v29.0.1 (fixes from the M1 review):
+  - `resizeCanvas` clamps the hero to the deck only in `onDeckPhase()`; on the floor he stays where he was (AUTO quality changes no longer teleport him through the gate).
+  - `expStart()` saves; closing the shop and hiding the app save in `home` too.
+  - Homecoming (`expArriveHome(chase)`): +25% ammo, +1 flare, a story card (`exp.homes` counter), the daily modifier is cleared; the broken gate stays broken (repair in the shop); after a retreat 2–4 frenzied chasers arrive outside the open gate. Leaving home (`i = 1`) rolls a daily modifier from the best-meter zone (`pickDayMod`).
+  - `newScreen()` clears boss hazards (`bfx` tents/hz/roar/dark).
+  - `updateAlert`: no HORDA-ÉJSZAKA during an expedition, RONCS alerts only on the KAPU screen.
+  - Debug: `__c1k.heroFloorY/bfx/updateAlert`; test step "végső-ellenőrzés javításai (v29.0.1)" in `tests/expedition.mjs`.
