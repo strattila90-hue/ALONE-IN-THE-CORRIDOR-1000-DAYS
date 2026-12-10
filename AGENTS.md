@@ -303,8 +303,14 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - `updateAlert`: no HORDA-ÉJSZAKA during an expedition, RONCS alerts only on the KAPU screen.
   - Debug: `__c1k.heroFloorY/bfx/updateAlert`; test step "végső-ellenőrzés javításai (v29.0.1)" in `tests/expedition.mjs`.
 - v29.1 **MENEDÉK – M2: shelter interior, siege, breach** (plan `docs/superpowers/plans/2026-12-10-menedek-m2.md`):
-  - **Entry / exit:** on the KAPU screen, at the wreck's airlock (`player.x ≤ getBarricadeX() + 60`, phase `home`) with the gate closed and unbroken, the action shield `#btn-act` (first in `#bottom-act`, only visible when an action exists; short state BE / KI / LE / FEL / ZÁRVA) or **E** enters the shelter (`enterShelter`). The ZSILIP door in the anteroom leads back out (`exitShelter`), blocked while any monster is inside.
-  - **Shelter screen:** phase `shelter` (`inShelter()`). `homeScreen()` and `gateOn()` are false inside. `shelterGeom()` gives `upY` (anteroom hero y, 0.40 h), `hallY`, `ladderX` (0.30 w), `doorX`, `anteX1`, `trophyX`. `state.shel = { lvl, cl, from, to }`: 1 = anteroom, 0 = hall. Climbing takes `SHEL_CLIMB` 0.9 s, via E / W / S / joystick up-down at the ladder (`shelterVInput`). `drawShelter` is code-drawn in both HD and LOW: ribbed wall, pipes, anteroom slab with railing, ZSILIP door, ladder, hall floor on `laneFootY()`, two red emergency lamps, a locked TRÓFEATEREM door. HD fog, ceiling-lamp glows and `drawMood` are skipped inside; darkness base 0.9 (no aggregator until M3). The HUD meter shows `MENEDÉK`.
+  - **Entry / exit:** on the KAPU screen, at the wreck's airlock (`player.x ≤ getBarricadeX() + 60`, phase `home`), with the gate closed and unbroken, **E** or the action shield `#btn-act` enters the shelter (`enterShelter`). The shield is the first one in `#bottom-act` and is visible only when there is an action; its short state is BE / KI / ZÁRVA. R. Voss climbs up through the hall's floor trapdoor (`SHEL_CLIMB` 0.9 s, `SHEL_DEPTH` 78 px). At the trapdoor (±40 px), E climbs back down and `exitShelter()` puts him at the wreck in front of the gate. Exit is blocked while any monster is inside.
+  - **Shelter screen (owner's art):** phase `shelter` (`inShelter()`). `homeScreen()` and `gateOn()` are false inside.
+    - **Background:** the owner's image is the background. `tools/build_shelter.py` takes `assets/concept/shelter_src_dark.jpg` / `_lit.jpg`, replaces the English plates with Hungarian ones in HollowMary (HÚSGENERÁTOR, DÍZEL AGGREGÁTOR, CSAPÓAJTÓ, MUNKAPAD, BIO-ISZAP, METÁN, DARÁLÓ, VÍZ, ÉLJ TÚL, ALKATR., KÉSZLET; ISV HOLLOW MARY stays) and crops it, giving `shelter_dark.jpg` / `shelter_lit.jpg`. These are in the `BG` group (`bg_shelter_dark`, `bg_shelter_lit`, width 1600, q70).
+    - **Which image:** `shelterBg()` picks dark unless `state.shelLit` (the aggregator, M3).
+    - **Placement:** `shelterRect()` fits the image to the screen width with its floor line (`SHEL_IMG.floor` 0.69) on `laneFootY()`. `shelterGeom()` gives `hallY`, `trapX` (0.681 w), `x0`/`x1` (the walls).
+    - **Fallbacks:** without HD data `drawShelterCode` draws a simple code-drawn hall. In LOW the image is drawn into the pixel buffer, so it looks pixelated.
+    - **Light:** HD fog, the ceiling-lamp glows and `drawMood` are skipped inside. The darkness base is 0.55 (0.22 when lit), and the image's own signal lights cut faint holes.
+    - The HUD meter shows `MENEDÉK`.
   - **Siege:** `state.siege = { t, n, acc, kAcc, z, thudT }` exists only inside; `siegeTick(dt)` runs from `update`, so pause and the shop stop it.
     - Entering takes the monsters alive in front of the gate as `n`; `z = zoneLevel(best m)`.
     - Arrivals: `siegeRate(t, z) = (3 + z) × 1/2/3/5` per minute (0–60 s / –180 s / –300 s / later), capped at `siegeCap(z) = 10 + 2z`.
@@ -312,8 +318,11 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - Gate damage: `n × SIEGE_DPS (2) / GATE_HP_MULT` per second.
     - Leaving spawns `min(n, cap)` monsters in front of the gate.
     - `#gate-mon` (top right, only inside): gate HP bar, `KINT: n`, `ÁTTÖRÉSIG ~m:ss` from `siegeEta()` (1 s projection, ≤ 900 s) or `TARTJA` / `A KAPU ÁTSZAKADT`; distant thuds while `n > 0`.
-  - **Breach** (`siegeCheckBreach`): at gate HP 0 inside, `doorBroken`, banner `ÁTTÖRÉS! // A RAJ BENT VAN`, and `min(n, 4 + z)` monsters burst in at the hall's right edge (`shelterIntruder`). While the gate is broken, new arrivals come inside (at most `SHEL_INSIDE_MAX` 12 alive).
-  - **Levels:** monsters carry `e.lvl`, and `clampEnemyY` puts `lvl 1` on the anteroom slab. `shelterAI` (called first in `floorAI`) walks a monster on the wrong level to the ladder; it climbs for 1 s and does no damage while walking or climbing.
-  - Debug: `__c1k.inShelter/shelterGeom/shelterAction/doShelterAction/enterShelter/exitShelter/siegeRate/siegeTick/siegeEta/turretPower/setPause/getBarricadeX`.
+  - **Breach** (`siegeCheckBreach`): when the gate HP hits 0 inside:
+    - the gate breaks (`doorBroken`) and the banner reads `ÁTTÖRÉS! // A RAJ BENT VAN`;
+    - a smashed vent appears on the hall's right wall, and `min(n, 4 + z)` monsters burst in through it (`shelterIntruder`);
+    - while the gate stays broken, new arrivals come inside too (at most `SHEL_INSIDE_MAX` 12 alive).
+    - They come from the right because R. Voss can only aim right. Monsters coming up the trapdoor would need a hero who can turn around (not built).
+  - Debug: `__c1k.inShelter/shelterBg/shelterGeom/shelterAction/doShelterAction/enterShelter/exitShelter/siegeRate/siegeTick/siegeEta/turretPower/setPause/getBarricadeX`.
   - Tests: three new steps in `tests/expedition.mjs`; smoke step "menedék (v29.1)".
   - Not yet: turrets drawn/firing on the KAPU screen, aggregator/light/power, meat/hunger/sleep, death in bed (M3+).

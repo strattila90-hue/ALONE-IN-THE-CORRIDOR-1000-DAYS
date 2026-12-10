@@ -301,6 +301,9 @@ BG = {
     'intro_screamer': dict(src='monster_screamer.jpg', region=(60, 40, 1560, 800), width=960, quality=72),
     'intro_kraken': dict(src='monster_kraken.jpg', region=(180, 30, 1560, 750), width=960, quality=72),
     'intro_boss': dict(src='monster_boss.jpg', region=(40, 0, 1780, 790), width=960, quality=72),
+    # v29.1: a menedék belseje (tulajdonosi kép, magyar táblákkal: tools/build_shelter.py); sötét = áll az aggregátor
+    'shelter_dark': dict(src='shelter_dark.jpg', width=1600, quality=70),
+    'shelter_lit': dict(src='shelter_lit.jpg', width=1600, quality=70),
 }
 
 DECOR = {

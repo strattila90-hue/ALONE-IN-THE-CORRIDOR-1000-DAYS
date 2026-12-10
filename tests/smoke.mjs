@@ -562,7 +562,7 @@ async function run(browser, prof) {
     const ok = home.ph === 'home' && slider && open.door > 0.95 && out.i === 1 && hud === '▶ 40 m' && back.ph === 'home' && back.door > 0.9 && shut.door < 0.01;
     return { ok, info: `kapu ${home.ph}, csúszka ${slider}, nyitva ${open.door.toFixed(2)}, kint ${out.i}/${out.ph} "${hud}", vissza ${back.ph} ajtó ${back.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
   });
-  await step('menedék (v29.1): a zsilipnél E → bent, kapu-monitor; zsilipnél E → kint a kapunál', async () => {
+  await step('menedék (v29.1): a zsilipnél E → bent, kapu-monitor; a csapóajtónál E → kint a kapunál', async () => {
     const st = () => S(() => { const c = window.__c1k, s = c.state; const m = document.getElementById('gate-mon'); return { ph: s.phase, x: s.player.x, bx: c.getBarricadeX(), shel: c.inShelter(), mon: !!m && getComputedStyle(m).display !== 'none', act: (document.getElementById('btn-act') || {}).className || '' }; });
     const until = async (cond, ms) => { const t0 = Date.now(); let o; while (Date.now() - t0 < ms) { o = await st(); if (cond(o)) return o; await sleep(150); } return o; };
     await S(() => { const c = window.__c1k; for (const e of c.state.enemies) e.hp = 0; c.__k = setInterval(() => { for (const e of c.state.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); c.state.keys.add('KeyA'); });
@@ -570,8 +570,8 @@ async function run(browser, prof) {
     await S(() => window.__c1k.state.keys.delete('KeyA'));
     await sleep(300); const btn = (await st()).act;
     await page.keyboard.press('KeyE');
-    const inside = await until(o => o.shel && o.mon, 4000);
-    await S(() => { const c = window.__c1k; c.state.player.x = c.shelterGeom().doorX + 10; });
+    const inside = await until(o => o.shel && o.mon, 4000); await sleep(1100); // felmászik a csapóajtón
+    await S(() => { const c = window.__c1k; c.state.player.x = c.shelterGeom().trapX; });
     await sleep(200); await page.keyboard.press('KeyE');
     const out = await until(o => o.ph === 'home' && !o.shel && !o.mon, 4000);
     await S(() => clearInterval(window.__c1k.__k));

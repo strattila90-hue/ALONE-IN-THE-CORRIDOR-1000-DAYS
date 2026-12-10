@@ -116,7 +116,7 @@ await step('jeladó 240 m: állás 1 s → aktív, mentés v2 at=6; FOLYTATÁS o
     const b = s.adv && s.adv.beacon; if (!b) return { nob: true };
     const kill = setInterval(() => { for (const e of s.enemies) e.hp = 0; s.player.x = b.x; }, 50); await new Promise(r => setTimeout(r, 2500)); clearInterval(kill);
     const dbg = { prog: b.prog, on: b.on, ph: s.phase, go: s.gameOver, run: s.running, dev: s.devouring, hp: s.hp, adv: !!s.adv, same: s.adv && s.adv.beacon === b, px: s.player.x };
-    const d = c.loadCheckpoint(); if (!d) return { dbg }; const real = s.coins; s.coins = 7; c.continueGame();
+    const d = c.loadCheckpoint(); if (!d) return { dbg }; const real = d.coins; s.coins = 7; c.continueGame(); // a mentett kredit jön vissza (a mentés utáni ölések nem számítanak)
     return { isB: c.isBeacon(6), on: s.exp.beacon, v: d && d.v, at: d && d.scr, i: s.exp.i, ph: s.phase, coins: s.coins === real, foes: s.enemies.filter(e => e.adv).length, px: Math.round(s.player.x), bx: b.x }; });
   return { ok: r.isB && r.on === 6 && r.v === 2 && r.at === 6 && r.i === 6 && r.ph === 'advance' && r.coins && r.foes === 0, info: JSON.stringify(r) };
 });
@@ -162,23 +162,23 @@ await step('végső-ellenőrzés javításai (v29.0.1)', async () => {
   const ok = r.resizeX === 500 && r.resizeFloor && r.saveStart && r.bfxClear && r.alert === '' && r.home && r.flare === 2 && r.card && r.dayMod === null && r.broken && r.chasers >= 2 && r.picked > 0;
   return { ok, info: JSON.stringify(r) };
 });
-await step('menedék: belépés, létra, kilépés (v29.1)', async () => {
+await step('menedék: csapóajtón fel és le, a tulajdonos képe a háttér (v29.1)', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     for (const e of s.enemies) e.hp = 0;
     c.expStart(); s.enemies.length = 0; s.player.x = c.getBarricadeX() + 40;
     s.door = 1; s.doorTarget = 1; let a = c.shelterAction(); o.openBlocked = a && a.k === 'enter' && !a.ok && /ZÁRD BE/.test(a.why || '');
     s.door = 0; s.doorTarget = 0; a = c.shelterAction(); o.enterOk = a && a.k === 'enter' && a.ok;
     c.doShelterAction(); const g = c.shelterGeom();
-    o.inside = c.inShelter() && !c.homeScreen() && !c.gateOn() && s.shel.lvl === 1 && Math.abs(s.player.y - g.upY) < 1;
+    o.inside = c.inShelter() && !c.homeScreen() && !c.gateOn() && s.shel.cl > 0 && Math.round(s.player.x) === g.trapX;
+    o.bg = c.shelterBg();
+    await wait(1300); o.up = !(s.shel.cl > 0) && Math.abs(s.player.y - g.hallY) < 1;
     s.player.x = 150; await wait(400); o.btnHidden = getComputedStyle(document.getElementById('btn-act')).display === 'none';
-    s.player.x = g.ladderX; a = c.shelterAction(); o.down = a && a.k;
-    c.doShelterAction(); await wait(1300); o.hall = s.shel.lvl === 0 && Math.abs(s.player.y - g.hallY) < 1;
     const y0 = s.player.y; window.dispatchEvent(new Event('resize')); o.resizeY = Math.abs(s.player.y - y0) < 1;
-    s.player.x = g.ladderX; a = c.shelterAction(); o.up = a && a.k; c.doShelterAction(); await wait(1300); o.ante = s.shel.lvl === 1;
-    s.player.x = g.doorX; a = c.shelterAction(); o.exitK = a && a.k; c.doShelterAction();
-    o.out = c.homeScreen() && s.phase === 'home' && s.player.x > c.getBarricadeX();
+    s.player.x = g.trapX + 20; a = c.shelterAction(); o.exitK = a && a.k; o.exitOk = a && a.ok;
+    c.doShelterAction(); o.climbDown = c.inShelter() && s.shel.cl > 0;
+    await wait(1300); o.out = c.homeScreen() && s.phase === 'home' && s.player.x > c.getBarricadeX();
     return o; });
-  const ok = r.openBlocked && r.enterOk && r.inside && r.down === 'down' && r.hall && r.resizeY && r.up === 'up' && r.ante && r.exitK === 'exit' && r.out && r.btnHidden;
+  const ok = r.openBlocked && r.enterOk && r.inside && r.bg === 'shelter_dark' && r.up && r.btnHidden && r.resizeY && r.exitK === 'exit' && r.exitOk && r.climbDown && r.out;
   return { ok, info: JSON.stringify(r) };
 });
 await step('menedék képei HD/LOW hiba nélkül (v29.1)', async () => {
@@ -208,26 +208,19 @@ await step('ostrom: HP fogy, szünet/bolt megállítja, kilépéskor kint várna
   const ok = r.rates.join() === '4,12,25' && r.n0 === 3 && r.hpDrop && r.capOk && r.monVis && r.pauseHold && r.siegeNull && r.outside === r.nOut && r.monHidden;
   return { ok, info: JSON.stringify(r) };
 });
-await step('áttörés: betörnek, létrán felmásznak, kilépés tiltva (v29.1)', async () => {
+await step('áttörés: a jobb falon betörnek, kilépés tiltva, tisztítás után szabad (v29.1)', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     for (const e of s.enemies) e.hp = 0;
     c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; c.doShelterAction();
-    const g = c.shelterGeom(); s.barricadeHp = 1; s.siege.n = 8; c.siegeTick(1);
+    await wait(1100); const g = c.shelterGeom(); s.barricadeHp = 1; s.siege.n = 8; c.siegeTick(1);
     const alive = () => s.enemies.filter(e => e.hp > 0);
-    o.broken = s.doorBroken; o.inN = alive().length; o.allHall = alive().every(e => (e.lvl | 0) === 0);
-    s.player.x = g.doorX; let a = c.shelterAction(); o.exitBlocked = a && a.k === 'exit' && a.ok === false;
-    // egy szörny a hős alatt (a hős fent áll), a többi elkábítva messze
-    const [m, ...rest] = alive(); for (const e of rest) { e.stun = 99; e.x = s.width + 120; }
-    c.__godOff = true;
-    s.siege.acc = -1e9; s.player.x = 150; s.player.invulnTimer = 0; m.x = 158; m.stun = 0; m.frenzy = 0; const hp0 = s.hp, x0 = m.x;
-    await wait(800); o.noFloorHit = s.hp === hp0; o.toLadder = m.x > x0;
-    for (let k = 0; k < 40 && (m.lvl | 0) !== 1; k++) await wait(150);
-    o.up = (m.lvl | 0) === 1; o.footOk = Math.abs(m.y + m.foot - (g.upY + 32)) < 2;
-    c.__godOff = false; for (const e of s.enemies) e.hp = 0; await wait(200);
-    s.player.x = g.doorX; a = c.shelterAction(); o.exitOk = a && a.k === 'exit' && a.ok === true;
+    o.broken = s.doorBroken; o.inN = alive().length; o.fromRight = alive().every(e => e.x > s.width - 10);
+    s.player.x = g.trapX; let a = c.shelterAction(); o.exitBlocked = a && a.k === 'exit' && a.ok === false;
+    s.siege.acc = -1e9; for (const e of s.enemies) e.hp = 0; await wait(200);
+    a = c.shelterAction(); o.exitOk = a && a.k === 'exit' && a.ok === true;
     c.exitShelter(); s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp; for (const e of s.enemies) e.hp = 0;
     return o; });
-  const ok = r.broken && r.inN >= 4 && r.allHall && r.exitBlocked && r.noFloorHit && r.toLadder && r.up && r.footOk && r.exitOk;
+  const ok = r.broken && r.inN >= 4 && r.fromRight && r.exitBlocked && r.exitOk;
   return { ok, info: JSON.stringify(r) };
 });
 // ---- END STEPS ----
