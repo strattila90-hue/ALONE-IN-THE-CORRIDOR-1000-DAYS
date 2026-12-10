@@ -367,3 +367,7 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - Debug: `__c1k.packCap/needsTick/addMeat/ARMOR_MODS/shelterSpotX/shelterSpot/sleepStart/genCrank/mgLoad/shelTick`.
   - Tests: three new steps in `tests/expedition.mjs`; smoke step "menedék-gazdaság (v29.2)".
   - Not yet: death → waking in the bed, backpack quick slots, the backpack drawn on the hero, the power/turret link (M4+).
+- v29.2.1 (fixes from the M3 review):
+  - Meat left on the floor at a screen change goes into the backpack (`collectPickupQuiet`), whatever does not fit is lost, and it never turns into credits.
+  - Sleep is blocked while the gate is broken ("A KAPU ÁTSZAKADT").
+  - Test step "végső ellenőrzés javításai (v29.2.1)".

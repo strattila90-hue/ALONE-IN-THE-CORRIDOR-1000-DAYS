@@ -2215,7 +2215,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.2';
+      const GAME_VERSION = 'v29.2.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -5253,6 +5253,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
       function collectPickupQuiet(pk) { // a hátrahagyott zsákmány nem vész el
         if (pk.kind === 'ammo') { ammoPickup(true); return; } // v27
+        if (pk.kind === 'meat') { addMeat(pk.value); return; } // v29.2.1: a hús a zsákba (ami nem fér, elvész), nem kredit
         if (pk.kind === 'medkit') state.hp = Math.min(state.maxHp, state.hp + (pk.value || 0));
         else if (pk.kind !== 'cell' && pk.value) { state.coins += pk.value; state.totalEarned += pk.value; }
       }
@@ -5596,7 +5597,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (k === 'gen') return R.gen.on ? A('AGGREGÁTOR LEÁLLÍTÁSA', 'LEÁLL') : A(`AGGREGÁTOR BERÁNTÁSA ${R.gen.crank}/3`, 'RÁNT');
         if (k === 'drink') return R.wat >= 1 ? A(`IVÁS (${R.wat} l)`, 'ISZIK') : A('IVÁS', 'ISZIK', false, 'NINCS VÍZ');
         if (k === 'eat') return R.meals >= 1 ? A(`EVÉS (${R.meals} adag)`, 'ESZIK') : A('EVÉS', 'ESZIK', false, 'NINCS ÉTEL');
-        if (k === 'sleep') return state.enemies.some(e => e.hp > 0) ? A('ALVÁS', 'ALSZIK', false, 'SZÖRNY VAN BENT') : A(`ALVÁS → ${R.day + 1}. NAP`, 'ALSZIK');
+        if (k === 'sleep') return state.doorBroken ? A('ALVÁS', 'ALSZIK', false, 'A KAPU ÁTSZAKADT') : state.enemies.some(e => e.hp > 0) ? A('ALVÁS', 'ALSZIK', false, 'SZÖRNY VAN BENT') : A(`ALVÁS → ${R.day + 1}. NAP`, 'ALSZIK');
         return null;
       }
       function doSpot(k) {
@@ -5634,7 +5635,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       // ---- v29.2: alvás – a nap az alvások száma; közben az ostrom gyorsítva fut ----
       const SLEEP_T = 2.2, SLEEP_AT = 1.0, SLEEP_SIEGE = 60;
       function sleepStart() {
-        if (!inShelter() || state.sleep || state.enemies.some(e => e.hp > 0)) return false;
+        if (!inShelter() || state.sleep || state.doorBroken || state.enemies.some(e => e.hp > 0)) return false;
         state.sleep = { t: 0, done: false }; AudioEngine.heartbeat(0.5); return true;
       }
       function sleepTick(dt) {

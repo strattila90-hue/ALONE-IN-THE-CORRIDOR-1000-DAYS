@@ -318,6 +318,20 @@ await step('alvás: tiltva szörnnyel, +1 nap, gyorsított ostrom, áttörés fe
   const ok = r.blocked && r.ok && r.hudDay && r.sleeping && r.day && r.hp && r.food && r.siegeT && r.awake && r.saved && r.breachWake;
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.2.1): a földön maradt hús nem lesz kredit; törött kapunál nincs alvás', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0;
+    s.res.meat = c.packCap(); s.pickups.length = 0; s.pickups.push({ x: s.width * 0.8, y: 200, vx: 0, vy: 0, kind: 'meat', value: 50, bob: 0, life: 16 });
+    const cr0 = s.coins; c.expGo(-1); o.noCoins = s.coins === cr0;
+    for (const e of s.enemies) e.hp = 0; s.enemies.length = 0;
+    c.expArriveHome(); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
+    s.doorBroken = true; s.player.x = c.shelterSpotX('sleep'); const a = c.shelterAction(); o.sleepBlocked = !!a && a.k === 'sleep' && !a.ok;
+    s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp; s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0;
+    return o; });
+  return { ok: r.noCoins && r.sleepBlocked, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
