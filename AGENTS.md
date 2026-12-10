@@ -326,3 +326,9 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - Debug: `__c1k.inShelter/shelterBg/shelterGeom/shelterAction/doShelterAction/enterShelter/exitShelter/siegeRate/siegeTick/siegeEta/turretPower/setPause/getBarricadeX`.
   - Tests: three new steps in `tests/expedition.mjs`; smoke step "menedék (v29.1)".
   - Not yet: turrets drawn/firing on the KAPU screen, aggregator/light/power, meat/hunger/sleep, death in bed (M3+).
+- v29.1.1 (fixes from the M2 review):
+  - Entering the shelter is blocked ("ELŐBB TISZTÍTSD MEG") while a monster is alive on the near side of the gate or in its gap, so none can vanish.
+  - A gate repaired or upgraded in the shop while inside ends the breach (`siegeTick`: above 25% HP, `doorBroken` is cleared and the gate closes).
+  - The corridor foreground layers (dust, water, fg decor) are off in the shelter (`fgLayersOn(hd)`).
+  - The save keeps the gate's HP, its broken state and the siege (`gateHp`, `gateBroken`, `siege {n, z}`). FOLYTATÁS at the KAPU screen restores them and spawns `min(n, cap)` monsters outside the gate.
+  - Test step "végső ellenőrzés javításai (v29.1.1)" in `tests/expedition.mjs`.

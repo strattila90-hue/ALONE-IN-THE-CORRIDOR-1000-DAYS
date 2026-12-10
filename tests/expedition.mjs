@@ -223,6 +223,31 @@ await step('áttörés: a jobb falon betörnek, kilépés tiltva, tisztítás ut
   const ok = r.broken && r.inN >= 4 && r.fromRight && r.exitBlocked && r.exitOk;
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.1.1): belépés tisztítás nélkül tiltva, bent javított kapu, előtér-rétegek, mentett ostrom', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    const G = c.gateGeom(); s.player.x = c.getBarricadeX() + 40;
+    const inner = c.spawnEnemy('swarmer'); inner.x = G.x0 - 40; // a kapu innenső oldalán
+    let a = c.shelterAction(); o.enterBlocked = !!a && a.k === 'enter' && a.ok === false;
+    inner.hp = 0; s.enemies.length = 0;
+    a = c.shelterAction(); o.enterOk = !!a && a.ok === true;
+    o.fgOut = typeof c.fgLayersOn === 'function' && c.fgLayersOn(true) === true;
+    c.doShelterAction(); await wait(1100);
+    o.fgIn = typeof c.fgLayersOn === 'function' && c.fgLayersOn(true) === false;
+    s.barricadeHp = 1; s.siege.n = 6; c.siegeTick(1); o.broken = s.doorBroken;
+    for (const e of s.enemies) e.hp = 0; s.enemies.length = 0;
+    s.barricadeHp = s.barricadeMaxHp; s.siege.acc = -1e9; c.siegeTick(0.1); // a boltban megjavítva
+    o.repaired = s.doorBroken === false;
+    s.barricadeHp = Math.round(s.barricadeMaxHp * 0.3); s.siege.n = 5; const hpSaved = s.barricadeHp, z = s.siege.z;
+    c.saveCheckpoint(); c.continueGame(); await wait(200);
+    o.hpKept = s.barricadeHp === hpSaved; o.phase = s.phase;
+    o.outside = s.enemies.filter(e => e.hp > 0 && e.x > c.gateGeom().x1).length; o.want = Math.min(5, 10 + 2 * z);
+    for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false;
+    return o; });
+  const ok = r.enterBlocked && r.enterOk && r.fgOut && r.fgIn && r.broken && r.repaired && r.hpKept && r.phase === 'home' && r.outside === r.want;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
