@@ -337,7 +337,7 @@ await step('berendezés: katalógus a munkapadnál, kapacitás, állvány, szekr
     for (const e of s.enemies) e.hp = 0;
     c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
     s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
-    const R = s.res, F = R.furn; o.hasFurn = !!F && F.tank === 1 && F.shelf === 1 && F.crate === 1 && F.rack === 0 && F.cab === 0;
+    const R = s.res, F = R.furn; F.dmg = {}; o.hasFurn = !!F && F.tank === 1 && F.shelf === 1 && F.crate === 1 && F.rack === 0 && F.cab === 0;
     s.player.x = c.shelterSpotX('bench'); const a = c.shelterAction(); o.benchSpot = !!a && a.k === 'bench' && a.ok;
     c.doShelterAction(); await wait(250);
     o.open = document.getElementById('menu-modal').classList.contains('active') && s.paused && document.getElementById('modal-items').dataset.tab === 'furn';
