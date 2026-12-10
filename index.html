@@ -5513,12 +5513,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         siegeCheckBreach();
       }
       // ===================== v29.2: MENEDÉK GAZDASÁG (hús, hátizsák, éhség/szomj) =====================
-      function resDefaults() { return { meat: 0, food: 100, water: 100, fuel: 2, gen: { on: false, crank: 0, fuelT: 0 }, mg: { meat: 0, t: 0 }, meals: 0, wat: 0, day: 1, fullT: 0 }; }
+      function resDefaults() { return { meat: 0, food: 100, water: 100, fuel: 2, gen: { on: false, crank: 0, fuelT: 0 }, mg: { meat: 0, t: 0 }, meals: 0, wat: 0, day: 1, fullT: 0, furn: furnDefaults() }; }
       function resFrom(o) { // mentésből: hiányzó mező → alapérték, a gép mindig leállítva
         const r = resDefaults(); if (!o || typeof o !== 'object') return r;
         for (const k of ['meat', 'food', 'water', 'fuel', 'meals', 'wat', 'day']) if (Number.isFinite(+o[k])) r[k] = +o[k];
         if (o.mg && Number.isFinite(+o.mg.meat)) r.mg.meat = +o.mg.meat;
-        r.day = Math.max(1, r.day | 0); r.food = clamp(r.food, 0, 100); r.water = clamp(r.water, 0, 100); return r;
+        r.day = Math.max(1, r.day | 0); r.food = clamp(r.food, 0, 100); r.water = clamp(r.water, 0, 100); r.furn = furnFrom(o.furn); return r;
       }
       function packCap() { return 10 + 5 * Math.min(10, state.aUp.b | 0); }
       function addMeat(kg) { const R = state.res; if (!R) return 0; const a = Math.max(0, Math.min(kg, packCap() - R.meat)); R.meat += a; return a; }
@@ -5544,6 +5544,69 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const t = `HÚS ${Math.floor(R.meat)}/${packCap()}`; if (el._t !== t) { el._t = t; el.querySelector('.nv').textContent = t; }
         el.querySelector('.nf').style.transform = `scaleX(${(R.food / 100).toFixed(3)})`; el.querySelector('.nw').style.transform = `scaleX(${(R.water / 100).toFixed(3)})`;
         el.classList.toggle('low', R.food < 25 || R.water < 25);
+      }
+
+      // ---- v29.3: BERENDEZÉS – a munkapadnál nyíló katalógus (a bolt ablakában, 'furn' nézet) ----
+      const FURN_DEFS = {
+        tank: { name: 'VÍZTARTÁLY', ico: 'regen', max: 4, base: 120, free: 1, desc: 'A generátor vizét tárolja.', st: l => `${10 * l} l` },
+        shelf: { name: 'ÉLELEM-POLC', ico: 'pack', max: 4, base: 100, free: 1, desc: 'Ennyi adag fér el; tele polcnál a generátor megáll.', st: l => `${4 * l} adag` },
+        crate: { name: 'TÁROLÓLÁDA', ico: 'battery', max: 4, base: 110, free: 1, desc: 'Üzemanyag-cellák helye.', st: l => `${6 + 3 * l} cella` },
+        rack: { name: 'FEGYVERÁLLVÁNY', ico: 'gun', max: 1, base: 300, free: 0, desc: 'Minden fegyver lőszere 60%-os áron tölthető.', st: l => l ? '60% TÖLTÉS' : 'NINCS' },
+        cab: { name: 'GYÓGYSZEKRÉNY', ico: 'heart', max: 3, base: 220, free: 0, desc: 'Teli HP-nál felvett elsősegély ide kerül; 1 db = +60 HP.', st: l => `${3 * l} db` }
+      };
+      const FURN_KEYS = Object.keys(FURN_DEFS);
+      function furnDefaults() { return { tank: 1, shelf: 1, crate: 1, rack: 0, cab: 0, meds: 0, dmg: {} }; }
+      function furnFrom(o) {
+        const f = furnDefaults(); if (!o || typeof o !== 'object') return f;
+        for (const k of FURN_KEYS) if (Number.isFinite(+o[k])) f[k] = clamp(+o[k] | 0, FURN_DEFS[k].free, FURN_DEFS[k].max);
+        if (Number.isFinite(+o.meds)) f.meds = clamp(+o.meds | 0, 0, 3 * f.cab);
+        if (o.dmg && typeof o.dmg === 'object') for (const k of Object.keys(o.dmg)) if (o.dmg[k]) f.dmg[k] = true;
+        return f;
+      }
+      function furn() { const R = state.res || (state.res = resDefaults()); if (!R.furn) R.furn = furnDefaults(); return R.furn; }
+      function watCap() { return 10 * furn().tank; }
+      function mealsCap() { return 4 * furn().shelf; }
+      function fuelMax() { return 6 + 3 * furn().crate; }
+      function medsCap() { return 3 * furn().cab; }
+      function furnCost(k) { const D = FURN_DEFS[k], l = furn()[k]; return Math.round(D.base * (1 + (l - D.free) * 0.9)); }
+      function furnBuy(k) {
+        const D = FURN_DEFS[k], F = furn(); if (!D || F[k] >= D.max) return false;
+        const c = furnCost(k); if (state.coins < c) return false;
+        state.coins -= c; F[k]++; AudioEngine.playBuy(); updateHud(); if (menuModal.classList.contains('active') && activeTab === 'furn') renderModalTab(); return true;
+      }
+      function rackRefillCost() { return Math.ceil(ammoRefillAllCost() * 0.6); }
+      function rackRefill() {
+        const F = furn(), c = rackRefillCost(); if (!F.rack || F.dmg.rack || !c || state.coins < c) return false;
+        state.coins -= c; for (const w of ownedWeapons()) if (isFinite(ammoMax(w.id))) ammoSet(w.id, ammoMax(w.id));
+        AudioEngine.playBuy(); AudioEngine.ammoClack(); updateHud(); syncStripBadges(true); return true;
+      }
+      function medkitToCab() { const F = furn(); if (!F.cab || F.dmg.cab || F.meds >= medsCap()) return false; F.meds++; return true; }
+      function furnUseMed() {
+        const F = furn(); if (F.meds < 1 || F.dmg.cab || state.hp >= state.maxHp) return false;
+        F.meds--; state.hp = Math.min(state.maxHp, state.hp + 60); addFloatingText(state.player.x, state.player.y - 40, '+60 HP', '#34d399', 1, 13); AudioEngine.playPickup('medkit'); updateHud(); return true;
+      }
+      function openFurn() {
+        activeTab = 'furn'; document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        openMenu(); return true;
+      }
+      function renderFurnTab(container) {
+        const F = furn(), refresh = () => { updateHud(); renderModalTab(); };
+        const mkBtn = (ico, label, sub, cost, disabled, onClick, act) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'up-btn'; if (act) b.dataset.act = act;
+          b.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-${ico}"/></svg></span><span class="ul">${label}</span><span class="ulv">${sub}</span><span class="uc">${cost}</span>`;
+          b.disabled = disabled; b.addEventListener('click', onClick); return b;
+        };
+        for (const k of FURN_KEYS) {
+          const D = FURN_DEFS[k], l = F[k], mx = l >= D.max, c = mx ? 0 : furnCost(k), hurt = !!F.dmg[k];
+          const card = document.createElement('div'); card.className = 'shop-item furn-card' + (l ? ' owned' : '');
+          card.title = D.desc;
+          card.innerHTML = `<div><div class="item-name">${D.name}${hurt ? ' — SÉRÜLT' : ''}</div><div class="item-desc">${D.desc}</div><div class="item-stats">Szint ${l}/${D.max} • ${D.st(l)}${k === 'cab' && l ? ' • bent: ' + F.meds : ''}</div></div>`;
+          const row = document.createElement('div'); row.className = 'up-grid';
+          row.appendChild(mkBtn(l ? 'star' : D.ico, l ? 'FEJLESZTÉS' : 'VÉTEL', mx ? 'MAX' : `${l} → ${l + 1}`, mx ? 'MAX' : c + ' Cr', mx || state.coins < c, () => { furnBuy(k); }));
+          if (k === 'rack' && l && !hurt) { const rc = rackRefillCost(); row.appendChild(mkBtn('gun', 'TÖLTÉS', '60% ár', rc ? rc + ' Cr' : 'TELE', !rc || state.coins < rc, () => { if (rackRefill()) refresh(); }, 'refill')); }
+          if (k === 'cab' && l && !hurt) row.appendChild(mkBtn('heart', 'HASZNÁLAT', '+60 HP', F.meds + ' db', F.meds < 1 || state.hp >= state.maxHp, () => { if (furnUseMed()) refresh(); }, 'med'));
+          card.appendChild(row); container.appendChild(card);
+        }
       }
       const SHEL_INSIDE_MAX = 12;
       function shelterIntruder(k) { // a csarnok jobb szélén tör be
@@ -5582,9 +5645,9 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       // ---- v29.2: a menedék gépei (fix pontok a tulajdonos képén, a kép szélességének arányában) ----
       const SHEL_SPOTS = [
         { k: 'load', f: 0.12, n: 'HÚSGENERÁTOR' }, { k: 'gen', f: 0.56, n: 'DÍZEL AGGREGÁTOR' }, { k: 'exit', f: SHEL_IMG.trap, n: 'CSAPÓAJTÓ' },
-        { k: 'drink', f: 0.745, n: 'VÍZ' }, { k: 'sleep', f: 0.84, n: 'PRICCS' }, { k: 'eat', f: 0.93, n: 'KÉSZLET' }
+        { k: 'drink', f: 0.745, n: 'VÍZ' }, { k: 'bench', f: 0.795, n: 'MUNKAPAD' }, { k: 'sleep', f: 0.865, n: 'PRICCS' }, { k: 'eat', f: 0.93, n: 'KÉSZLET' }
       ];
-      const MG_CAP = 30, MG_KG = 3, MG_T = 12, GEN_FUEL_T = 150, FUEL_MAX = 9;
+      const MG_CAP = 30, MG_KG = 3, MG_T = 12, GEN_FUEL_T = 150;
       function shelterSpotX(k) { const R = shelterRect(), sp = SHEL_SPOTS.find(o => o.k === k); return sp ? R.x + R.w * sp.f : null; }
       function shelterSpot() {
         if (!inShelter() || !state.shel || state.shel.cl > 0 || state.sleep) return null;
@@ -5598,9 +5661,11 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (k === 'drink') return R.wat >= 1 ? A(`IVÁS (${R.wat} l)`, 'ISZIK') : A('IVÁS', 'ISZIK', false, 'NINCS VÍZ');
         if (k === 'eat') return R.meals >= 1 ? A(`EVÉS (${R.meals} adag)`, 'ESZIK') : A('EVÉS', 'ESZIK', false, 'NINCS ÉTEL');
         if (k === 'sleep') return state.doorBroken ? A('ALVÁS', 'ALSZIK', false, 'A KAPU ÁTSZAKADT') : state.enemies.some(e => e.hp > 0) ? A('ALVÁS', 'ALSZIK', false, 'SZÖRNY VAN BENT') : A(`ALVÁS → ${R.day + 1}. NAP`, 'ALSZIK');
+        if (k === 'bench') return A('BERENDEZÉS', 'PAD');
         return null;
       }
       function doSpot(k) {
+        if (k === 'bench') { openFurn(); return true; }
         if (k === 'load') { state.holdT = 0.38; return mgLoad(1) > 0; }
         if (k === 'gen') return genCrank();
         if (k === 'sleep') return sleepStart();
@@ -5628,7 +5693,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const R = state.res; if (!R || !inShelter()) return; const G = R.gen;
         if (G.crankT > 0 && (G.crankT -= dt) <= 0) G.crank = 0;
         if (G.on) { G.fuelT += dt; if (G.fuelT >= GEN_FUEL_T) { G.fuelT -= GEN_FUEL_T; R.fuel = Math.max(0, R.fuel - 1); if (R.fuel <= 0) { G.on = false; state.shelLit = false; showWaveBanner(' AZ AGGREGÁTOR LEÁLLT // ELFOGYOTT A CELLA'); } } }
-        if (G.on && R.mg.meat >= MG_KG) { R.mg.t += dt; if (R.mg.t >= MG_T) { R.mg.t = 0; R.mg.meat -= MG_KG; R.meals++; R.wat += 2; addFloatingText(shelterSpotX('load'), laneFootY() - 140, '+1 ADAG • +2 l VÍZ', '#fde68a', 1.2, 13); AudioEngine.playTone(330, 660, 0.2, 'triangle', 0.06); } }
+        if (G.on && R.mg.meat >= MG_KG && R.meals < mealsCap()) { R.mg.t += dt; if (R.mg.t >= MG_T) { R.mg.t = 0; R.mg.meat -= MG_KG; R.meals++; R.wat = Math.max(R.wat, Math.min(watCap(), R.wat + 2)); addFloatingText(shelterSpotX('load'), laneFootY() - 140, '+1 ADAG • +2 l VÍZ', '#fde68a', 1.2, 13); AudioEngine.playTone(330, 660, 0.2, 'triangle', 0.06); } }
         if (actHeld()) { const sp = shelterSpot(); if (sp && sp.k === 'load') { state.holdT = (state.holdT || 0) - dt; if (state.holdT <= 0) { state.holdT = 0.2; mgLoad(1); } } }
         else state.holdT = 0;
       }
@@ -5663,7 +5728,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const fl = laneFootY(), t = state.time, pulse = 0.5 + 0.5 * Math.sin(t * 5);
         ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * pulse; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.ellipse(sp.x, fl + 2, 30, 7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
-        const st = sp.k === 'load' ? `${R.mg.meat}/${MG_CAP} kg${R.gen.on ? '' : ' • NINCS ÁRAM'}` : sp.k === 'gen' ? `${R.gen.on ? 'JÁR' : 'ÁLL'} • ${R.fuel} CELLA` : sp.k === 'drink' ? `${R.wat} l` : sp.k === 'eat' ? `${R.meals} ADAG` : '';
+        const st = sp.k === 'load' ? `${R.mg.meat}/${MG_CAP} kg${R.gen.on ? '' : ' • NINCS ÁRAM'}` : sp.k === 'gen' ? `${R.gen.on ? 'JÁR' : 'ÁLL'} • ${R.fuel} CELLA` : sp.k === 'drink' ? `${R.wat}/${watCap()} l` : sp.k === 'eat' ? `${R.meals}/${mealsCap()} ADAG` : sp.k === 'bench' ? 'KATALÓGUS' : '';
         ctx.font = '700 14px "HollowMary Text", sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
         const tx = sp.n + (st ? '  •  ' + st : ''), tw = ctx.measureText(tx).width, cx = Math.max(tw / 2 + 10, Math.min(state.width - tw / 2 - 10, sp.x)); // a képernyőn belül marad
         ctx.fillStyle = '#fde68a'; ctx.fillText(tx, cx, fl - 150);
@@ -5676,7 +5741,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         b.classList.toggle('on', !!a); b.classList.toggle('no', !!a && !a.ok);
         if (a) { b.querySelector('.pn').textContent = a.ok ? a.label : a.why; b.querySelector('.ps').textContent = a.ok ? (a.s || ACT_SHORT[a.k]) : (a.k === 'enter' || a.k === 'exit' ? 'ZÁRVA' : 'NINCS'); b.title = (a.ok ? a.label : a.why) + ' (E)'; }
       }
-      const ACT_SHORT = { enter: 'BE', exit: 'KI', sleep: 'ALSZIK' };
+      const ACT_SHORT = { enter: 'BE', exit: 'KI', sleep: 'ALSZIK', bench: 'PAD' };
       function makeActBtn() {
         const b = document.createElement('button');
         b.className = 'pad-btn ico-pad'; b.id = 'btn-act'; b.type = 'button'; b.title = 'Művelet (E)'; b.setAttribute('aria-label', 'Művelet');
@@ -8854,12 +8919,13 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
             }
             AudioEngine.playPickup(pk.kind);
             if (pk.kind === 'medkit') {
+              if (state.exp && !inShelter() && state.hp >= state.maxHp && medkitToCab()) { addFloatingText(state.player.x, state.player.y - 30, '+1 GYÓGYSZEKRÉNY', '#34d399'); continue; } // v29.3
               state.hp = Math.min(state.maxHp, state.hp + pk.value);
               addFloatingText(state.player.x, state.player.y - 30, `+${pk.value} HP`, '#34d399');
             } else if (pk.kind === 'cell') {
               state.shield = Math.min(state.maxShield, state.shield + pk.value);
               state.weaponHeat = Math.max(0, state.weaponHeat - 45);
-              if (state.exp && state.res && state.res.fuel < FUEL_MAX) { state.res.fuel++; addFloatingText(state.player.x, state.player.y - 48, '+1 ÜZEMANYAG-CELLA', '#fde68a', 1, 12); } // v29.2
+              if (state.exp && state.res && state.res.fuel < fuelMax()) { state.res.fuel++; addFloatingText(state.player.x, state.player.y - 48, '+1 ÜZEMANYAG-CELLA', '#fde68a', 1, 12); } // v29.2
               addFloatingText(state.player.x, state.player.y - 30, `+${pk.value} PAJZS & HŰTÉS`, '#38bdf8');
             } else if (pk.kind === 'blood_shard') {
               state.coins += pk.value; state.totalEarned += pk.value; state.score += pk.value * 4;
@@ -11153,6 +11219,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
 
       function closeMenu() {
         menuModal.classList.remove('active');
+        if (activeTab === 'furn') { activeTab = 'weapons'; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'weapons')); } // v29.3: a BOLT újra a FEGYVER fülön nyílik
         state.paused = false;
         if (state.running && (state.phase === 'arrive' || state.phase === 'home' || state.phase === 'shelter')) saveCheckpoint(); // a kapu előtti vásárlások is mentődnek
       }
@@ -11367,6 +11434,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
             card.querySelector('.item-actions').appendChild(btn);
             tiers.appendChild(card);
           }
+        } else if (activeTab === 'furn') {
+          renderFurnTab(container); // v29.3
         } else if (activeTab === 'build') {
           renderBuildTab(container);
         } else if (activeTab === 'barricade') {
@@ -12385,7 +12454,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, shelterBg, fgLayersOn, shelterSpotX, shelterSpot, sleepStart, genCrank, mgLoad, shelTick, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, furnBuy, fuelMax, watCap, mealsCap, ownedWeapons, ammoRefillAllCost, rackRefillCost, medkitToCab, furnUseMed, openFurn, FURN_DEFS, shelterBg, fgLayersOn, shelterSpotX, shelterSpot, sleepStart, genCrank, mgLoad, shelTick, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

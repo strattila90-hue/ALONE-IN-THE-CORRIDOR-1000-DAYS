@@ -332,6 +332,38 @@ await step('végső ellenőrzés javításai (v29.2.1): a földön maradt hús n
     return o; });
   return { ok: r.noCoins && r.sleepBlocked, info: JSON.stringify(r) };
 });
+await step('berendezés: katalógus a munkapadnál, kapacitás, állvány, szekrény (v29.3)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
+    const R = s.res, F = R.furn; o.hasFurn = !!F && F.tank === 1 && F.shelf === 1 && F.crate === 1 && F.rack === 0 && F.cab === 0;
+    s.player.x = c.shelterSpotX('bench'); const a = c.shelterAction(); o.benchSpot = !!a && a.k === 'bench' && a.ok;
+    c.doShelterAction(); await wait(250);
+    o.open = document.getElementById('menu-modal').classList.contains('active') && s.paused && document.getElementById('modal-items').dataset.tab === 'furn';
+    o.noRefillBtn = !document.querySelector('#modal-items [data-act="refill"]');
+    s.coins = 5000; const c0 = s.coins; o.buy = c.furnBuy('rack') && F.rack === 1 && s.coins < c0;
+    c.furnBuy('crate'); o.fuel12 = c.fuelMax() === 12;
+    c.furnBuy('cab'); o.cab = F.cab === 1;
+    await wait(200); o.refillBtn = !!document.querySelector('#modal-items [data-act="refill"]');
+    for (const w of c.ownedWeapons()) if (isFinite(c.ammoMax(w.id))) c.ammoSet(w.id, 0);
+    const full = c.ammoRefillAllCost(); o.cheap = full > 0 && c.rackRefillCost() === Math.ceil(full * 0.6);
+    document.getElementById('btn-back-game').click(); await wait(200); o.tabReset = document.querySelector('.tab-btn.active') && document.querySelector('.tab-btn.active').dataset.tab === 'weapons' && !s.paused;
+    R.wat = 0; R.meals = 0; R.gen.on = true; s.shelLit = true; R.mg.meat = 30; R.fuel = 5;
+    for (let k = 0; k < 200; k++) c.shelTick(1);
+    o.watCap = R.wat <= c.watCap() && c.watCap() === 10; o.mealCap = R.meals === c.mealsCap() && c.mealsCap() === 4 && R.mg.meat > 0;
+    R.gen.on = false; s.shelLit = false;
+    s.hp = s.maxHp; R.furn.meds = 0; c.medkitToCab(); o.medIn = R.furn.meds === 1;
+    s.hp = 10; c.furnUseMed(); o.medUse = R.furn.meds === 0 && s.hp >= 70;
+    c.saveCheckpoint(); c.continueGame(); await wait(200);
+    o.kept = s.res.furn.rack === 1 && s.res.furn.crate === 2 && s.res.furn.cab === 1;
+    const d = JSON.parse(localStorage.getItem('c1k_save')); delete d.res.furn; localStorage.setItem('c1k_save', JSON.stringify(d));
+    c.continueGame(); await wait(150); o.oldSave = s.res.furn && s.res.furn.tank === 1 && s.res.furn.rack === 0;
+    for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp;
+    return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
