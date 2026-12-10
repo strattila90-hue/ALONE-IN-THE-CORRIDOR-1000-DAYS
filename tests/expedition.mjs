@@ -71,6 +71,30 @@ await step('exitLeftWhileFoes + retreat 80 m-es lépés + helyszín a méterből
     return { fwd, back, w: s.width }; });
   return { ok: r.fwd.m === 520 && r.fwd.w === 7 && r.fwd.biome === 1 && r.back.i === 11 && r.back.ph === 'retreat' && r.back.x === r.w - 46 && r.back.chase >= 2 && r.back.adv === 0 && r.back.best === 13, info: JSON.stringify(r) };
 });
+await step('expStart: KAPU-képernyő, zárt menedék-kapu (1,4×), szivárgás dörömböl', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+    s.exp = null; s.gate = 1; const H0 = c.gateGeom().H; c.expStart(); const H1 = c.gateGeom().H;
+    await new Promise(r => setTimeout(r, 6000));
+    return { ph: s.phase, home: c.homeScreen(), gate: c.gateOn(), bl: c.doorBlocked(), ratio: +(H1 / H0).toFixed(2), foes: s.enemies.filter(e => e.hp > 0).length, inside: s.enemies.filter(e => e.hp > 0 && e.x < c.gateGeom().x0).length, slider: getComputedStyle(document.getElementById('gate-slider')).display !== 'none' }; });
+  await shot('home_hd');
+  return { ok: r.ph === 'home' && r.home && r.gate && r.bl && r.ratio === 1.4 && r.foes >= 1 && r.inside === 0 && r.slider, info: JSON.stringify(r) };
+});
+await step('retreat → home: nyitott kapu, a csúszkával zárva a résben lévő összezúzódik, a többi kint marad', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
+    localStorage.removeItem('c1k_save');
+    s.exp.i = 2; s.phase = 'retreat'; c.expGo(-1);
+    const a = { ph: s.phase, door: s.door, x: Math.round(s.player.x) };
+    const G = c.gateGeom(); s.player.x = G.x0 - 60;
+    const gap = c.spawnEnemy('swarmer'); gap.x = G.gx; gap.stun = 5; const out = c.spawnEnemy('brute'); out.x = G.x1 + 140;
+    c.setGateTarget(0); await new Promise(r => setTimeout(r, 2500));
+    return { a, gapDead: gap.hp <= 0, outAlive: out.hp > 0, outX: out.x > G.x1, door: s.door, saved: !!c.loadCheckpoint() }; });
+  return { ok: r.a.ph === 'home' && r.a.door === 1 && r.gapDead && r.outAlive && r.outX && r.door < 0.05 && r.saved, info: JSON.stringify(r) };
+});
+await step('KAPU-képernyő LOW módban hiba nélkül', async () => {
+  await S(() => window.__c1k.setQuality('low')); await sleep(800); await shot('home_low');
+  await S(() => window.__c1k.setQuality('auto')); await sleep(500);
+  return { ok: true, info: 'képek: exp_home_hd.png, exp_home_low.png' };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
