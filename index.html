@@ -2216,7 +2216,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.3';
+      const GAME_VERSION = 'v29.3.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -8977,7 +8977,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
             }
             AudioEngine.playPickup(pk.kind);
             if (pk.kind === 'medkit') {
-              if (state.exp && !inShelter() && state.hp >= state.maxHp && medkitToCab()) { addFloatingText(state.player.x, state.player.y - 30, '+1 GYÓGYSZEKRÉNY', '#34d399'); continue; } // v29.3
+              if (state.exp && !inShelter() && state.hp >= state.maxHp && medkitToCab()) { addFloatingText(state.player.x, state.player.y - 30, '+1 GYÓGYSZEKRÉNY', '#34d399'); state.pickups.splice(i, 1); continue; } // v29.3 (v29.3.1: a felvett elsősegély eltűnik)
               state.hp = Math.min(state.maxHp, state.hp + pk.value);
               addFloatingText(state.player.x, state.player.y - 30, `+${pk.value} HP`, '#34d399');
             } else if (pk.kind === 'cell') {

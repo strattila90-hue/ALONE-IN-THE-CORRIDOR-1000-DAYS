@@ -385,6 +385,14 @@ await step('berendezés: áttörés megrongálja, javítás (v29.3)', async () =
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.3.1): egy elsősegély teli HP-nál pontosan 1-et tesz a szekrénybe', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0; c.expStart(); s.enemies.length = 0; s.pickups.length = 0;
+    const F = s.res.furn; F.cab = 3; F.meds = 0; F.dmg = {}; s.hp = s.maxHp;
+    s.pickups.push({ x: s.player.x, y: s.player.y, vx: 0, vy: 0, kind: 'medkit', value: 40, bob: 0, life: 16 });
+    await wait(600); return { meds: F.meds, left: s.pickups.filter(p => p.kind === 'medkit').length }; });
+  return { ok: r.meds === 1 && r.left === 0, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
