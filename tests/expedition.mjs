@@ -159,6 +159,32 @@ await step('végső-ellenőrzés javításai (v29.0.1)', async () => {
   const ok = r.resizeX === 500 && r.resizeFloor && r.saveStart && r.bfxClear && r.alert === '' && r.home && r.flare === 2 && r.card && r.dayMod === null && r.broken && r.chasers >= 2 && r.picked > 0;
   return { ok, info: JSON.stringify(r) };
 });
+await step('menedék: belépés, létra, kilépés (v29.1)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.player.x = c.getBarricadeX() + 40;
+    s.door = 1; s.doorTarget = 1; let a = c.shelterAction(); o.openBlocked = a && a.k === 'enter' && !a.ok && /ZÁRD BE/.test(a.why || '');
+    s.door = 0; s.doorTarget = 0; a = c.shelterAction(); o.enterOk = a && a.k === 'enter' && a.ok;
+    c.doShelterAction(); const g = c.shelterGeom();
+    o.inside = c.inShelter() && !c.homeScreen() && !c.gateOn() && s.shel.lvl === 1 && Math.abs(s.player.y - g.upY) < 1;
+    s.player.x = 150; await wait(400); o.btnHidden = getComputedStyle(document.getElementById('btn-act')).display === 'none';
+    s.player.x = g.ladderX; a = c.shelterAction(); o.down = a && a.k;
+    c.doShelterAction(); await wait(1300); o.hall = s.shel.lvl === 0 && Math.abs(s.player.y - g.hallY) < 1;
+    const y0 = s.player.y; window.dispatchEvent(new Event('resize')); o.resizeY = Math.abs(s.player.y - y0) < 1;
+    s.player.x = g.ladderX; a = c.shelterAction(); o.up = a && a.k; c.doShelterAction(); await wait(1300); o.ante = s.shel.lvl === 1;
+    s.player.x = g.doorX; a = c.shelterAction(); o.exitK = a && a.k; c.doShelterAction();
+    o.out = c.homeScreen() && s.phase === 'home' && s.player.x > c.getBarricadeX();
+    return o; });
+  const ok = r.openBlocked && r.enterOk && r.inside && r.down === 'down' && r.hall && r.resizeY && r.up === 'up' && r.ante && r.exitK === 'exit' && r.out && r.btnHidden;
+  return { ok, info: JSON.stringify(r) };
+});
+await step('menedék képei HD/LOW hiba nélkül (v29.1)', async () => {
+  await S(() => { const c = window.__c1k, s = c.state; c.expStart(); s.enemies.length = 0; s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; c.doShelterAction(); s.player.x = 150; });
+  await sleep(700); await shot('shelter_hd');
+  await S(() => window.__c1k.setQuality('low')); await sleep(800); await shot('shelter_low');
+  await S(() => { window.__c1k.setQuality('auto'); window.__c1k.exitShelter(); }); await sleep(400);
+  return { ok: true, info: 'képek: exp_shelter_hd.png, exp_shelter_low.png' };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
