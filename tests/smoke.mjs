@@ -544,47 +544,23 @@ async function run(browser, prof) {
     });
     return { ok: r.n === 7 && r.map === '0.0 0.0 1.0 2.0 6.0 6.0 0.1 0.2' && r.err <= 0, info: JSON.stringify(r) };
   });
-  await step('1000 ajtó (v22): napvég → rámpa → előre → kapu → nyit (új nap) → zár → szárnyak összezárnak; csúszka látszik, kar-gomb nincs', async () => {
-    const st = () => S(() => { const s = window.__c1k.state; return { ph: s.phase, w: s.wave, g: s.gate, x: s.player.x, door: s.door || 0, lx: window.__c1k.gateGeom ? window.__c1k.gateGeom().leverX : 0 }; });
+  await step('kiruccanás (v29): napvég → rámpa → menedék-kapu → nyit → 40 m (szakasz-raj) → vissza → kapu bezár', async () => {
+    const st = () => S(() => { const s = window.__c1k.state; return { ph: s.phase, i: s.exp ? s.exp.i : -1, x: s.player.x, door: s.door || 0, hud: document.getElementById('hud-wave-txt').textContent }; });
     const until = async (cond, ms) => { const t0 = Date.now(); let o; while (Date.now() - t0 < ms) { o = await st(); if (cond(o)) return o; await sleep(150); } return o; };
-    const a = await st();
     await S(() => window.__c1k.endDay());
-    const adv0 = await until(o => o.ph === 'advance', 12000);
-    // v22.8: az úton kóborlók/lesek vannak – előbb látszaniuk kell, és el kell zárniuk a kijáratot; a teszt aztán lelövi őket
-    await S(() => window.__c1k.state.keys.add('KeyD'));
-    const adv = await (async () => { const t0 = Date.now(); const m = { n: 0, x: 0, w: 1, blocked: false }; while (Date.now() - t0 < 8000) { const r = await S(() => { const c = window.__c1k, s = c.state; return { ph: s.phase, n: s.enemies.filter(e => e.adv && e.hp > 0).length, ev: s.adv ? s.adv.ev.filter(e => e.done).length : 0, x: s.player.x, w: s.width }; }); if (r.ph !== 'advance') break; m.n = Math.max(m.n, r.n, r.ev ? 1 : 0); m.w = r.w; m.x = Math.max(m.x, r.n > 0 ? r.x : 0); if (r.n > 0 && r.x >= r.w - 152) { m.blocked = true; break; } await sleep(100); } return m; })();
-    await S(() => { const c = window.__c1k; c.__advK = setInterval(() => { for (const e of c.state.enemies) if (e.adv && e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); });
-    const arr = await until(o => o.ph === 'arrive', 20000);
-    await S(() => clearInterval(window.__c1k.__advK));
-    await until(o => Math.abs(o.x - o.lx) < 50, 8000);
-    await S(() => window.__c1k.state.keys.delete('KeyD'));
-    const btn = await S(() => { const b = document.getElementById('gate-slider'), k = document.getElementById('btn-seal'); return !!b && getComputedStyle(b).display !== 'none' && (!k || getComputedStyle(k).display === 'none'); }); // v27.1: kar helyett csúszka
+    const home = await until(o => o.ph === 'home', 12000);
+    const slider = await S(() => getComputedStyle(document.getElementById('gate-slider')).display !== 'none');
     await S(() => window.__c1k.leverPull());
-    const open = await until(o => o.ph === 'defend' && o.door > 0.95, 6000);
-    await S(() => { const c = window.__c1k; c.state.player.x = c.gateGeom().leverX; c.leverPull(); }); // a visszalökés elvihette a kar mellől
+    const open = await until(o => o.door > 0.95, 6000);
+    await S(() => { const c = window.__c1k; c.__advK = setInterval(() => { for (const e of c.state.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); c.state.keys.add('KeyD'); });
+    const out = await until(o => o.i === 1 && o.ph === 'advance', 20000);
+    await sleep(400); const hud = (await st()).hud;
+    await S(() => { const k = window.__c1k.state.keys; k.delete('KeyD'); k.add('KeyA'); });
+    const back = await until(o => o.ph === 'home' && o.i === 0, 20000);
+    await S(() => { const c = window.__c1k; c.state.keys.delete('KeyA'); clearInterval(c.__advK); c.state.player.x = c.gateGeom().x0 - 60; c.setGateTarget(0); });
     const shut = await until(o => o.door < 0.01, 8000);
-    const ok = adv0.ph === 'advance' && adv.n > 0 && adv.x <= adv.w - 149 && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
-    return { ok, info: `út: ${adv.n} szörny, megállt ${Math.round(adv.x)}/${Math.round(adv.w)}, csúszka (kar nélkül) ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
-  });
-  await step('kapu nélkül (v28.5): a 2. kaputól nincs kapu, csúszka, fal-HP; a következő nap magától indul', async () => {
-    const g0 = await S(() => { const s = window.__c1k.state; return { gate: s.gate, wave: s.wave, phase: s.phase, door: s.door, dt: s.doorTarget }; });
-    const a = await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.gate = Math.max(1, s.gate); s.phase = 'advance'; c.arriveAtGate(); return { g: s.gate, ph: s.phase, on: c.gateOn(), bl: c.doorBlocked() }; });
-    await sleep(2600);
-    const b = await S(() => { const c = window.__c1k, s = c.state, sl = document.getElementById('gate-slider'), hb = document.getElementById('hud-bar-txt').parentElement;
-      return { ph: s.phase, w: s.wave, slider: !!sl && getComputedStyle(sl).display !== 'none', hpBar: getComputedStyle(hb).display !== 'none', near: c.gateNear(), set: c.setGateTarget(1) }; });
-    await page.evaluate(g => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.gate = g.gate; s.wave = g.wave; s.phase = g.phase; s.door = g.door; s.doorTarget = g.dt; }, g0);
-    const ok = a.g === g0.gate + 1 && a.ph === 'arrive' && !a.on && !a.bl && b.ph === 'defend' && b.w === g0.wave + 1 && !b.slider && !b.hpBar && !b.near && !b.set;
-    return { ok, info: JSON.stringify({ a, b }) };
-  });
-  await step('sima haladás (v28.6): kapu nélkül a nap vége nem állít meg (egyből előre), nincs napszám a HUD-on', async () => {
-    const r = await S(async () => { const c = window.__c1k, s = c.state, g0 = { gate: s.gate, wave: s.wave, phase: s.phase };
-      for (const e of s.enemies) e.hp = 0; s.gate = 2; s.phase = 'defend';
-      const e = c.spawnEnemy('swarmer'); e.x = s.width - 40; c.endDay(); const ph = s.phase;
-      const left = c.spawnEnemy('swarmer'); left.x = s.width - 40; // a nap végi maradék
-      s.waveKills = s.waveTargetKills; s.phase = 'defend'; c.dayCleared();
-      const out = { ph, adv: !!left.adv, hud: getComputedStyle(document.getElementById('hud-wave-txt').parentElement).display };
-      for (const x of s.enemies) x.hp = 0; s.gate = g0.gate; s.wave = g0.wave; s.phase = g0.phase; s.adv = null; return out; });
-    return { ok: r.ph === 'advance' && r.adv && r.hud === 'none', info: JSON.stringify(r) };
+    const ok = home.ph === 'home' && slider && open.door > 0.95 && out.i === 1 && hud === '▶ 40 m' && back.ph === 'home' && back.door > 0.9 && shut.door < 0.01;
+    return { ok, info: `kapu ${home.ph}, csúszka ${slider}, nyitva ${open.door.toFixed(2)}, kint ${out.i}/${out.ph} "${hud}", vissza ${back.ph} ajtó ${back.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
   });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
@@ -754,12 +730,12 @@ async function run(browser, prof) {
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;
-      s.phase = 'arrive'; s.coins = 4321; c.saveCheckpoint();
+      s.phase = 'home'; s.coins = 4321; c.saveCheckpoint();
       const d = c.loadCheckpoint(); if (!d) return { ok: false, info: 'nincs mentés' };
       s.coins = 1; s.hp = 1;
       c.continueGame();
       const btn = getComputedStyle(document.getElementById('btn-continue')).display !== 'none';
-      return { ok: s.running && s.phase === 'arrive' && s.wave === d.wave && s.gate === d.gate && s.coins === 4321 && s.hp === s.maxHp && btn && s.unlockedWeapons.length === d.unlockedWeapons.length,
+      return { ok: s.running && s.phase === 'home' && c.homeScreen() && d.v === 2 && s.coins === 4321 && s.hp === s.maxHp && btn && s.unlockedWeapons.length === d.unlockedWeapons.length,
         info: `nap ${d.wave}, kapu ${d.gate}, kredit ${s.coins}, hp ${s.hp}/${s.maxHp}, menü-csempe ${btn}` };
     });
     return r;

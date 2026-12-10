@@ -242,7 +242,7 @@ A tulajdonos kérése: „a haladás alapú előremenetellel hogyan lehet a ját
 
 | Lépés | Verzió | Tartalom | Tesztelhető, ha |
 |---|---|---|---|
-| **M1** | v29.0 | méter-kijelző, kétirányú képernyőváltás, `zoneLevel`, a KAPU-képernyő (roncs + átszínezett óriási kapu), visszaút üldözéssel, a kapu becsukása mögötted | kimész 200 m-re, visszafutsz, a kapu becsukódik az üldözők előtt |
+| **M1** ✅ kész | v29.0 | méter-kijelző, kétirányú képernyőváltás, `zoneLevel`, a KAPU-képernyő (roncs + átszínezett óriási kapu), visszaút üldözéssel, a kapu becsukása mögötted | kimész 200 m-re, visszafutsz, a kapu becsukódik az üldözők előtt |
 | **M2** | v29.1 | menedék-képernyő (előtér, létra, csarnok, sötétség), belépés/kilépés, ostrom-szimuláció és kapu-monitor, áttörés | bemész, a kapu HP-ja fogy, kilépéskor annyi szörny vár, amennyit a szimuláció mond |
 | **M3** | v29.2 | hús-pickup, hátizsák (PÁNCÉL modul), aggregátor (kézi indítás, cella), húsgenerátor (kézi töltés), étel, víz, éhség/szomj mérők, alvás + nap | húst hozol, betöltöd, ételt eszel, a mérők működnek |
 | **M4** | v29.3 | BERENDEZÉS katalógus, fix bútorhelyek, fegyverállvány, munkapad, víztartály, polc, gyógyszekrény, tárolóláda, sérülés áttörésnél | bútort veszel, lerakod, működik |

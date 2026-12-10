@@ -2188,7 +2188,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v28.6';
+      const GAME_VERSION = 'v29.0';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -4507,11 +4507,6 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function setPhase(p) { if (p !== 'advance') state.adv = null; state.phase = p; state.phaseT = state.time; if (!PH_DECK[p] || state.gate > 0) exitBuild(); syncSealBtn(); }
       function dayCleared() {
         if (state.exp || !onDefend()) return; // v29: kint nincs napvége
-        if (state.gate > 1) { // v28.6 (tulajdonosi kérés): nincs napjelölés, nincs megállás – sima haladás
-          state.surgeQueue.length = 0; state.dayMod = null;
-          for (const e of state.enemies) if (e.hp > 0 && !e.isBoss) e.adv = true; // a maradékot az úton kell levágni
-          setPhase('advance'); return;
-        }
         setPhase('clear'); state.surgeQueue.length = 0; exitBuild(); state.dayMod = null;
         showWaveBanner(` TISZTÍTSD MEG A FOLYOSÓT`);
       }
@@ -5484,7 +5479,6 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const p = state.phase; if (!p || p === 'defend') { syncSealBtn(); return; }
         const t = state.time - state.phaseT;
         if (p === 'advance') { if (!state.adv) advStart(); advUpdate(dt); }
-        if (p === 'arrive' && !gateOn() && state.gate > 1 && t > 0.15) { setPhase('defend'); startWave(state.wave + 1); syncSealBtn(); return; } // v28.5: kapu nélkül folyamatosan indul a következő nap
         if (p === 'clear') {
           let alive = 0;
           for (const e of state.enemies) if (e.hp > 0) { alive++; if (t > 20 && !e.isBoss && !e.onDeck && !(e.climb > 0)) e.flee = true; }
@@ -9880,7 +9874,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         { t: 'BOLT', p: 'Minden ölés kreditet ér. A BOLT-ban fegyvert, lőszert, páncélt, tornyot és csapdát veszel.', d: 'Minden ölés kreditet ér. A BOLT-ban fegyvert, lőszert, páncélt, tornyot és csapdát veszel.', tgt: '#btn-open-shop', time: 6 },
         { t: 'TARTSD A RONCSOT!', p: 'Ha a roncs elesik, felmásznak hozzád. Túléld a napot – utána indul az út a kapukon át. Sok szerencsét, Voss.', d: 'Ha a roncs elesik, felmásznak hozzád. Túléld a napot – utána indul az út a kapukon át. Sok szerencsét, Voss.', tgt: null, time: 5 }
       ];
-      const TUT_GATE = { t: 'A KAPU', p: 'Állj a kapu elé, és húzd a CSÚSZKÁT: ahol elengeded, ott marad. Nyitva átjönnek a szörnyek; a záródó szárnyak összezúzzák, aki a résben ragad. A nyitással indul a következő nap.', d: 'Állj a kapu elé, és húzd a CSÚSZKÁT (vagy , . / L): ahol elengeded, ott marad. A záródó szárnyak összezúzzák, aki a résben ragad. A nyitással indul a következő nap.', tgt: '#gate-slider', time: 9 };
+      const TUT_GATE = { t: 'A MENEDÉK KAPUJA', p: 'Állj a kapu elé, és húzd a CSÚSZKÁT: ahol elengeded, ott marad. Nyitva átjönnek a szörnyek; a záródó szárnyak összezúzzák, aki a résben ragad. Nyisd ki, és indulj jobbra – a méter mutatja, milyen messze jársz. Hazafelé üldöznek: zárd be magad mögött!', d: 'Állj a kapu elé, és húzd a CSÚSZKÁT (vagy , . / L): ahol elengeded, ott marad. A záródó szárnyak összezúzzák, aki a résben ragad. Nyisd ki, és indulj jobbra; hazafelé zárd be magad mögött!', tgt: '#gate-slider', time: 9 };
       function tutSeen(k) { try { return !!localStorage.getItem(k); } catch (_) { return true; } }
       function tutMark(k) { try { localStorage.setItem(k, '1'); } catch (_) {} }
       function tutBox() {
@@ -9915,7 +9909,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (T && T.gate) tutMark(TUT_GATE_KEY); else tutMark(TUT_KEY);
       }
       function tutUpdate(dt) {
-        if (!state.tut && state.running && !state.gameOver && state.phase === 'arrive' && gateOn() && !tutSeen(TUT_GATE_KEY) && !/[?&]notut\b/.test(location.search)) { state.tut = { gate: true, t: 0 }; tutShow(); }
+        if (!state.tut && state.running && !state.gameOver && (state.phase === 'arrive' || state.phase === 'home') && gateOn() && !tutSeen(TUT_GATE_KEY) && !/[?&]notut\b/.test(location.search)) { state.tut = { gate: true, t: 0 }; tutShow(); }
         const T = state.tut; if (!T) return;
         if (!state.running || state.gameOver || state.devouring) { const el = document.getElementById('tut-box'); if (el) el.classList.remove('on'); if (state.gameOver) state.tut = null; return; }
         if (state.paused) return;
