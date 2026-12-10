@@ -616,6 +616,18 @@ async function run(browser, prof) {
     await S(() => { const c = window.__c1k, s = c.state; s.res.gen.on = false; s.shelLit = false; s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; });
     return { ok: r.smoke > 3 && r.grind > 0.5 && r.shots === 0, info: JSON.stringify(r) };
   });
+  await step('trófeaterem (v29.6): a csarnokból ajtó a terembe, fejek a falon, elit a polcon, vissza', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; if (!c.inShelter()) { c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); } });
+    await sleep(1300);
+    const r = await S(() => { const c = window.__c1k, s = c.state, o = {};
+      s.tro.heads = Object.assign({ 1: 440, rot: 3000 }, s.tro.heads); s.tro.elites = Object.assign({ swarmer: { m: 360, el: 'armor' } }, s.tro.elites);
+      s.player.x = c.shelterSpotX('trophy'); const a = c.shelterAction(); o.spot = !!a && a.k === 'trophy' && a.ok; c.doShelterAction(); o.room = s.shelRoom === 'trophy';
+      s.player.x = s.width * 0.4; o.n = c.trophyPlaques().length; return o; });
+    await sleep(1200); await shot('trofeaterem_v296');
+    const b = await S(() => { const c = window.__c1k, s = c.state; s.player.x = c.shelterSpotX('back'); c.doShelterAction(); const back = !s.shelRoom;
+      s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; return back; });
+    return { ok: r.spot && r.room && r.n === 8 && b, info: JSON.stringify(r) + ' vissza: ' + b };
+  });
   await step('folyamatos haladás (v29.5): jobbra tartva a világ görög, a katona a sávban marad (HD + LOW)', async () => {
     await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
       c.__sk = setInterval(() => { for (const e of s.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); s.keys.add('KeyD'); });

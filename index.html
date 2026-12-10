@@ -2216,7 +2216,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.5.1';
+      const GAME_VERSION = 'v29.6';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -4482,7 +4482,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.decals = [];
         state.gibs = [];
         state.corpses = [];
-        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0, b: 0 }; state.res = resDefaults(); state.shelLit = false; state.actBtnHeld = false; state.sleep = null; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots(); state.traps = []; state.unlockedTraps = new Set(); state.buildMode = null; state.timeScale = 1; state.lastTrap = null; state.bossIntroT = null;
+        state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0, b: 0 }; state.res = resDefaults(); state.tro = troDefaults(); state.shelRoom = null; state.nestWarn = null; state.shelLit = false; state.actBtnHeld = false; state.sleep = null; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots(); state.traps = []; state.unlockedTraps = new Set(); state.buildMode = null; state.timeScale = 1; state.lastTrap = null; state.bossIntroT = null;
         state.exp = null; state.phase = 'defend'; state.phaseT = 0; state.gate = 0; state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.rampA = null; state.flipT = -1; state.restT = 0; state.biome = 0; state.biomeCyc = 0; syncSealBtn();
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
@@ -5273,6 +5273,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           barricadeLevel: state.barricadeLevel, barricadeMaxHp: state.barricadeMaxHp, coolingLevel: state.coolingLevel, magnetLevel: state.magnetLevel, droneLevel: state.droneLevel | 0,
           gateHp: state.exp ? state.barricadeHp : undefined, gateBroken: state.exp ? !!state.doorBroken : undefined, siege: state.exp && state.siege ? { n: state.siege.n | 0, z: state.siege.z | 0 } : undefined, // v29.1.1
           res: state.res ? JSON.parse(JSON.stringify(state.res)) : undefined, // v29.2: hús, mérők, gépek, nap
+          tro: state.tro ? JSON.parse(JSON.stringify(state.tro)) : undefined, // v29.6: trófeák
           ammo: state.ammo || {}, flareN: state.flareN | 0, slots: state.slots, unlockedTraps: [...(state.unlockedTraps || [])], seen: [...(state.seen || [])] };
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (err) { Dbg.report('E400', err && err.message); }
         syncContinue();
@@ -5287,7 +5288,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.unlockedWeapons = Array.isArray(d.unlockedWeapons) && d.unlockedWeapons.length ? d.unlockedWeapons : ['pipe_shotgun'];
         if (!state.unlockedWeapons.includes(state.currentWeaponId)) state.currentWeaponId = state.unlockedWeapons[0];
         state.armorTier = clamp(state.armorTier | 0, 0, ARMOR_TIERS.length - 1);
-        state.wUp = d.wUp || {}; state.aUp = Object.assign({ p: 0, s: 0, r: 0, m: 0, b: 0 }, d.aUp || {}); state.res = resFrom(d.res); // v29.2
+        state.wUp = d.wUp || {}; state.aUp = Object.assign({ p: 0, s: 0, r: 0, m: 0, b: 0 }, d.aUp || {}); state.res = resFrom(d.res); state.tro = troFrom(d.tro); // v29.2, v29.6
         if (Array.isArray(d.slots) && d.slots.length === 4) state.slots = d.slots;
         state.unlockedTraps = new Set(d.unlockedTraps || []); state.seen = new Set(d.seen || []);
         state.biome = d.biome | 0; state.biomeCyc = d.biomeCyc | 0;
@@ -5398,6 +5399,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
             for (let k = 0; k < n; k++) { const e = spawnEnemy(pickEnemyTypeForWave()); e.adv = true; e.x = w + 30 + k * 60; }
           }
           if (isBeacon(X.i)) { state.adv.beacon = beaconAt(); state.adv.beacon.on = X.beacon >= X.i; }
+          nestWarnCheck(); // v29.6
         } else {
           if (state.phase !== 'retreat') showWaveBanner('◀ VISSZA A MENEDÉKBE');
           setPhase('retreat'); pl.x = w - 46;
@@ -5474,6 +5476,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           for (let k = 0; k < n; k++) { const e = spawnEnemy(pickEnemyTypeForWave()); e.x = w + 30 + k * 40; e.frenzy = 4; }
         }
         if (bch) { state.bgFade = 0.5; const BB = curBiome(); showWaveBanner(` ÚJ SZINT: ${BB.name}${state.biomeCyc ? ' // ROMLÁS ' + state.biomeCyc : ''}`); }
+        if (dir > 0) nestWarnCheck(); // v29.6
       }
       // ===================== v29.1: MENEDÉK (belső) =====================
       // A KAPU-képernyőn a roncs zsilipjén át (zárt kapunál) létra fel, a padló csapóajtaján át a csarnokba – a tulajdonos képe
@@ -5516,7 +5519,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (!state.exp) return false;
         const G = gateGeom(), out = state.enemies.filter(e => e.hp > 0 && e.x > G.x1).length; // a kapu előtt várók viszik tovább az ostromot
         state.siege = { t: 0, n: out, acc: 0, kAcc: 0, z: zoneLevel(state.exp.best * EXP_M), thudT: 2 };
-        newScreen(); setPhase('shelter'); state.shel = { cl: SHEL_CLIMB, dir: 1 }; // feljön a csapóajtón
+        newScreen(); setPhase('shelter'); state.shelRoom = null; state.shel = { cl: SHEL_CLIMB, dir: 1 }; // feljön a csapóajtón
         const g = shelterGeom(); state.player.x = g.trapX; state.player.y = shelterHeroY();
         showWaveBanner(' MENEDÉK // SÖTÉT. AZ AGGREGÁTOR HALLGAT.');
         AudioEngine.playTone(180, 90, 0.06, 'square', 0.04); return true;
@@ -5524,7 +5527,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function fgLayersOn(hd) { return !!hd && !inShelter(); } // a folyosó előtér-rétegei (por, víz, dekor)
       function exitShelter() {
         if (!inShelter()) return false;
-        const S = state.siege; newScreen(); state.shel = null; state.siege = null; state.sleep = null; setPhase('home');
+        const S = state.siege; newScreen(); state.shel = null; state.shelRoom = null; state.siege = null; state.sleep = null; setPhase('home');
         if (state.res) { state.res.gen.on = false; state.res.gen.crank = 0; } state.shelLit = false; // v29.2: kilépéskor az aggregátor leáll
         state.player.x = getBarricadeX() + 60; state.player.y = heroFloorY();
         if (S) { const G = gateGeom(), n = Math.min(S.n, siegeCap(S.z)); // a szimuláció szerint ennyien várnak kint
@@ -5544,6 +5547,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
       function drawShelter(w, h) {
         ctx.fillStyle = '#050405'; ctx.fillRect(-20, -20, w + 40, h + 40);
+        if (state.shelRoom === 'trophy') { drawTrophyRoom(w, h); drawShelterSpots(); return; } // v29.6
         const R = shelterRect(), sc = hdMode ? HD.scale : 1 / PX, img = HD.ready && HD.scaled('bg', shelterBg(), 'main', 0, R.h * sc);
         if (img) ctx.drawImage(img, R.x, R.y, R.w, R.h);
         else drawShelterCode(w, h, R);
@@ -5555,6 +5559,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         }
         drawShelterMachines(R, img); // v29.4
         drawFurniture(R); // v29.3
+        drawTrophyHatch(); // v29.6
         drawShelterSpots(); // v29.2
       }
       // ---- v29.4: a gépek élnek – a húsdaráló forog és darál, az aggregátor remeg és füstöl (a tulajdonos képének kivágásai + kódos effektek) ----
@@ -5639,9 +5644,9 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function addMeat(kg) { const R = state.res; if (!R) return 0; const a = Math.max(0, Math.min(kg, packCap() - R.meat)); R.meat += a; return a; }
       function meatDrop(e) { // a megölt szörnyből hús esik (kiruccanáson)
         if (!state.exp || inShelter()) return;
-        if (e.isBoss) { spawnPickup(e.x - 20, e.y - 10, 'meat', 12); return; }
+        if (e.isBoss) { spawnPickup(e.x - 20, e.y - 10, 'meat', Math.round(12 * troMeatMult(e.typeKey))); return; }
         if (Math.random() >= 0.3) return;
-        spawnPickup(e.x, e.y - 6, 'meat', Math.max(1, Math.round(Math.max(1, Math.round((e.radius || 12) / 9)) * (1 + 0.15 * (zoneLevel() - 1)))));
+        spawnPickup(e.x, e.y - 6, 'meat', Math.max(1, Math.round(Math.max(1, Math.round((e.radius || 12) / 9)) * (1 + 0.15 * (zoneLevel() - 1)) * troMeatMult(e.typeKey)))); // v29.6: elit-trófea +5%
       }
       const FOOD_T = 720, WATER_T = 600; // ennyi s alatt fogy el kint
       function needsTick(dt) {
@@ -5776,6 +5781,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
       const SHEL_INSIDE_MAX = 12;
       function shelterIntruder(k) { // a csarnok jobb szélén tör be
+        if (state.shelRoom) exitTrophy(true); // v29.6: betörésnél vissza a csarnokba
         const e = spawnEnemy(pickEnemyTypeForWave()); e.x = state.width + 30 + (k | 0) * 50; e.frenzy = 3; e.y = clampEnemyY(e, e.y); return e;
       }
       function siegeArrive() { // átszakadt kapunál az érkező nem a kapu előtt vár, hanem bejön
@@ -5811,13 +5817,14 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
       // ---- v29.2: a menedék gépei (fix pontok a tulajdonos képén, a kép szélességének arányában) ----
       const SHEL_SPOTS = [
-        { k: 'load', f: 0.12, n: 'HÚSGENERÁTOR' }, { k: 'gen', f: 0.56, n: 'DÍZEL AGGREGÁTOR' }, { k: 'exit', f: SHEL_IMG.trap, n: 'CSAPÓAJTÓ' },
+        { k: 'trophy', f: 0.06, n: 'TRÓFEATEREM' }, { k: 'load', f: 0.12, n: 'HÚSGENERÁTOR' }, { k: 'gen', f: 0.56, n: 'DÍZEL AGGREGÁTOR' }, { k: 'exit', f: SHEL_IMG.trap, n: 'CSAPÓAJTÓ' },
         { k: 'drink', f: 0.745, n: 'VÍZ' }, { k: 'bench', f: 0.795, n: 'MUNKAPAD' }, { k: 'sleep', f: 0.865, n: 'PRICCS' }, { k: 'eat', f: 0.93, n: 'KÉSZLET' }
       ];
       const MG_CAP = 30, MG_KG = 3, MG_T = 12, GEN_FUEL_T = 150;
-      function shelterSpotX(k) { const R = shelterRect(), sp = SHEL_SPOTS.find(o => o.k === k); return sp ? R.x + R.w * sp.f : null; }
+      function shelterSpotX(k) { if (k === 'back') return trophyGeom().backX; const R = shelterRect(), sp = SHEL_SPOTS.find(o => o.k === k); return sp ? R.x + R.w * sp.f : null; }
       function shelterSpot() {
         if (!inShelter() || !state.shel || state.shel.cl > 0 || state.sleep) return null;
+        if (state.shelRoom === 'trophy') { const x = trophyGeom().backX; return Math.abs(state.player.x - x) < 39 ? { k: 'back', x, n: 'A CSARNOKBA' } : null; } // v29.6: a teremben csak a kijárat
         let best = null, bd = 39; for (const sp of SHEL_SPOTS) { const x = shelterSpotX(sp.k), d = Math.abs(state.player.x - x); if (d < bd) { bd = d; best = { k: sp.k, x, n: sp.n }; } }
         return best;
       }
@@ -5833,10 +5840,14 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (k === 'eat') return R.meals >= 1 ? A(`EVÉS (${R.meals} adag)`, 'ESZIK') : A('EVÉS', 'ESZIK', false, 'NINCS ÉTEL');
         if (k === 'sleep') return state.doorBroken ? A('ALVÁS', 'ALSZIK', false, 'A KAPU ÁTSZAKADT') : state.enemies.some(e => e.hp > 0) ? A('ALVÁS', 'ALSZIK', false, 'SZÖRNY VAN BENT') : A(`ALVÁS → ${R.day + 1}. NAP`, 'ALSZIK');
         if (k === 'bench') return A('BERENDEZÉS', 'PAD');
+        if (k === 'trophy') return state.enemies.some(e => e.hp > 0) ? A('TRÓFEATEREM', 'BE', false, 'SZÖRNY VAN BENT') : A('TRÓFEATEREM', 'BE'); // v29.6
+        if (k === 'back') return A('VISSZA A CSARNOKBA', 'KI');
         return null;
       }
       function doSpot(k) {
         if (k === 'bench') { openFurn(); return true; }
+        if (k === 'trophy') return enterTrophy(); // v29.6
+        if (k === 'back') return exitTrophy(false);
         if (k === 'load') { state.holdT = 0.38; return mgLoad(1) > 0; }
         if (k === 'gen') return genCrank();
         if (k === 'sleep') return sleepStart();
@@ -5899,11 +5910,184 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const fl = laneFootY(), t = state.time, pulse = 0.5 + 0.5 * Math.sin(t * 5);
         ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * pulse; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.ellipse(sp.x, fl + 2, 30, 7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
-        const st = sp.k === 'load' ? `${R.mg.meat}/${MG_CAP} kg${R.gen.on ? '' : ' • NINCS ÁRAM'}` : sp.k === 'gen' ? `${R.gen.on ? 'JÁR' : 'ÁLL'} • ${R.fuel} CELLA` : sp.k === 'drink' ? `${R.wat}/${watCap()} l` : sp.k === 'eat' ? `${R.meals}/${mealsCap()} ADAG` : sp.k === 'bench' ? 'KATALÓGUS' : '';
+        const st = sp.k === 'load' ? `${R.mg.meat}/${MG_CAP} kg${R.gen.on ? '' : ' • NINCS ÁRAM'}` : sp.k === 'gen' ? `${R.gen.on ? 'JÁR' : 'ÁLL'} • ${R.fuel} CELLA` : sp.k === 'drink' ? `${R.wat}/${watCap()} l` : sp.k === 'eat' ? `${R.meals}/${mealsCap()} ADAG` : sp.k === 'trophy' ? `${troCount()} / 8 FEJ` : sp.k === 'back' ? '' : sp.k === 'bench' ? 'KATALÓGUS' : '';
         ctx.font = '700 14px "HollowMary Text", sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
         const tx = sp.n + (st ? '  •  ' + st : ''), tw = ctx.measureText(tx).width, cx = Math.max(tw / 2 + 10, Math.min(state.width - tw / 2 - 10, sp.x)); // a képernyőn belül marad
         ctx.fillStyle = '#fde68a'; ctx.fillText(tx, cx, fl - 150);
         ctx.restore();
+      }
+      // ===================== v29.6: TRÓFEATEREM (M5) =====================
+      // A csarnok bal végén egy ajtó: mögötte a megölt Leviathan-változatok feje (elölnézet, kóddal rajzolva) és az első elitek koponyái.
+      // Minden trófea kis passzív bónuszt ad. state.tro = { heads: { 0..6 | rot: méter }, elites: { típus: { m, el } } }.
+      const TRO_KEYS = [0, 1, 2, 3, 4, 5, 6, 'rot'];
+      function troDefaults() { return { heads: {}, elites: {} }; }
+      function troFrom(o) { // mentésből: csak ismert kulcsok, véges méterek
+        const t = troDefaults(); if (!o || typeof o !== 'object') return t;
+        if (o.heads && typeof o.heads === 'object') for (const k of TRO_KEYS) if (o.heads[k] != null && Number.isFinite(+o.heads[k])) t.heads[k] = +o.heads[k];
+        if (o.elites && typeof o.elites === 'object') for (const k of Object.keys(o.elites)) {
+          const v = o.elites[k]; if (!ENEMY_TYPES[k] || !v || !Number.isFinite(+v.m)) continue;
+          t.elites[k] = { m: +v.m, el: ELITES[v.el] ? v.el : 'armor' };
+        }
+        return t;
+      }
+      function troCount() { return state.tro ? Object.keys(state.tro.heads).length : 0; }
+      function troHead(e) { // a Leviathan feje: változatonként az első elejtés métere marad
+        if (!state.exp || !e || !e.isBoss || !state.tro) return false;
+        const H = state.tro.heads, m = expMeters(); let k = BOSS_VARS.indexOf(e.bvar); if (k < 0) k = state.biome | 0;
+        const rot = (state.biomeCyc | 0) > 0 || /^ROMLOTT/.test(e.name || '');
+        let nw = false; if (H[k] == null) { H[k] = m; nw = true; } if (rot && H.rot == null) { H.rot = m; nw = true; }
+        if (nw) addFloatingText(e.x, e.y - (e.hh || 60) - 30, 'TRÓFEA: A FEJ A FALRA KERÜL', '#fde68a', 2.2, 15);
+        return nw;
+      }
+      function troElite(e) { // típusonként az első elit koponyája a polcra
+        if (!state.exp || !e || !e.elite || e.isBoss || !state.tro || !e.typeKey) return false;
+        const E = state.tro.elites; if (E[e.typeKey]) return false;
+        E[e.typeKey] = { m: expMeters(), el: e.elite };
+        addFloatingText(e.x, e.y - (e.hh || 30) - 30, 'ELIT-TRÓFEA A POLCRA', '#fde68a', 1.6, 13); return true;
+      }
+      function troDmgMult(en) { // a saját szint fejével +3%, az alap fejjel mindenhol +2%, a romlottal bossok ellen +2%
+        const H = state.tro && state.tro.heads; if (!H) return 1;
+        let m = 1; if (H[state.biome | 0] != null) m += 0.03; if (H[0] != null) m += 0.02; if (en && en.isBoss && H.rot != null) m += 0.02;
+        return m;
+      }
+      function troMeatMult(type) { return state.tro && state.tro.elites && state.tro.elites[type] ? 1.05 : 1; }
+      function nestWarnCheck() { // a következő szakasz élő fészek: az út előre szól
+        const X = state.exp; if (!X) return false; const n = X.i + 1;
+        if (!isNest(n) || X.nests.includes(n)) return false;
+        state.nestWarn = { i: n, t: state.time }; state.fear = Math.min(100, (state.fear || 0) + 8);
+        showWaveBanner(' ÉRZED A SZAGÁT… // FÉSZEK ELŐTTED'); AudioEngine.playTone(55, 40, 1.2, 'sawtooth', 0.05); return true;
+      }
+      function trophyGeom() { return { backX: shelterGeom().x0 + 34 }; }
+      function trophyFs() { return Math.max(12, Math.min(15, state.height * 0.021)); }
+      function trophyPlaques() { // a falon: alacsony képernyőn 1 × 8, egyébként 2 × 4 tábla – a felső sáv, a kapu-monitor és a polc között
+        const w = state.width, h = state.height, fs = trophyFs(), ph = fs * 2 + 8;
+        const top = Math.max(52, h * 0.09), x0 = Math.max(w * 0.18, 160), x1 = w - Math.max(200, w * 0.16), room = laneFootY() - 70 - top;
+        const sz = r => Math.min((x1 - x0) / (8 / r) / 2.4, (room / r - ph - 8) / 2.5), rows = sz(2) > sz(1) ? 2 : 1, cols = 8 / rows, cw = (x1 - x0) / cols; // amelyik nagyobb fejet ad
+        const s = Math.max(14, sz(rows)), row = s * 2.5 + ph + 8;
+        return TRO_KEYS.map((k, i) => ({ k, x: x0 + cw * (i % cols + 0.5), y: top + s * 1.25 + Math.floor(i / cols) * row, s, cw, fs, ph }));
+      }
+      function roomShot() { flipShot(); clearDecals(); state.corpses.length = 0; state.gibs.length = 0; state.particles.length = 0; state.casings.length = 0; }
+      function enterTrophy() {
+        if (!inShelter() || state.shelRoom) return false;
+        roomShot(); state.shelRoom = 'trophy'; state.player.x = trophyGeom().backX + 50; state.player.y = shelterGeom().hallY;
+        showWaveBanner(` TRÓFEATEREM // ${troCount()} / 8 FEJ`); AudioEngine.playTone(140, 70, 0.08, 'square', 0.04); return true;
+      }
+      function exitTrophy(forced) {
+        if (!state.shelRoom) return false;
+        roomShot(); state.shelRoom = null; state.player.x = shelterSpotX('trophy') + 30; state.player.y = shelterGeom().hallY;
+        if (forced) addFloatingText(state.player.x, state.player.y - 70, 'BETÖRTEK! VISSZA A CSARNOKBA', '#fca5a5', 1.6, 14);
+        else AudioEngine.playTone(140, 70, 0.08, 'square', 0.04);
+        return true;
+      }
+      function mixHex(a, b, t) {
+        const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = p(a), B = p(b);
+        return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+      }
+      function drawBossHead(x, y, s, col, rot) { // a Leviathan feje elölről: koponyakupola, izzó szemüreg, agyarak, csápszakáll
+        const c = ctx, ink = '#0d0807', tint = col || '#8a9256';
+        const bone = rot ? '#6a2a3c' : mixHex('#d9cfae', tint, 0.3), boneD = rot ? '#2a0c16' : mixHex('#5d5638', tint, 0.25);
+        c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+        for (let i = 0; i < 5; i++) { // csápszakáll
+          const tx = x + (i - 2) * s * 0.2, sw = Math.sin(state.time * 1.3 + i * 1.7) * s * 0.08, ey = y + s * (1.1 + (i % 2) * 0.14);
+          const path = () => { c.beginPath(); c.moveTo(tx, y + s * 0.45); c.quadraticCurveTo(tx + sw * 2, y + s * 0.85, tx + sw * 0.5 + (i - 2) * s * 0.07, ey); };
+          c.strokeStyle = ink; c.lineWidth = s * 0.17; path(); c.stroke();
+          c.strokeStyle = rot ? '#4a1428' : mixHex('#4b5320', tint, 0.25); c.lineWidth = s * 0.1; path(); c.stroke();
+        }
+        c.lineWidth = Math.max(2, s * 0.06); c.strokeStyle = ink;
+        for (const d of [-1, 1]) { // szarvak
+          c.fillStyle = boneD; c.beginPath(); c.moveTo(x + d * s * 0.5, y - s * 0.5);
+          c.quadraticCurveTo(x + d * s * 1.05, y - s * 0.72, x + d * s * 0.95, y - s * 1.12); c.quadraticCurveTo(x + d * s * 0.78, y - s * 0.76, x + d * s * 0.28, y - s * 0.64);
+          c.closePath(); c.fill(); c.stroke();
+        }
+        c.fillStyle = boneD; c.beginPath(); c.moveTo(x - s * 0.55, y + s * 0.1); c.lineTo(x + s * 0.55, y + s * 0.1); // állkapocs
+        c.lineTo(x + s * 0.38, y + s * 0.6); c.quadraticCurveTo(x, y + s * 0.74, x - s * 0.38, y + s * 0.6); c.closePath(); c.fill(); c.stroke();
+        const g = c.createRadialGradient(x - s * 0.25, y - s * 0.45, s * 0.08, x, y - s * 0.1, s * 0.95); g.addColorStop(0, bone); g.addColorStop(1, boneD);
+        c.fillStyle = g; c.beginPath(); c.ellipse(x, y - s * 0.15, s * 0.72, s * 0.62, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.strokeStyle = rot ? '#a855f7' : 'rgba(30,18,10,0.65)'; c.lineWidth = Math.max(1, s * 0.035); // repedések / romlott erek
+        c.beginPath(); c.moveTo(x, y - s * 0.76); c.lineTo(x + s * 0.08, y - s * 0.52); c.lineTo(x - s * 0.04, y - s * 0.36);
+        c.moveTo(x - s * 0.52, y - s * 0.4); c.lineTo(x - s * 0.3, y - s * 0.3); c.moveTo(x + s * 0.48, y - s * 0.5); c.lineTo(x + s * 0.3, y - s * 0.44); c.stroke();
+        c.fillStyle = '#120405'; c.beginPath(); c.ellipse(x, y + s * 0.3, s * 0.42, s * 0.14, 0, 0, Math.PI * 2); c.fill(); // száj
+        c.fillStyle = '#efe6cf';
+        for (let i = 0; i < 6; i++) { const fx = x - s * 0.33 + i * s * 0.132; c.beginPath(); c.moveTo(fx - s * 0.05, y + s * 0.19); c.lineTo(fx + s * 0.05, y + s * 0.19); c.lineTo(fx, y + s * (i % 2 ? 0.36 : 0.43)); c.closePath(); c.fill(); }
+        c.fillStyle = '#140807'; c.beginPath(); c.moveTo(x - s * 0.09, y + s * 0.03); c.lineTo(x + s * 0.09, y + s * 0.03); c.lineTo(x, y - s * 0.13); c.closePath(); c.fill(); // orrüreg
+        const ec = rot ? '#c084fc' : col || '#fde047';
+        for (const d of [-1, 1]) { // szemüreg + izzás
+          c.fillStyle = '#0a0304'; c.beginPath(); c.ellipse(x + d * s * 0.3, y - s * 0.18, s * 0.19, s * 0.13, d * 0.35, 0, Math.PI * 2); c.fill();
+          c.shadowColor = ec; c.shadowBlur = s * 0.5; c.fillStyle = ec; c.globalAlpha = 0.75 + 0.25 * Math.sin(state.time * 2 + d);
+          c.beginPath(); c.arc(x + d * s * 0.3, y - s * 0.17, s * 0.07, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1;
+        }
+        c.restore();
+      }
+      function drawEliteSkull(x, y, r, col) {
+        const c = ctx; c.save(); c.strokeStyle = '#0d0807'; c.lineWidth = Math.max(1.5, r * 0.16);
+        c.fillStyle = mixHex('#d6cdb0', col, 0.35); c.beginPath(); c.arc(x, y - r * 0.2, r, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.rect(x - r * 0.55, y + r * 0.45, r * 1.1, r * 0.55); c.fill(); c.stroke();
+        c.shadowColor = col; c.shadowBlur = r * 0.8; c.fillStyle = col;
+        for (const d of [-1, 1]) { c.beginPath(); c.arc(x + d * r * 0.38, y - r * 0.15, r * 0.22, 0, Math.PI * 2); c.fill(); }
+        c.restore();
+      }
+      function drawTrophyHatch() { // a csarnokban: a trófeaterem ajtaja a bal falon
+        const x = shelterSpotX('trophy'); if (x == null) return;
+        const c = ctx, fl = laneFootY(), hh = Math.max(70, state.height * 0.24), hw = Math.max(30, state.width * 0.036);
+        c.save(); c.fillStyle = '#16110e'; c.strokeStyle = '#050303'; c.lineWidth = 3;
+        c.fillRect(x - hw / 2, fl - hh, hw, hh); c.strokeRect(x - hw / 2, fl - hh, hw, hh);
+        c.fillStyle = '#2b211a'; c.fillRect(x - hw / 2 + 4, fl - hh + 12, hw - 8, hh - 16);
+        for (let k = 0; k < 4; k++) { c.fillStyle = k % 2 ? '#111' : '#d4a72c'; c.fillRect(x - hw / 2 + k * hw / 4, fl - hh, hw / 4, 8); }
+        c.strokeStyle = '#6b5a44'; c.lineWidth = 2; const vy = fl - hh * 0.5; c.beginPath(); c.arc(x, vy, hw * 0.24, 0, Math.PI * 2); c.stroke();
+        for (let k = 0; k < 3; k++) { const a = state.time * 0 + k * Math.PI / 3; c.beginPath(); c.moveTo(x - Math.cos(a) * hw * 0.24, vy - Math.sin(a) * hw * 0.24); c.lineTo(x + Math.cos(a) * hw * 0.24, vy + Math.sin(a) * hw * 0.24); c.stroke(); }
+        c.font = '700 12px "HollowMary Text", sans-serif'; const tx = 'TRÓFEATEREM', tw = c.measureText(tx).width, px = Math.max(4 + tw / 2 + 4, x);
+        c.fillStyle = '#7a5a26'; c.fillRect(px - tw / 2 - 4, fl - hh - 20, tw + 8, 16); c.fillStyle = '#1c1208'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tx, px, fl - hh - 12);
+        c.restore();
+      }
+      function drawTrophyRoom(w, h) {
+        const c = ctx, fl = laneFootY(), T = state.tro || troDefaults();
+        c.save();
+        const g = c.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, '#0d0a09'); g.addColorStop(1, '#1e1712'); c.fillStyle = g; c.fillRect(0, 0, w, fl);
+        const pw = w / 9; c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = 3;
+        for (let i = 1; i < 9; i++) { c.beginPath(); c.moveTo(i * pw, 0); c.lineTo(i * pw, fl); c.stroke(); }
+        c.fillStyle = 'rgba(140,110,80,0.35)';
+        for (let i = 0; i <= 9; i++) for (const fy of [0.08, 0.5, 0.92]) for (const d of [-7, 7]) { c.beginPath(); c.arc(i * pw + d, fl * fy, 2, 0, Math.PI * 2); c.fill(); }
+        for (let i = 0; i < 6; i++) { const rx = ((i * 197 + 61) % 1000) / 1000 * w, rw = 6 + (i % 3) * 5; const rg = c.createLinearGradient(0, 0, 0, fl); rg.addColorStop(0, 'rgba(110,48,20,0.0)'); rg.addColorStop(0.4, 'rgba(110,48,20,0.22)'); rg.addColorStop(1, 'rgba(110,48,20,0.0)'); c.fillStyle = rg; c.fillRect(rx, 0, rw, fl); }
+        c.fillStyle = '#0b0807'; c.fillRect(0, fl, w, h - fl); c.fillStyle = '#2a221c'; c.fillRect(0, fl, w, 4);
+        c.fillStyle = 'rgba(60,50,42,0.5)'; for (let x = 0; x < w; x += 14) c.fillRect(x, fl + 6, 2, h - fl);
+        const bx = trophyGeom().backX, dh = Math.max(80, h * 0.28), dw = 54; // vissza a csarnokba
+        c.fillStyle = '#1a1411'; c.strokeStyle = '#050303'; c.lineWidth = 3; c.fillRect(bx - dw / 2, fl - dh, dw, dh); c.strokeRect(bx - dw / 2, fl - dh, dw, dh);
+        for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#111' : '#d4a72c'; c.fillRect(bx - dw / 2 + k * dw / 6, fl - dh, dw / 6, 8); }
+        const fs = trophyFs(); c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = `700 ${fs}px "HollowMary Text", sans-serif`; c.fillStyle = '#c9a25a'; c.fillText('◀ CSARNOK', bx, fl - dh - 12);
+        for (const P of trophyPlaques()) { // táblák
+          const { x, y, s } = P, m = T.heads[P.k], has = m != null;
+          const pg = c.createLinearGradient(0, y - s * 1.25, 0, y + s * 1.25); pg.addColorStop(0, '#3a2a1c'); pg.addColorStop(1, '#1a120b');
+          c.fillStyle = pg; c.strokeStyle = '#080504'; c.lineWidth = 3; c.beginPath();
+          c.moveTo(x - s * 1.1, y - s * 1.0); c.lineTo(x - s * 0.7, y - s * 1.25); c.lineTo(x + s * 0.7, y - s * 1.25); c.lineTo(x + s * 1.1, y - s * 1.0);
+          c.lineTo(x + s * 1.1, y + s * 0.95); c.lineTo(x, y + s * 1.25); c.lineTo(x - s * 1.1, y + s * 0.95); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = '#8a6a3a'; for (const [dx, dy] of [[-0.85, -0.9], [0.85, -0.9], [-0.85, 0.8], [0.85, 0.8]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, 2.2, 0, Math.PI * 2); c.fill(); }
+          const V = P.k === 'rot' ? null : BOSS_VARS[P.k];
+          if (has) drawBossHead(x, y, s, V && V.col, P.k === 'rot');
+          else {
+            c.setLineDash([5, 5]); c.strokeStyle = 'rgba(214,200,160,0.25)'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - s * 0.1, s * 0.7, s * 0.65, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+            c.font = `700 ${Math.max(14, s * 0.7)}px "HollowMary", sans-serif`; c.fillStyle = 'rgba(214,200,160,0.35)'; c.fillText('?', x, y - s * 0.08);
+          }
+          const pwid = Math.min(P.cw * 0.88, s * 3.2), py = y + s * 1.25 + 3; // sárgaréz tábla: név + méter
+          const bg = c.createLinearGradient(0, py, 0, py + P.ph); bg.addColorStop(0, has ? '#c2964a' : '#4a3a24'); bg.addColorStop(1, has ? '#6e4f1d' : '#2a2016');
+          c.fillStyle = bg; c.fillRect(x - pwid / 2, py, pwid, P.ph); c.strokeStyle = '#140d06'; c.lineWidth = 1.5; c.strokeRect(x - pwid / 2, py, pwid, P.ph);
+          const nm = P.k === 'rot' ? 'ROMLOTT' : (V.n || 'LEVIATHAN');
+          c.font = `700 ${P.fs}px "HollowMary Text", sans-serif`; c.fillStyle = has ? '#1c1208' : 'rgba(214,200,160,0.45)';
+          c.fillText(has ? nm : '???', x, py + 4 + P.fs / 2, pwid - 6); c.fillText(has ? m + ' m' : '–', x, py + 4 + P.fs * 1.5, pwid - 6);
+        }
+        const PL = trophyPlaques(), last = PL[PL.length - 1], pb = last.y + last.s * 1.25 + 3 + last.ph, shY = pb + 0.35 * Math.max(0, fl - pb) + 14; // elit-polc
+        const sx0 = Math.max(w * 0.18, 160), sx1 = w - 20, ks = Object.keys(T.elites);
+        c.fillStyle = '#3a2a1c'; c.fillRect(sx0, shY, sx1 - sx0, 7); c.fillStyle = '#120c08'; c.fillRect(sx0, shY + 7, sx1 - sx0, 3);
+        for (const bxx of [sx0 + 16, sx1 - 16]) { c.fillStyle = '#2a1e14'; c.fillRect(bxx - 3, shY + 7, 6, 14); }
+        if (!ks.length) { c.font = `700 ${fs}px "HollowMary Text", sans-serif`; c.fillStyle = 'rgba(214,200,160,0.45)'; c.fillText('MÉG NINCS ELIT-TRÓFEA', (sx0 + sx1) / 2, shY + 22); }
+        else {
+          const sp = (sx1 - sx0) / Math.max(8, ks.length), r = Math.max(7, Math.min(14, sp * 0.3)); let near = null, nd = sp / 2;
+          ks.forEach((t, i) => { const x = sx0 + sp * (i + 0.5), E = T.elites[t]; drawEliteSkull(x, shY - r - 1, r, (ELITES[E.el] || ELITES.armor).col); const d = Math.abs(state.player.x - x); if (d < nd) { nd = d; near = { t, x, E }; } });
+          if (near) { const E = near.E, tx = `${(ENEMY_TYPES[near.t] && ENEMY_TYPES[near.t].name || near.t).toUpperCase()} • ${(ELITES[E.el] || ELITES.armor).n} • ${E.m} m`; c.font = `700 ${fs}px "HollowMary Text", sans-serif`; const tw = c.measureText(tx).width, px = state.player.x;
+            let lx = px + 30 + tw / 2; if (lx + tw / 2 > w - 6) lx = px - 30 - tw / 2; lx = Math.max(tw / 2 + 6, lx); // a hős mellett, nem mögötte
+            c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(lx - tw / 2 - 5, shY + 12, tw + 10, fs + 8); c.fillStyle = '#fde68a'; c.fillText(tx, lx, shY + 16 + fs / 2); }
+        }
+        c.restore();
       }
       function syncActBtn() {
         const b = document.getElementById('btn-act'); if (!b) return;
@@ -7577,6 +7761,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         if (enemy.elite === 'armor') amount *= 0.55; // v24
         if (state.dayMod === 'glass') amount *= 1.5;
         if (state.res && state.res.fullT > 0) amount *= 1.1; // v29.2: JÓLLAKOTT
+        amount *= troDmgMult(enemy); // v29.6: trófeák
         const dmg = Math.max(1, Math.round(amount));
         const overkill = dmg >= enemy.hp * 2.2 || dmg >= enemy.maxHp * 0.9;
         enemy.hp -= dmg;
@@ -7707,6 +7892,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           state.fear = 0;
           bossDeathFx(enemy); // v23.1: lassított, többszörös szétrobbanás
           if (state.exp && isNest(state.exp.i) && !state.exp.nests.includes(state.exp.i)) state.exp.nests.push(state.exp.i); // v29: a fészek kiürült
+          troHead(enemy); // v29.6: a fej a trófeaterem falára kerül
         }
 
         eliteDeath(enemy); // v24
@@ -8335,7 +8521,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
       function eliteDeath(e) {
         if (!e.elite) return;
-        stat('elites', 1);
+        stat('elites', 1); troElite(e); // v29.6
         if (e.elite === 'volatile') {
           explodeAt(e.x, e.y, 110, e.dmg * 2 + 25, { color: '#fb923c' }, e);
           if (Math.abs(state.player.x - e.x) < 90) { state.lastHitBy = e.name; damagePlayer(e.dmg * 1.2); }
@@ -10032,7 +10218,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
 
       function drawDarkness(w, h) {
-        const base = inShelter() ? (state.shelLit ? 0.22 : 0.55) : state.blackout > 0 ? 0.93
+        const base = inShelter() ? (state.shelRoom === 'trophy' ? 0.3 : state.shelLit ? 0.22 : 0.55) : state.blackout > 0 ? 0.93
           : (state.blackoutPre > 0 ? (Math.sin(state.time * 40) > 0 ? 0.86 : 0.45)
             : Math.min(state.dayMod === 'dark' ? 0.9 : 0.72, (hdMode ? 0.52 : 0.44) + state.wave * 0.012 + (state.dayMod === 'dark' ? 0.2 : 0))) * (hdMode && state.blackout <= 0 ? 0.97 : 1); // v20.2: mélyebb sötét, a fények viszik a képet
         // HD: fél eszközfelbontású fénytérkép; nagy terhelésnél (LOD) negyed felbontás
@@ -10056,7 +10242,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           lctx.drawImage(glowSprite, x - r, y - r, r * 2, r * 2);
           lctx.globalAlpha = 1;
         };
-        if (inShelter()) { // v29.1: a kép saját jelzőfényei (csapóajtó, daráló) halványan átütnek
+        if (inShelter() && state.shelRoom === 'trophy') { for (const P of trophyPlaques()) hole(P.x, P.y, P.s * 1.9, 0.5); } // v29.6: a fejek fölötti spotlámpák
+        else if (inShelter()) { // v29.1: a kép saját jelzőfényei (csapóajtó, daráló) halványan átütnek
           const R = shelterRect(), P = (fx, fy) => [R.x + R.w * fx, R.y + R.h * fy];
           for (const [fx, fy, r, a] of [[0.636, 0.84, 70, 0.55], [0.245, 0.31, 60, 0.4], [0.13, 0.45, 60, 0.3], [0.45, 0.07, 80, 0.35]]) { const [x, y] = P(fx, fy); hole(x, y, r, a); }
         }
@@ -12639,7 +12826,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, midXs, resizeCanvas, advUpdate, bgScrollX, phaseMove, scrollWorld, expScroll, expStage, roadScroll, GATE_HP_MULT, applyArmorStats, getArmorConfig, furnRepair, furnRepairCost, furnBreak, furnBuy, fuelMax, watCap, mealsCap, ownedWeapons, ammoRefillAllCost, rackRefillCost, medkitToCab, furnUseMed, openFurn, FURN_DEFS, shelterBg, fgLayersOn, shelterSpotX, shelterSpot, sleepStart, genCrank, mgLoad, shelTick, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, troDmgMult, troMeatMult, troHead, troElite, enterTrophy, exitTrophy, trophyGeom, trophyPlaques, drawBossHead, nestWarnCheck, midXs, resizeCanvas, advUpdate, bgScrollX, phaseMove, scrollWorld, expScroll, expStage, roadScroll, GATE_HP_MULT, applyArmorStats, getArmorConfig, furnRepair, furnRepairCost, furnBreak, furnBuy, fuelMax, watCap, mealsCap, ownedWeapons, ammoRefillAllCost, rackRefillCost, medkitToCab, furnUseMed, openFurn, FURN_DEFS, shelterBg, fgLayersOn, shelterSpotX, shelterSpot, sleepStart, genCrank, mgLoad, shelTick, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];

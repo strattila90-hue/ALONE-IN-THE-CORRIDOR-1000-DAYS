@@ -35,7 +35,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const rec = (name, ok, info = '') => results.push({ name, ok: !!ok, info: String(info) });
-const step = async (name, fn) => { try { const r = await fn(); rec(name, r.ok, r.info); } catch (e) { rec(name, false, 'kivétel: ' + e.message.split('\n')[0]); } };
+const step = async (name, fn) => { if (process.env.ONLY && !name.includes(process.env.ONLY)) return; try { const r = await fn(); rec(name, r.ok, r.info); } catch (e) { rec(name, false, 'kivétel: ' + e.message.split('\n')[0]); } };
 const S = f => page.evaluate(f);
 const shot = n => page.screenshot({ path: path.join(SHOT_DIR, `exp_${n}.png`) }).catch(() => {});
 
@@ -481,6 +481,40 @@ await step('végső ellenőrzés javításai (v29.5.1): átméretezés, rövid h
     o.lights = !!c.midXs; if (c.midXs) { const a = c.midXs(300)[0]; X.scr += 100; const b = c.midXs(300)[0]; X.scr -= 100; o.lights = Math.abs((a - b) - 100 * 0.35) < 1.5 || c.midXs(300).length > 1; }
     s.wave = 5; c.advStart(); s.player.x = s.width * 0.55; X.px = (X.i - 1) * s.width + 4; c.advUpdate(0.016); o.noInstantAmbush = !s.adv.ev.some(e => e.k === 'ambush' && e.done);
     clean(); return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
+await step('trófeaterem (v29.6): fejek, elit, bónusz, szoba, áttörés, mentés, fészek-figyelmeztetés', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean();
+    o.empty = !!s.tro && Object.keys(s.tro.heads).length === 0 && Object.keys(s.tro.elites).length === 0;
+    const kill = e => c.damageEnemy(e, 1e9, true, {});
+    s.exp.i = 7; s.biome = 2; s.biomeCyc = 0; kill(c.spawnEnemy('boss')); o.head2 = s.tro.heads[2] === 280;
+    s.exp.i = 12; kill(c.spawnEnemy('boss')); o.keepFirst = s.tro.heads[2] === 280;
+    s.exp.i = 75; s.biomeCyc = 1; kill(c.spawnEnemy('boss')); o.rot = s.tro.heads.rot === 3000 && s.tro.heads[2] === 280;
+    const X = s.exp; s.exp = null; const n0 = Object.keys(s.tro.heads).length; s.biome = 4; kill(c.spawnEnemy('boss')); s.exp = X; o.noExpNoHead = Object.keys(s.tro.heads).length === n0 && s.tro.heads[4] == null;
+    s.exp.i = 9; s.biomeCyc = 0; const el = c.spawnEnemy('swarmer'); el.elite = 'armor'; kill(el); o.elite = !!s.tro.elites.swarmer && s.tro.elites.swarmer.m === 360;
+    o.meat = Math.abs(c.troMeatMult('swarmer') - 1.05) < 1e-9 && c.troMeatMult('brute') === 1;
+    s.biome = 2; o.dmg2 = Math.abs(c.troDmgMult() - 1.03) < 1e-9; s.biome = 3; o.dmg3 = c.troDmgMult() === 1;
+    o.dmgBoss = Math.abs(c.troDmgMult({ isBoss: true }) - 1.02) < 1e-9;
+    clean(); s.exp.i = 0; s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; s.barricadeHp = s.barricadeMaxHp; c.doShelterAction(); await wait(1100);
+    for (let k = 0; k < 50 && s.shel && s.shel.cl > 0; k++) await wait(100); // a boss-halál lassítása után is felér
+    s.player.x = c.shelterSpotX('trophy'); let a = c.shelterAction(); o.spot = !!a && a.k === 'trophy' && a.ok;
+    c.doShelterAction(); o.inRoom = s.shelRoom === 'trophy';
+    s.player.x = c.shelterSpotX('back') + 10; a = c.shelterAction(); o.onlyBack = !!a && a.k === 'back';
+    s.player.x = c.shelterSpotX('load'); a = c.shelterAction(); o.noHallInRoom = !a || a.k === 'back';
+    s.player.x = c.shelterSpotX('back'); c.doShelterAction(); o.backHall = !s.shelRoom;
+    s.player.x = c.shelterSpotX('trophy'); c.doShelterAction(); o.again = s.shelRoom === 'trophy';
+    s.barricadeHp = 1; s.siege.n = 8; c.siegeTick(1); o.breachBack = !s.shelRoom && s.enemies.some(e => e.hp > 0);
+    s.player.x = c.shelterSpotX('trophy'); a = c.shelterAction(); o.roomBlocked = !!a && a.k === 'trophy' && a.ok === false;
+    s.siege.acc = -1e9; clean(); c.exitShelter(); s.doorBroken = false; s.door = 0; s.doorTarget = 0; s.barricadeHp = s.barricadeMaxHp; clean();
+    c.saveCheckpoint(); const d = JSON.parse(localStorage.getItem('c1k_save')); o.saved = d.tro && d.tro.heads[2] === 280 && d.tro.elites.swarmer.m === 360;
+    c.continueGame(); o.contKeeps = s.tro.heads[2] === 280 && s.tro.heads.rot === 3000;
+    delete d.tro; localStorage.setItem('c1k_save', JSON.stringify(d)); c.continueGame(); o.oldEmpty = !!s.tro && Object.keys(s.tro.heads).length === 0;
+    clean(); s.nestWarn = null; s.exp.i = 3; s.exp.far = 0; s.exp.nests = []; c.expStage(1); o.warn = !!s.nestWarn && s.exp.i === 4; clean();
+    s.nestWarn = null; s.exp.i = 3; s.exp.far = 0; s.exp.nests = [5]; c.expStage(1); o.noWarnKilled = !s.nestWarn; clean();
+    c.expGo(-1); clean(); return o; });
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });

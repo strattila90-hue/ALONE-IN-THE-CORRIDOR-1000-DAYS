@@ -246,7 +246,7 @@ A tulajdonos kérése: „a haladás alapú előremenetellel hogyan lehet a ját
 | **M2** ✅ kész | v29.1 | menedék-képernyő (előtér, létra, csarnok, sötétség), belépés/kilépés, ostrom-szimuláció és kapu-monitor, áttörés | bemész, a kapu HP-ja fogy, kilépéskor annyi szörny vár, amennyit a szimuláció mond |
 | **M3** ✅ kész | v29.2 | hús-pickup, hátizsák (PÁNCÉL modul), aggregátor (kézi indítás, cella), húsgenerátor (kézi töltés), étel, víz, éhség/szomj mérők, alvás + nap | húst hozol, betöltöd, ételt eszel, a mérők működnek |
 | **M4** ✅ kész | v29.3 | BERENDEZÉS katalógus, fix bútorhelyek, fegyverállvány, munkapad, víztartály, polc, gyógyszekrény, tárolóláda, sérülés áttörésnél | bútort veszel, lerakod, működik |
-| **M5** | v29.4 | trófeaterem, bossfejek szemből, elit-trófeák, passzív bónuszok, FÉSZEK-képernyők | megölt Leviathan feje a falon |
+| **M5** ✅ kész | v29.6 | trófeaterem, bossfejek szemből, elit-trófeák, passzív bónuszok, FÉSZEK-képernyők | megölt Leviathan feje a falon |
 | **M6** | v29.5 | jeladók + csillesín, felfedezések (naplók, tervrajzok, lezárt járatok), mérföldkövek, holttest-visszaszerzés | a 7. pont 1., 3–5. és 9. eleme működik |
 
 Minden lépés után: `CACHE_NAME` emelés, `GAME_VERSION` emelés, AGENTS.md bejegyzés, új smoke-lépés.
