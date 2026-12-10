@@ -420,6 +420,31 @@ await step('végső ellenőrzés javításai (v29.4.1): a BÁZIS fül a kapu 10�
     return { has10: /kapu: 10×/.test(txt), has5: /kapu: 5×/.test(txt) }; });
   return { ok: r.has10 && !r.has5, info: JSON.stringify(r) };
 });
+await step('folyamatos haladás (v29.5): görgetés, szakaszhatár, blokkolás', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.exp.i = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = null; s.phase = 'advance'; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
+    const w = s.width, X = s.exp; o.px0 = X.px === 0;
+    const mk = (x, adv) => { const e = c.spawnEnemy('swarmer'); e.x = x; e.speed = 0; e.adv = adv; return e; };
+    const e1 = mk(w * 0.9, false); const x1 = e1.x;
+    s.player.x = w * 0.5; const p0 = X.px;
+    for (let k = 0; k < 30; k++) c.phaseMove(1 / 60, 1, 300);
+    const moved = X.px - p0; o.band = s.player.x <= w * 0.55 + 2; o.scrolls = moved > 20; o.enemyShift = Math.abs((x1 - e1.x) - moved) < 2;
+    const blk = mk(w * 0.95, true); const pb = X.px; for (let k = 0; k < 30; k++) c.phaseMove(1 / 60, 1, 300); o.blocked = X.px === pb;
+    blk.hp = 0; s.enemies = s.enemies.filter(e => e.hp > 0);
+    e1.x = w * 0.7; const keep = e1; X.px = w - 5; c.phaseMove(1 / 60, 1, 600);
+    o.stage2 = X.i === 2 && s.phase === 'advance' && s.enemies.includes(keep) && s.enemies.some(e => e.adv && e.x > w);
+    for (const e of s.enemies) e.hp = 0; s.enemies = []; s.player.x = w * 0.3;
+    for (let k = 0; k < 120 && X.i === 2; k++) c.phaseMove(1 / 60, -1, 600);
+    o.back = X.i === 1 && s.phase === 'retreat' && s.enemies.some(e => e.frenzy > 0);
+    for (const e of s.enemies) e.hp = 0; s.enemies = [];
+    for (let k = 0; k < 400 && X.i > 0; k++) c.phaseMove(1 / 60, -1, 600);
+    o.home = X.i === 0 && s.phase === 'home';
+    for (const e of s.enemies) e.hp = 0;
+    return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
