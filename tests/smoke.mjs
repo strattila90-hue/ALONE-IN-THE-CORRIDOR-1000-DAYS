@@ -566,6 +566,16 @@ async function run(browser, prof) {
     const ok = adv0.ph === 'advance' && adv.n > 0 && adv.x <= adv.w - 149 && arr.ph === 'arrive' && btn && open.ph === 'defend' && open.w === a.w + 1 && open.g === a.g + 1 && open.door > 0.95 && shut.door < 0.01;
     return { ok, info: `út: ${adv.n} szörny, megállt ${Math.round(adv.x)}/${Math.round(adv.w)}, csúszka (kar nélkül) ${btn}, nap ${a.w}->${open.w}, kapu ${a.g}->${open.g}, nyitva ${open.door.toFixed(2)}, zárva ${shut.door.toFixed(2)}` };
   });
+  await step('kapu nélkül (v28.5): a 2. kaputól nincs kapu, csúszka, fal-HP; a következő nap magától indul', async () => {
+    const g0 = await S(() => { const s = window.__c1k.state; return { gate: s.gate, wave: s.wave, phase: s.phase, door: s.door, dt: s.doorTarget }; });
+    const a = await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.gate = Math.max(1, s.gate); s.phase = 'advance'; c.arriveAtGate(); return { g: s.gate, ph: s.phase, on: c.gateOn(), bl: c.doorBlocked() }; });
+    await sleep(2600);
+    const b = await S(() => { const c = window.__c1k, s = c.state, sl = document.getElementById('gate-slider'), hb = document.getElementById('hud-bar-txt').parentElement;
+      return { ph: s.phase, w: s.wave, slider: !!sl && getComputedStyle(sl).display !== 'none', hpBar: getComputedStyle(hb).display !== 'none', near: c.gateNear(), set: c.setGateTarget(1) }; });
+    await page.evaluate(g => { const s = window.__c1k.state; for (const e of s.enemies) e.hp = 0; s.gate = g.gate; s.wave = g.wave; s.phase = g.phase; s.door = g.door; s.doorTarget = g.dt; }, g0);
+    const ok = a.g === g0.gate + 1 && a.ph === 'arrive' && !a.on && !a.bl && b.ph === 'defend' && b.w === g0.wave + 1 && !b.slider && !b.hpBar && !b.near && !b.set;
+    return { ok, info: JSON.stringify({ a, b }) };
+  });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
       const c = window.__c1k, s = c.state, res = [];

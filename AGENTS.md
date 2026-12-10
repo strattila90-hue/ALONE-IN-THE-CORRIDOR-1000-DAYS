@@ -277,3 +277,8 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **`shadow_touch`** for `unshadow`: only grey patches touching the background are removed, so grey claws inside a black outline stay (stalker). Lurker: floor shadow removed with `unshadow`.
   - Spider region starts higher (walk2 top was clipped) and the sheet numerals are erased; boss spit specks erased on attack0; carrier egg dots erased; kraken divider-line remains erased; hound frame 3's hind foot no longer leaks into frame 4; hero t3 keeps its lamp (new erase + `keep='largest'`).
   - `test_build_all_covers_game` ignores the code-drawn chainsaw (26 drawn weapons).
+- v28.5 **one gate only** (owner request: "no gate needed, at most once at the start, then progress without a gate"; supersedes the per-day gate of v22):
+  - `gateOn()` = `state.gate === 1`: the gate (drawing, slider, L / `,` / `.`, door pinch/crush, closed-gate blocking, rest heal, 5× HP) exists only at the first gate (day 2). `state.gate` still counts the screens (save, story cards, gate number).
+  - From the 2nd screen on there is no gate: `doorBlocked()` is false, the swarm comes straight at R. Voss, the wall-HP HUD panel is hidden, and the hero can walk up to 72% of the width while fighting.
+  - Flow: defend → clear → advance (road events, "TOVÁBB A FOLYOSÓN") → `arriveAtGate()` (new screen, save, resupply, story card) → after 1.6 s the next day starts on its own (no slider). FOLYTATÁS from a later save does the same.
+  - Smoke step "kapu nélkül (v28.5)".
