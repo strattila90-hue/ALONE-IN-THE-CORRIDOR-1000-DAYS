@@ -628,6 +628,22 @@ async function run(browser, prof) {
     });
     return { ok: r.card && r.mod && r.elites >= 1 && r.drone && r.room && r.surv === 'leave' && r.vars === 'fire,ice,spore,shriek,acid,bolt' && r.hallu && r.rec >= 10 && r.bossKills >= 6, info: JSON.stringify(r) };
   });
+  await step('v25: élő reakciók – falnak csapódás, hátrarándulás, végtagvesztés (csonk, sántítás), égés + szenes tetem – hiba nélkül', async () => {
+    const r = await S(() => {
+      const c = window.__c1k, s = c.state, out = {};
+      const e = c.spawnEnemy('spitter'); e.x = s.player.x + 300; e.y = s.player.y;
+      const d0 = e.dmg; c.loseLimb(e, 0, 1); c.loseLimb(e, 1, 1); out.lost = e.lost; out.weaker = e.dmg < d0; out.limp = !!e.limp;
+      out.cut = !!(c.HD.ready ? c.limbCut(c.HD.scaled('monsters', 'spitter', 'walk', 0, 120), 'spitter', 3) : 1);
+      c.reactHit(e, e.maxHp * 0.5, true, 1, {}); out.flinch = e.flinch > 0;
+      c.wallImpact(e, e.x - e.hw); out.bump = e.bump > 0;
+      e.burn = 3; for (let i = 0; i < 20; i++) c.damageEnemy(e, 0.0001, false, { dot: true });
+      const n0 = s.corpses.length; e.hp = 1; c.damageEnemy(e, 2, false, {});
+      out.dead = e.hp <= 0; out.ch = s.corpses.length > n0 ? !!s.corpses[s.corpses.length - 1].char : 'nocorpse';
+      return out;
+    });
+    await new Promise(res => setTimeout(res, 400));
+    return { ok: r.lost === 3 && r.weaker && r.limp && r.cut && r.flinch && r.bump && r.dead && r.ch !== false, info: JSON.stringify(r) };
+  });
   await step('mentés (v22.6): a kapunál ellenőrzőpont, FOLYTATÁS ugyanoda (nap, kapu, kredit, fegyverek), teljes életerővel', async () => {
     const r = await S(() => {
       const c = window.__c1k, s = c.state;

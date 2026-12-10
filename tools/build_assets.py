@@ -139,7 +139,8 @@ def fit_background(rgb, band=24):
     return np.clip(out, 0, 255).astype(np.int16)
 
 
-def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=600, hole_tol=0.6):
+def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=600, hole_tol=0.6,
+                      matte=None, close_r=5, ow=3):
     """Élről indított flood-fill a háttérszínre (a 4 sarok mediánja; sakktáblánál két szín),
     `tol` tűréssel (csatornánkénti max. eltérés), 1 px alfa-puhítással.
     Sötét háttéren a kitöltés a rajz sötét körvonalát is elvinné, ezért a rajzot
@@ -172,7 +173,27 @@ def remove_background(img, tol=38, regrow=None, colors=None, soften=True, holes=
     fg = ~bg
     lum = float(np.mean([c.mean() for c in cols]))
     out = rgb.astype(np.float32)
-    if lum < 110:
+    if matte == 'close' and lum < 110:
+        # v25: zárt sziluett sötét háttéren. A biztosan rajz pixeleit (dist > tol) close_r px-es
+        # lezárással egybefogja, a körbezárt üregeket kitölti (a test sötét repedései, árnyékai így
+        # nem lyukadnak ki és nem foszlanak szét), majd csak a nagy, tisztán háttérszínű zsebeket
+        # (lábak, szárnyak közt) nyitja meg újra, végül ow px-szel visszanöveli a fekete körvonalat.
+        sure = dist > tol
+        cl = ~dilate(~dilate(sure, close_r), close_r)
+        lab2, _ = label(~cl, conn=4)
+        e2 = np.unique(np.concatenate([lab2[0], lab2[-1], lab2[:, 0], lab2[:, -1]]))
+        sil = cl | ((lab2 > 0) & ~np.isin(lab2, e2[e2 > 0]))
+        if holes:
+            pocket = (dist <= tol * hole_tol) & sil
+            hl, hn = label(pocket, conn=4)
+            if hn:
+                ar = np.bincount(hl.ravel(), minlength=hn + 1)
+                ar[0] = 0
+                big = np.isin(hl, np.nonzero(ar >= holes)[0])
+                sil &= ~(~dilate(~big, ow))
+        fg = dilate(sil, ow) & ~(bg & ~dilate(sil, ow))
+        a = fg.astype(np.float32)
+    elif lum < 110:
         r = 2 if regrow is None else regrow
         if r:
             fg = dilate(fg, r)
@@ -431,7 +452,8 @@ def cut(src_img, spec):
     else:
         rgba = remove_background(im, tol=spec.get('tol', 38), regrow=spec.get('regrow'),
                                  colors=spec.get('bg'), holes=spec.get('holes', 600),
-                                 hole_tol=spec.get('hole_tol', 0.6))
+                                 hole_tol=spec.get('hole_tol', 0.6), matte=spec.get('matte'),
+                                 close_r=spec.get('close_r', 5), ow=spec.get('ow', 3))
     if spec.get('erase'):
         rgba = apply_erase(rgba, _shift(spec['erase'], -x0, -y0))
     if spec.get('fill'):
@@ -444,6 +466,16 @@ def cut(src_img, spec):
         stone = (mx > spec.get('decolor_lum', 95)) & ((mx - mn) / np.maximum(mx, 1) < spec.get('decolor_sat', 0.26))
         zone = erase_mask(rgba.size, _shift(spec['decolor'], -x0, -y0))
         arr[stone & zone] = 0
+        rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('unshadow'):
+        # v25: világos hátterű rajz alatti padlóárnyék törlése: semleges szürke (alacsony telítettség,
+        # közepes fényesség) pixelek a megadott sávban; utána a fő komponens marad
+        arr = np.array(rgba)
+        c = arr[..., :3].astype(np.float32)
+        mx, mn = c.max(axis=2), c.min(axis=2)
+        grey = (mx > spec.get('shadow_lo', 95)) & (mx < spec.get('shadow_hi', 236)) & ((mx - mn) / np.maximum(mx, 1) < spec.get('shadow_sat', 0.075))
+        zone = erase_mask(rgba.size, _shift(spec['unshadow'], -x0, -y0))
+        arr[grey & zone] = 0
         rgba = Image.fromarray(arr, 'RGBA')
     if spec.get('erase_fire'):
         # tűz/robbanás (narancs-sárga, telített) pixelek törlése a megadott sávokban, a környező

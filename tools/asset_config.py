@@ -59,7 +59,7 @@ MONSTERS = {
                   cells=[(0, 100, 380, 420), (380, 100, 736, 420), (736, 100, 1092, 420), (1092, 100, 1460, 420),
                          (690, 470, 1040, 780), (1040, 470, 1460, 780), (1460, 470, 1792, 780)],
                   anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
-    'screamer': dict(kind='sheet', src='anim_screamer.jpg', region=(0, 212, 1792, 885),
+    'screamer': dict(kind='sheet', src='anim_screamer.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 212, 1792, 885),
                      erase=[(0, 505, 1792, 535)],
                      cells=[(40, 212, 460, 505), (460, 212, 900, 505), (900, 212, 1320, 505), (1320, 212, 1760, 505),
                             (0, 595, 436, 885), (436, 595, 920, 885), (920, 595, 1760, 885)],
@@ -85,24 +85,26 @@ MONSTERS = {
                    cells=[(0, 160, 262, 630), (262, 160, 528, 630), (528, 160, 790, 630),
                           (790, 160, 1090, 630), (1090, 160, 1390, 630), (1390, 160, 1792, 630)],
                    anims={'walk': [0, 1, 2], 'attack': [3, 4], 'ability': [5]}),
-    'boss': dict(kind='sheet', src='anim_boss.jpg', region=(0, 100, 1792, 780),
+    'boss': dict(kind='sheet', src='anim_boss.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 100, 1792, 780),
                  cells=[(0, 100, 440, 410), (440, 100, 868, 410), (868, 100, 1295, 410), (1295, 100, 1792, 410),
                         (0, 470, 436, 780), (436, 470, 880, 780), (880, 470, 1300, 780), (1300, 470, 1792, 780)],
                  anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6, 7]}),
-    'tower': dict(kind='sheet', src='anim_tower.jpg', region=(0, 20, 1792, 855),
+    'tower': dict(kind='sheet', src='anim_tower.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 20, 1792, 855),
                   erase=[(40, 365, 95, 430), (470, 365, 525, 430), (915, 365, 972, 430), (1350, 365, 1408, 430),
                          (40, 773, 95, 840), (596, 773, 652, 840), (1120, 773, 1175, 840)],
                   cells=[(60, 20, 450, 440), (450, 20, 880, 440), (880, 20, 1320, 440), (1320, 20, 1792, 440),
                          (0, 450, 560, 855), (560, 450, 1080, 855), (1080, 450, 1792, 855)],
                   anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6]}),
     # bábok: egyetlen koncepciókép, a mozgást a játék kódból adja
-    'swarmer': dict(kind='single', src='monster_swarmer.jpg', region=(0, 0, 1792, 716)),
-    'brute': dict(kind='single', src='monster_brute.jpg', region=(0, 0, 1792, 758)),
+    # v25: matte='close' = zárt sziluett sötét háttéren (nincs lyuk, nem foszlik szét a test)
+    'swarmer': dict(kind='single', src='monster_swarmer.jpg', region=(0, 0, 1792, 716), matte='close', hole_tol=0.35, holes=1500, close_r=6),
+    'brute': dict(kind='single', src='monster_brute.jpg', region=(0, 0, 1792, 758), matte='close', hole_tol=0.35, holes=1500),
     'larva': dict(kind='single', src='monster_larva.jpg', region=(0, 0, 1792, 660)),
-    'bomber': dict(kind='single', src='monster_bomber.jpg', region=(0, 0, 1792, 688)),
-    'twin': dict(kind='single', src='monster_twin.jpg', region=(0, 0, 1792, 750)),
+    'bomber': dict(kind='single', src='monster_bomber.jpg', region=(0, 0, 1792, 688), keep='largest', merge=4),  # v25: rajzolt mozgásvonalak nélkül
+    'twin': dict(kind='single', src='monster_twin.jpg', region=(0, 0, 1792, 750), matte='close', hole_tol=0.35, holes=1500),
     'bloat': dict(kind='single', src='monster_bloat.jpg', region=(0, 0, 1792, 755)),
-    'stalker': dict(kind='single', src='monster_stalker.jpg', region=(0, 0, 1792, 758)),
+    'stalker': dict(kind='single', src='monster_stalker.jpg', region=(0, 0, 1792, 758),
+                    unshadow=[(0, 600, 1792, 760)], shadow_hi=248, keep='largest', merge=4),  # v25: padlóárnyék nélkül
 }
 
 # ----------------------------------------------------------------------------- főhős

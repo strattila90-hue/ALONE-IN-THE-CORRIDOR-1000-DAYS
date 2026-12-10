@@ -171,3 +171,24 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   9. **Records** (`c1k_stats`, `stat()`, `statsGameOver`): a REKORDOK main-menu tile (`#mv-records`, `renderRecords`) showing best day, score, combo, total kills, Leviathans and the fastest kill, elites, survivors, rooms, deployments and play time.
   10. **APK 2.3** (versionCode 14): rebuilt with the v23 launcher icon.
   - Smoke step "v24".
+- v25 **cleaner cutouts + lifelike monster reactions** (owner request: "the cutouts aren't perfect, the movement is lame; react when they hit a wall, body parts should tear off, burn when needed"):
+  - **Cutouts:** `remove_background()` in `tools/build_assets.py` has a new `matte='close'` mode for dark backgrounds. It builds a closed silhouette (morphological closing plus filling enclosed holes), so dark details inside the body no longer become holes. Used by screamer, boss, tower, swarmer, brute and twin. The others keep the old cut, because the closed matte filled the gaps between their legs.
+  - New `unshadow` spec option: removes grey floor shadow inside a zone. The stalker uses it with `keep='largest'`. The bomber uses `keep='largest'`, which drops its drawn motion lines. The kraken keeps the old cut, because `matte` emptied one of its sheet cells.
+  - **Reactions:** these live in the "v25: ÉLETSZERŰ REAKCIÓK" block before `gaitPose`.
+    - `wallImpact`: when a monster reaches the gate or the wreck it squashes, bounces back, throws up dust and sparks and makes a thud. A frenzied or charging monster staggers and is briefly stunned. Each blow is a forward lunge (`e.pound`).
+    - `reactHit` (called from `damageEnemy`, but not for DOT): a hit makes the monster flinch back (`e.flinch`). A big hit (≥ 14% of max HP, a crit or strong knockback) also makes it stagger (`e.stag`).
+    - `reactPose` turns all of this into the drawing pose: offset, tilt and squash around the foot point, plus knockback lean, flailing while burning, stun jitter and the limp.
+    - `reactSpd` is the speed factor for stagger, limp and burning panic.
+  - **Live limb loss:**
+    - `loseLimb(e, 0|1)`: the regions are in the `LIMBS` table (front limb/head, rear leg/tail), and `NO_LIMB` (wraith, boss) can't lose limbs.
+    - The front part is lost below 62% HP and the rear below 40%, at a chance per hit.
+    - `limbCut` cuts the region out of the HD drawing with a jagged edge and paints a bloody rim with bone splinters. The result is cached per image and mask.
+    - The torn piece flies off as a spinning gib (`g.rot`/`g.vr`), and the stump spurts blood (`e.stumpT`), then drips.
+    - Losing the front part means −25% damage; losing the rear part means a limp at −28% speed. A head that is torn off takes its glowing eyes with it.
+  - **Burning:**
+    - `drawFlames` draws cel-shaded flame tongues and a faint glow. Burning monsters panic and flail, sometimes scream, and can set a touching neighbor on fire (1.2 s).
+    - They char over time (`e.char`, a dark overlay), then smoulder and smoke.
+    - If one burns to death it bursts into embers and ash, and leaves a charred corpse (`cp.char`) that keeps burning for 3.5 s (`cp.fire`).
+  - Acid makes the flesh drip green while the monster sags.
+  - All the extras are skipped when `state.heavy`. The LOW pixel path is unchanged.
+  - Debug: `__c1k.loseLimb/reactHit/wallImpact/limbCut`. Smoke step "v25".
