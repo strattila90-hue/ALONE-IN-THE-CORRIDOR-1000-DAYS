@@ -393,6 +393,25 @@ await step('végső ellenőrzés javításai (v29.3.1): egy elsősegély teli HP
     await wait(600); return { meds: F.meds, left: s.pickups.filter(p => p.kind === 'medkit').length }; });
   return { ok: r.meds === 1 && r.left === 0, info: JSON.stringify(r) };
 });
+await step('v29.4: lövés a menedékben csak betörésnél, 2× pajzs és kapu, gépek mozognak', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
+    s.res.furn.dmg = {}; c.selectWeapon('pipe_shotgun');
+    s.projectiles.length = 0; s.fireCooldown = 0; s.weaponHeat = 0; c.fireWeapon(); o.blocked = s.projectiles.length === 0;
+    const e = c.spawnEnemy('swarmer'); e.x = s.player.x + 200; s.fireCooldown = 0; c.fireWeapon(); o.firesOnIntruder = s.projectiles.length > 0;
+    e.hp = 0; s.enemies.length = 0; s.projectiles.length = 0;
+    o.gate10 = c.GATE_HP_MULT === 10;
+    const t0 = s.armorTier; s.armorTier = 2; c.applyArmorStats(true); o.shield2x = s.maxShield === Math.round(c.getArmorConfig().maxShield * 2 * (1 + 0.08 * s.aUp.s) + 12 * s.aUp.s);
+    s.armorTier = t0; c.applyArmorStats(true);
+    const R = s.res; R.fuel = 5; R.gen.on = true; s.shelLit = true; R.mg.meat = 9; await wait(1200);
+    o.smoke = !!s.machFx && s.machFx.smoke.length > 0; o.grind = !!s.machFx && s.machFx.grind > 0;
+    R.gen.on = false; s.shelLit = false;
+    return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

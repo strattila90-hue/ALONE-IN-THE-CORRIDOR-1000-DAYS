@@ -384,3 +384,11 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Breach damage** (`furnBreak` from `siegeCheckBreach`): 1–2 working items (tank, shelf, crate, rack, cab or the meat generator `mg`) are damaged; they stop working (no drinking / eating / new fuel cells / cheap refill / cabinet / meat processing) and show a blinking "SÉRÜLT" with sparks. Repair in the catalog: `furnRepair(k)`, price `round(base × 0.3)`.
   - Debug: `__c1k.furnBuy/furnRepair/furnRepairCost/furnBreak/fuelMax/watCap/mealsCap/rackRefillCost/medkitToCab/furnUseMed/openFurn/FURN_DEFS`. Tests: two steps in `tests/expedition.mjs`; smoke step "berendezés (v29.3)".
 - v29.3.1 (fix from the M4 review): a medkit picked up at full HP on an expedition puts exactly 1 into the cabinet and disappears (before, the pickup stayed and filled the whole cabinet in a few frames). Test step "végső ellenőrzés javításai (v29.3.1)".
+- v29.4 (owner requests; plan `docs/superpowers/plans/2026-12-10-v29-4.md`):
+  - **Shelter fire only on a breach:** `shelterCalm()` blocks `fireWeapon` and `throwGrenade` in the shelter while no monster is inside (hint "NINCS CÉLPONT – BENT CSEND VAN", at most every 2 s); once anything has broken in, shooting works.
+  - **Living machines** (`machTick` from `shelTick`, `drawShelterMachines` in `drawShelter`, state `state.machFx`):
+    - while the aggregator runs, its part of the owner's image is redrawn with a fast shake and exhaust smoke rises (max 24 puffs);
+    - while the meat generator works (aggregator on, ≥ 3 kg loaded, not damaged, shelf not full) the grinder shakes, its drum shows rolling bands, meat sinks in the hopper, minced meat drips toward DARÁLÓ, blood spurts fly, and a soft grinding noise plays every 0.6 s.
+    - Particles are skipped when `state.heavy`; without the HD image only the code-drawn effects show.
+  - **2× shield and gate:** `SHIELD_MULT = 2` (both `maxShield` assignments and the shop's tier cards; tier 0 still has 0 shield); `GATE_HP_MULT` 5 → 10.
+  - Debug: `__c1k.GATE_HP_MULT/applyArmorStats/getArmorConfig`. Test step "v29.4" in `tests/expedition.mjs`, smoke step "gépek (v29.4)".

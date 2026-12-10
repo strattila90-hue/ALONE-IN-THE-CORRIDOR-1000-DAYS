@@ -606,6 +606,16 @@ async function run(browser, prof) {
     const ok = m.open && m.tab === 'furn' && m.fit && m.clip === 0 && m.cards === 6 && m.rep === 2 && tab === 'weapons';
     return { ok, info: JSON.stringify(m) + ' fül: ' + tab };
   });
+  await step('gépek (v29.4): járó aggregátor füstöl, a daráló darál; üres menedékben nincs lövés', async () => {
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; if (!c.inShelter()) { c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); } });
+    await sleep(1200);
+    await S(() => { const c = window.__c1k, s = c.state, R = s.res; R.furn.dmg = {}; R.fuel = 5; R.meals = 0; R.gen.on = true; s.shelLit = true; R.mg.meat = 12; s.player.x = c.shelterSpotX('gen') + 60; });
+    await sleep(1500);
+    const r = await S(() => { const c = window.__c1k, s = c.state; s.projectiles.length = 0; s.fireCooldown = 0; c.fireWeapon(); return { smoke: s.machFx.smoke.length, grind: +s.machFx.grind.toFixed(2), shots: s.projectiles.length }; });
+    await shot('gepek_v294');
+    await S(() => { const c = window.__c1k, s = c.state; s.res.gen.on = false; s.shelLit = false; s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; });
+    return { ok: r.smoke > 3 && r.grind > 0.5 && r.shots === 0, info: JSON.stringify(r) };
+  });
   await step('fegyver-látvány (v22.8): osztályonkénti torkolattűz, hüvely kirepül és a padlón pattog, visszarúgás', async () => {
     const r = await S(async () => {
       const c = window.__c1k, s = c.state, res = [];
