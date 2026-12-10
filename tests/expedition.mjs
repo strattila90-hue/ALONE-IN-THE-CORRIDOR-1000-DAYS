@@ -364,6 +364,27 @@ await step('berendezés: katalógus a munkapadnál, kapacitás, állvány, szekr
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('berendezés: áttörés megrongálja, javítás (v29.3)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const e of s.enemies) e.hp = 0;
+    c.expStart(); s.enemies.length = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false; s.door = 0; s.doorTarget = 0;
+    s.player.x = c.getBarricadeX() + 40; c.doShelterAction(); await wait(1100);
+    const F = s.res.furn; F.dmg = {}; s.siege.n = 6; s.barricadeHp = 0; c.siegeTick(0.05);
+    const n = Object.keys(F.dmg).filter(k => F.dmg[k]).length; o.broke = s.doorBroken && n >= 1 && n <= 2;
+    for (const e of s.enemies) e.hp = 0; s.enemies.length = 0;
+    s.barricadeHp = s.barricadeMaxHp; c.siegeTick(0.05); s.siege.n = 0;
+    F.dmg = { tank: true, mg: true }; s.res.wat = 5;
+    s.player.x = c.shelterSpotX('drink'); const a = c.shelterAction(); o.noDrink = !!a && a.k === 'drink' && !a.ok && /SÉRÜLT/.test(a.why);
+    const R = s.res; R.gen.on = true; R.mg.meat = 9; R.meals = 0; R.fuel = 5; for (let k = 0; k < 30; k++) c.shelTick(1); o.mgStops = R.meals === 0;
+    s.coins = 1000; const c0 = s.coins; o.fix = c.furnRepair('tank') && !F.dmg.tank && s.coins === c0 - c.furnRepairCost('tank');
+    o.drinkOk = c.shelterAction().ok === true;
+    c.saveCheckpoint(); c.continueGame(); await wait(150); o.dmgKept = !!s.res.furn.dmg.mg && !s.res.furn.dmg.tank;
+    R.gen.on = false;
+    for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp; s.doorBroken = false;
+    return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

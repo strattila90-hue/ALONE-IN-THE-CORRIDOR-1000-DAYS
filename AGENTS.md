@@ -371,3 +371,15 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - Meat left on the floor at a screen change goes into the backpack (`collectPickupQuiet`), whatever does not fit is lost, and it never turns into credits.
   - Sleep is blocked while the gate is broken ("A KAPU ÁTSZAKADT").
   - Test step "végső ellenőrzés javításai (v29.2.1)".
+- v29.3 **MENEDÉK – M4: furniture** (plan `docs/superpowers/plans/2026-12-10-menedek-m4.md`), in the "v29.3: BERENDEZÉS" block after the v29.2 block:
+  - **State:** `state.res.furn = { tank, shelf, crate, rack, cab, meds, dmg: {} }` (`furnDefaults()` / `furnFrom()`), saved with `res`; an old save without `furn` gets the defaults.
+  - **Catalog:** the new shelter spot **MUNKAPAD** (`bench`, 0.795; the bed moved to 0.865) opens `openFurn()` = the shop modal in the `furn` view (`activeTab = 'furn'`, no tab button, `renderFurnTab`). It pauses the game and the siege like the shop. `closeMenu` puts `activeTab` back to `weapons`.
+  - **Items** (`FURN_DEFS`, price of the next level `round(base × (1 + (lvl − free) × 0.9))`):
+    - VÍZTARTÁLY `tank` (free lvl 1, max 4): `watCap()` = 10 l × level;
+    - ÉLELEM-POLC `shelf` (free lvl 1, max 4): `mealsCap()` = 4 meals × level; at the cap the meat generator stops;
+    - TÁROLÓLÁDA `crate` (free lvl 1, max 4): `fuelMax()` = 6 + 3 × level (9 at level 1, as before);
+    - FEGYVERÁLLVÁNY `rack` (300 Cr): refills every weapon's ammo at 60% (`rackRefillCost`, `rackRefill`, button `data-act="refill"`);
+    - GYÓGYSZEKRÉNY `cab` (max 3, holds 3 × level): a medkit picked up at full HP on an expedition goes into it (`medkitToCab`); HASZNÁLAT = +60 HP (`furnUseMed`).
+    - Rack and cabinet are code-drawn on empty wall parts of the owner's image (`drawFurniture`).
+  - **Breach damage** (`furnBreak` from `siegeCheckBreach`): 1–2 working items (tank, shelf, crate, rack, cab or the meat generator `mg`) are damaged; they stop working (no drinking / eating / new fuel cells / cheap refill / cabinet / meat processing) and show a blinking "SÉRÜLT" with sparks. Repair in the catalog: `furnRepair(k)`, price `round(base × 0.3)`.
+  - Debug: `__c1k.furnBuy/furnRepair/furnRepairCost/furnBreak/fuelMax/watCap/mealsCap/rackRefillCost/medkitToCab/furnUseMed/openFurn/FURN_DEFS`. Tests: two steps in `tests/expedition.mjs`; smoke step "berendezés (v29.3)".
