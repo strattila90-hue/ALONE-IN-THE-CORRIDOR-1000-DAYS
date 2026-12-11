@@ -75,7 +75,7 @@ await step('exitLeftWhileFoes + retreat 80 m-es lépés + helyszín a méterből
 });
 await step('expStart: KAPU-képernyő, zárt menedék-kapu (1,4×), szivárgás dörömböl', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0;
-    s.exp = null; s.gate = 1; const H0 = c.gateGeom().H; c.expStart(); const H1 = c.gateGeom().H;
+    s.exp = null; s.gate = 1; const H0 = c.gateGeom().H; c.expStart(); const H1 = c.gateGeom().H; s.enemyProjectiles.length = 0; s.player.x = c.gateGeom().x0 - 60; /* a játékban a rámpa aljáról, a kapu mögül indul – az előző lépés a jobb szélen hagyta */
     await new Promise(r => setTimeout(r, 6000));
     return { ph: s.phase, home: c.homeScreen(), gate: c.gateOn(), bl: c.doorBlocked(), ratio: +(H1 / H0).toFixed(2), foes: s.enemies.filter(e => e.hp > 0).length, inside: s.enemies.filter(e => e.hp > 0 && e.x < c.gateGeom().x0).length, slider: getComputedStyle(document.getElementById('gate-slider')).display !== 'none' }; });
   await shot('home_hd');
