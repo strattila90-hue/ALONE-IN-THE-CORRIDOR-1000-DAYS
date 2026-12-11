@@ -842,6 +842,22 @@ await step('fali kapcsolók (v29.14): kattintásra odamegy és átbillenti – �
     return o; });
   const vals = Object.values(r); return { ok: vals.length === 9 && vals.every(v => v === true), info: JSON.stringify(r) };
 });
+await step('v29.15: munkapad előtér, rövid LEVIATHAN-sáv', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp;
+    c.doShelterAction(); await wait(1400);
+    const R = c.shelterRect(); s.player.x = c.shelterSpotX('bench'); await wait(100); o.occBench = c.benchOcc();
+    s.player.x = c.shelterSpotX('gen'); await wait(100); o.noOccGen = !c.benchOcc();
+    s.player.x = c.getBarricadeX(); c.exitShelter && c.exitShelter(); await wait(1200); clean();
+    s.exp.i = 2; c.expGo(1); await wait(800); clean();
+    const e = c.spawnEnemy('boss'); e.x = s.width * 0.7; s.bfx.arrive = 0; e.ablT = 99; await wait(600); c.updateAlert();
+    o.alertOn = document.getElementById('alert-txt').textContent === 'LEVIATHAN';
+    await wait(4300); c.updateAlert(); o.alertOff = document.getElementById('alert-txt').textContent === '' && document.getElementById('boss-hud').classList.contains('active');
+    e.hp = 0; clean(); await wait(300);
+    return o; });
+  const vals = Object.values(r); return { ok: vals.length === 4 && vals.every(v => v === true), info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

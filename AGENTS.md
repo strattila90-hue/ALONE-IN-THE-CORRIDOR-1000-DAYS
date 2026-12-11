@@ -494,3 +494,9 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - `addFloatingText` drops an identical text that just appeared nearby and nudges a new one above a fresh one, so kill texts no longer pile into an unreadable heap.
     - The shop's TÚLTÖLTÉS "MESTER KELL" text stays inside its shield (`.uc.lock`, `<style id="v29-14">`).
   - Debug: `__c1k.shelSwitch/swState/swGeom/SHEL_SW/shelLight`. Test step "fali kapcsolók (v29.14)" in `tests/expedition.mjs`.
+- v29.15 (owner: "continue" – debugging + nicer graphics):
+  - **Workbench in front:** in the owner's shelter image the MUNKAPAD stands in the foreground, and R. Voss looked like he was standing on its top. `drawShelterFg()` (called right after the hero in the render loop) redraws the bench part of the image (`BENCH` fractions) over him while he is near it (`benchOcc()`), together with the radio on it (`drawShelterRadio`), so he walks behind the bench.
+  - **Road finds behind the monsters:** the room hatch, survivor, beacon, corpse, radio and welded door (`drawRoom/drawSurvivor/drawBeacon/drawRoadFinds`) are drawn before the corpses and monsters, not over them (the RAKTÁR hatch hid the Leviathan's tail). `drawAdvFx` keeps only the ceiling vents.
+  - **Shorter LEVIATHAN strip:** `#alert-banner` shows LEVIATHAN only for the first 4 s of a boss fight (`alertBossT`), then the boss bar is enough, so the strip no longer covers the fight.
+  - Shop: the TÚLTÖLTÉS "MESTER KELL" text also gets the small lock style in the no-scroll shop (`#menu-modal.ns … .uc.lock`).
+  - Debug: `__c1k.benchOcc/BENCH/drawShelterFg/shelterRect`. Test step "v29.15" in `tests/expedition.mjs`.
