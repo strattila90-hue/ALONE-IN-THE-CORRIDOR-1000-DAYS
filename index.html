@@ -5476,7 +5476,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           const A = state.adv; for (const k of ['room', 'surv']) if (A[k]) A[k].x += w * 0.6; // a szakasz tárgyai jobbról úsznak be
           if (isNest(X.i) && !X.nests.includes(X.i)) { const e = spawnEnemy('boss'); e.adv = true; e.x = Math.max(e.x, w + 60); }
           else if (!isNest(X.i)) {
-            const n = Math.min(14, 6 + zoneLevel());
+            const alive = state.enemies.filter(e => e.hp > 0).length; // v29.8: a raj legfeljebb 60, 40 élő fölött nincs új falka
+            const n = alive >= 40 ? 0 : Math.min(14, 6 + zoneLevel(), 60 - alive);
             for (let k = 0; k < n; k++) { const e = spawnEnemy(pickEnemyTypeForWave()); e.adv = true; e.x = offR(e, 30 + k * 60); }
           }
           if (isBeacon(X.i)) { A.beacon = beaconAt(); A.beacon.x = Math.round(w * 1.25); A.beacon.on = X.beacon >= X.i; }
@@ -6356,7 +6357,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         let maxX = state.width - 10;
         if (state.exp && (p === 'advance' || p === 'retreat')) { // v29: kint nincs kapu; balra mindig vissza lehet fordulni
           const w = state.width, hi = w * SCR_HI, lo = w * SCR_LO, nx = pl.x + ix * spd * dt; // v29.5: görgetés a sávon túl
-          if (nx > hi && ix > 0) { pl.x = Math.max(pl.x, hi); const d = nx - pl.x; if (d > 0 && !(p === 'advance' && advFoes())) expScroll(d); }
+          if (nx > hi && ix > 0) { pl.x = Math.max(pl.x, hi); const d = nx - pl.x; if (d > 0) expScroll(d); } // v29.8: élő útszörnyekkel is szabadon előre
           else if (nx < lo && ix < 0) { pl.x = Math.min(pl.x, lo); const d = pl.x - nx; if (d > 0) expScroll(-d); }
           else pl.x = Math.max(10, Math.min(w - 10, nx));
           return Math.abs(ix) > 0.08;
@@ -6373,7 +6374,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         else if (state.gate > 1 && p !== 'advance') maxX = Math.round(state.width * 0.72); // v28.5: kapu nélkül – harc közben marad hely a rajnak
         const minX = state.gate > 0 ? 18 : bx + 30;
         pl.x = Math.max(minX, Math.min(maxX, pl.x + ix * spd * dt));
-        if (p === 'advance' && advFoes()) pl.x = Math.min(pl.x, state.width - 150); // v22.8: amíg él az úton szörny, nem lehet továbbmenni
+        if (p === 'advance' && !state.exp && advFoes()) pl.x = Math.min(pl.x, state.width - 150); // v22.8: amíg él az úton szörny, nem lehet továbbmenni
         if (p === 'advance' && pl.x > state.width - 26) arriveAtGate();
         return Math.abs(ix) > 0.08;
       }
@@ -6453,7 +6454,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           ctx.fillStyle = '#3d4246'; ctx.fillRect(v.x - 22 + sh, y - 3 + bulge * 0.3, 44, 8 + bulge);
           ctx.fillStyle = '#16191b'; for (let i = 0; i < 6; i++) ctx.fillRect(v.x - 19 + i * 7 + sh, y - 1 + bulge * 0.3, 3, 4 + bulge);
         }
-        if (state.phase === 'advance' && advFoes() && state.player.x > w * 0.62) { // a kijárat előtt: előbb meg kell tisztítani az utat
+        if (state.phase === 'advance' && !state.exp && advFoes() && state.player.x > w * 0.62) { // a kijárat előtt: előbb meg kell tisztítani az utat
           ctx.font = 'bold 15px "HollowMary", monospace'; ctx.textAlign = 'center';
           ctx.fillStyle = `rgba(255,90,100,${0.6 + 0.4 * Math.sin(state.time * 6)})`; ctx.fillText('TISZTÍTSD MEG AZ UTAT!', w * 0.5, h * 0.36); ctx.textAlign = 'left';
         }

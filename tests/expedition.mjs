@@ -430,7 +430,7 @@ await step('folyamatos haladás (v29.5): görgetés, szakaszhatár, blokkolás',
     s.player.x = w * 0.5; const p0 = X.px;
     for (let k = 0; k < 30; k++) c.phaseMove(1 / 60, 1, 300);
     const moved = X.px - p0; o.band = s.player.x <= w * 0.55 + 2; o.scrolls = moved > 20; o.enemyShift = Math.abs((x1 - e1.x) - moved) < 2;
-    const blk = mk(w * 0.95, true); const pb = X.px; for (let k = 0; k < 30; k++) c.phaseMove(1 / 60, 1, 300); o.blocked = X.px === pb;
+    const blk = mk(w * 0.95, true); const pb = X.px; for (let k = 0; k < 30; k++) c.phaseMove(1 / 60, 1, 300); o.blocked = X.px > pb; /* v29.8: már nem blokkol */
     blk.hp = 0; s.enemies = s.enemies.filter(e => e.hp > 0);
     e1.x = w * 0.7; const keep = e1; X.px = w - 5; c.phaseMove(1 / 60, 1, 600);
     o.stage2 = X.i === 2 && s.phase === 'advance' && s.enemies.includes(keep) && s.enemies.some(e => e.adv && e.x > w);
@@ -705,6 +705,23 @@ await step('radar-vonal (v29.8): halvány vonal felül, rekord-jel, piros pontok
     o.draw = typeof c.drawRadar === 'function';
     c.expGo(-1); clean(); s.exp.i = 0; c.expArriveHome(false); clean(); c.enterShelter(); await wait(1200); o.noShelter = c.radarGeom() === null;
     c.exitShelter(); clean();
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
+await step('szabad haladás (v29.8): élő útszörnyekkel is korlátlanul előre lehet menni, a raj legfeljebb 60', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms)), w = s.width;
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); c.expGo(1); for (const e of s.enemies) { e.speed = 0; e.dmg = 0; }
+    s.player.hp = s.player.maxHp = 99999; const px0 = s.exp.px, i0 = s.exp.i;
+    for (let k = 0; k < 400; k++) { c.phaseMove(1 / 60, 1, 600); for (const e of s.enemies) { e.speed = 0; e.dmg = 0; } }
+    o.walked = s.exp.px > px0 + w * 2 && s.exp.i >= i0 + 2;
+    o.liveAdv = s.enemies.some(e => e.hp > 0 && e.adv);
+    s.player.x = w - 60; c.phaseMove(1 / 60, 1, 0); o.exitFree = s.player.x > w - 150;
+    clean(); for (let j = 0; j < 45; j++) { const e = c.spawnEnemy('swarmer'); e.adv = true; } const n0 = s.enemies.length; s.exp.far = 0; c.expStage(1);
+    o.cap = s.enemies.length === n0;
+    clean(); for (let j = 0; j < 36; j++) { const e = c.spawnEnemy('swarmer'); e.adv = true; } s.exp.far = 0; c.expStage(1); o.cap60 = s.enemies.filter(e => e.hp > 0).length <= 60 && s.enemies.length > 36;
+    clean(); s.exp.far = 0; o.small = (() => { c.expStage(1); return s.enemies.filter(e => e.hp > 0).length > 0; })();
+    clean(); s.player.hp = 100; s.player.maxHp = 100;
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
