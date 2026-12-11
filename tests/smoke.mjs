@@ -714,7 +714,7 @@ async function run(browser, prof) {
     const r = await S(() => {
       const c = window.__c1k, s = c.state, e = window.__bossT, out = { en: e.enraged, kinds: [] };
       const B = s.bfx; B.arrive = 0;
-      for (let k = 0; k < 6; k++) { B.roar = null; e.ablT = 0; e.x = s.player.x + 200; e.stun = 0; const t0 = B.tents.length, l0 = s.enemies.length; c.bossUpdate(e, 0.016); out.kinds.push(B.roar ? 'roar' : B.tents.length > t0 ? 'slam' : s.enemies.length > l0 ? 'brood' : '-'); for (let j = 0; j < 40; j++) c.bossFxUpdate(0.05); }
+      for (let k = 0; k < 6; k++) { B.roar = null; e.ablT = 0; e.curlT = 0; /* v29.12: a páncélgolyót átugorja */ e.x = s.player.x + 200; e.stun = 0; const t0 = B.tents.length, l0 = s.enemies.length; c.bossUpdate(e, 0.016); out.kinds.push(B.roar ? 'roar' : B.tents.length > t0 ? 'slam' : s.enemies.length > l0 ? 'brood' : '-'); for (let j = 0; j < 40; j++) c.bossFxUpdate(0.05); }
       e.hp = e.maxHp * 0.2; c.bossUpdate(e, 0.016); out.th = !!e.throes; out.fear = Math.round(s.fear);
       c.damageEnemy(e, 1e9, true, {}); out.death = !!(s.bfx && s.bfx.death);
       for (let j = 0; j < 50; j++) c.bossFxUpdate(0.05); out.deathDone = !s.bfx.death;

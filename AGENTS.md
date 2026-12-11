@@ -466,3 +466,19 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - it does not move (`reactSpd` returns 0), attack, spit or use abilities (floorAI and the deck path are skipped);
   - `enemyAnimHD` returns `['curl', 0]`, with eyes from `HD_MON_EYES_FR.boss.curl`.
   - `bossUncurl` follows: roar, a ring shockwave and damage + pushback within 150 px + half width. The LOW path has the gameplay effect only.
+- v29.13 **life in the shelter** (owner request; "v29.13: ÉLET A MENEDÉKBEN" block before `drawShelterCode`):
+  - **Lowered weapon:** while nothing is inside (`calmLowered()`), the aim eases to `LOWER_A` (0.95 rad, down), so the gun hangs and the flashlight points at the floor. When a monster breaks in he raises it at once (normal aim).
+  - **Visible activities:** `heroActStart(k)` from `doSpot` (eat, drink), `mgLoad` (load) and `genCrank` (gen); `state.heroAct = {k, t, L}` (`ACT_T`). `drawHeroAct` (HD and LOW) draws the free arm:
+    - eat: a meat chunk with a bone raised to the mouth, chewing sounds;
+    - drink: a canteen tilted to the mouth, gulps;
+    - load: meat tossed in an arc into the hopper;
+    - gen: a yank on the starter cord, the body dips.
+    The gun's support arm is hidden meanwhile. `actBob` adds the body motion.
+  - **Living environment** (`lifeTick` / `drawShelterLife`, `state.life`, hall only, reset on leaving):
+    - water dripping from the pipes with splashes and quiet ticks;
+    - a flickering desk lamp on the workbench (`lampFlick()`, also a light hole), steady when the aggregator runs;
+    - rats running across the floor (more in the dark); they sometimes stop to sniff and bolt from the hero;
+    - steam puffs from the grinder valve;
+    - scratching beyond the hull with falling dust, more often the more monsters are outside (`siege.n`);
+    - a small radio on the workbench: static, then morse beeps or a garbled voice every 20–42 s, with a blinking LED.
+  - Debug: `__c1k.lifeTick/heroActStart/calmLowered/lampFlick`. Test step "élet a menedékben (v29.13)" in `tests/expedition.mjs`.

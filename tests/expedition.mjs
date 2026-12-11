@@ -808,11 +808,24 @@ await step('páncélgolyó (v29.12): dühben összegömbölyödik, alig sebezhet
     e.hp = e.maxHp * 0.49; await wait(200);
     o.curled = e.enraged && e.curlT > 0;
     const M = c.hdMon('boss'); o.anim = !M || (M.frames.curl && c.enemyAnimHD(e, M)[0] === 'curl');
-    const h0 = e.hp; c.damageEnemy(e, 500, false, { vx: 1 }); o.armor = h0 - e.hp === 100;
+    const h0 = e.hp; c.damageEnemy(e, 500, false, { vx: 1 }); o.armor = h0 - e.hp > 0 && h0 - e.hp <= 500 * 0.3; // 20% (+ JÓLLAKOTT / trófea-bónusz)
     const x0 = e.x; await wait(600); o.still = Math.abs(e.x - x0) < 0.5;
     await wait(2600); o.open = !(e.curlT > 0) && e.ablT > 0;
     clean(); return o; });
   return { ok: Object.values(r).every(v => v === true) && Object.keys(r).length === 5, info: JSON.stringify(r) };
+});
+await step('élet a menedékben (v29.13): leengedett fegyver, látható tevékenység, élő környezet, betörésre felkapja', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp;
+    c.doShelterAction(); await wait(1400); o.inside = c.inShelter();
+    await wait(600); o.lowered = c.calmLowered() && s.aimAngle > 0.8;
+    s.res.meals = 2; s.player.x = c.shelterSpotX('eat'); c.doShelterAction(); o.act = !!s.heroAct && s.heroAct.k === 'eat';
+    await wait(1800); o.actEnd = !s.heroAct;
+    o.life = !!s.life && Array.isArray(s.life.rats) && c.lampFlick() >= 0;
+    c.shelterIntruder(); await wait(700); o.raised = !c.calmLowered() && Math.abs(s.aimAngle) < 0.6;
+    clean(); return o; });
+  return { ok: Object.values(r).every(v => v === true) && Object.keys(r).length === 6, info: JSON.stringify(r) };
 });
 // ---- END STEPS ----
 
