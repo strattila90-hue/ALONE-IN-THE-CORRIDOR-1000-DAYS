@@ -482,3 +482,15 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - scratching beyond the hull with falling dust, more often the more monsters are outside (`siege.n`);
     - a small radio on the workbench: static, then morse beeps or a garbled voice every 20–42 s, with a blinking LED.
   - Debug: `__c1k.lifeTick/heroActStart/calmLowered/lampFlick`. Test step "élet a menedékben (v29.13)" in `tests/expedition.mjs`.
+- v29.14 (owner requests: "debugging, nicer graphics", "switches above the machines in the shelter, fitted to the setting, with a function"):
+  - **Wall switches in the shelter** ("v29.14: FALI KAPCSOLÓK" block before `drawShelterCode`): `SHEL_SW` puts three code-drawn slide switches on the wall above the machines, each in a riveted metal box with a conduit down to the machine, a sliding knob (up = BE), an LED and an orange label plate like the image's own plates (`drawSwitches`). A tap/click on one (`shelterSpotAt` checks them first) makes R. Voss walk under it and flip it (`shelSwitch`, hero act `sw` = reaching up), with the v29.9 tap feedback (`swStatus`).
+    - DARÁLÓ (`res.sw.mg`): the meat generator processes meat only while on (`mgOn()`).
+    - ÁRAM (`sw_gen`): an electric starter for the aggregator (on with a cell, off). The 3-pull crank at the machine still works.
+    - VILÁGÍTÁS (`res.sw.light`): the lit image and the light only while on (`shelLight()` replaces reads of `state.shelLit`); with the light off the aggregator burns a cell 25% slower.
+    - `res.sw` is saved (`resDefaults` / `resFrom`).
+  - **Fixes / polish:**
+    - The open shelter gate is see-through (it was a solid green slab), HD and LOW.
+    - The cart-rail label shows only near the cart on the KAPU screen (it showed on day 1 over the swarm).
+    - `addFloatingText` drops an identical text that just appeared nearby and nudges a new one above a fresh one, so kill texts no longer pile into an unreadable heap.
+    - The shop's TÚLTÖLTÉS "MESTER KELL" text stays inside its shield (`.uc.lock`, `<style id="v29-14">`).
+  - Debug: `__c1k.shelSwitch/swState/swGeom/SHEL_SW/shelLight`. Test step "fali kapcsolók (v29.14)" in `tests/expedition.mjs`.

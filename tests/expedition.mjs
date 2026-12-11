@@ -827,6 +827,21 @@ await step('élet a menedékben (v29.13): leengedett fegyver, látható tevéken
     clean(); return o; });
   return { ok: Object.values(r).every(v => v === true) && Object.keys(r).length === 6, info: JSON.stringify(r) };
 });
+await step('fali kapcsolók (v29.14): kattintásra odamegy és átbillenti – áram, világítás, daráló; mentésben megmarad', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp;
+    c.doShelterAction(); await wait(1400); s.res.gen.on = false; s.shelLit = false; s.res.fuel = 2; s.res.sw = { mg: 1, light: 1 };
+    const tap = async k => { const g = c.swGeom(c.SHEL_SW.find(q => q.k === k)); o['hit_' + k] = c.shelterTap(g.x, g.y); for (let i = 0; i < 80 && s.shelGo; i++) await wait(100); await wait(150); };
+    await tap('sw_gen'); o.genOn = s.res.gen.on && c.shelLight() && c.shelterBg() === 'shelter_lit';
+    await tap('sw_light'); o.dark = s.res.gen.on && !c.shelLight() && c.shelterBg() === 'shelter_dark';
+    s.res.mg.meat = 6; s.res.mg.t = 0; s.res.meals = 0; await tap('sw_mg'); const t0 = s.res.mg.t; await wait(400); o.mgStop = !c.swState('sw_mg') && s.res.mg.t === t0;
+    c.saveCheckpoint(); const sv = JSON.parse(localStorage.getItem('c1k_save')); o.saved = sv.res.sw.mg === 0 && sv.res.sw.light === 0;
+    await tap('sw_mg'); await tap('sw_light'); await tap('sw_gen'); o.genOff = !s.res.gen.on && !c.shelLight();
+    s.res.fuel = 0; await tap('sw_gen'); o.noFuel = !s.res.gen.on;
+    return o; });
+  const vals = Object.values(r); return { ok: vals.length === 9 && vals.every(v => v === true), info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
