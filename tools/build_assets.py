@@ -421,6 +421,23 @@ def normalize_ex(frames, height, anchors=None, ref='median'):
     return out, {'w': W, 'h': H, 'foot': [L, H], 'frames': info}
 
 
+def _frame_anchor(im, fs):
+    """v29.10: a kocka igazító pontja (x a kivágás koordinátáiban). `anchor`: kézi forrás-x; 'bone' = a legbaloldalibb
+    világos, telítetlen (csont-páncél) oszlop, vagyis a koponya eleje (+ `anchor_off`, hogy a talppont a test közepe táján legyen) – így a kúszó kockák nem ugrálnak egymáshoz képest."""
+    a = fs.get('anchor')
+    if a is None:
+        return None
+    z = fs.get('zoom', 1)
+    if a != 'bone':
+        return (a - fs['region'][0]) * z + fs.get('anchor_off', 0)
+    arr = np.asarray(im).astype(np.float32)
+    c = arr[..., :3]
+    mx, mn = c.max(axis=2), c.min(axis=2)
+    bone = (arr[..., 3] > 200) & (mx > 120) & ((mx - mn) / np.maximum(mx, 1) < 0.25)
+    cols = np.nonzero(bone.sum(axis=0) >= max(4, im.size[1] * 0.04))[0]
+    return float(cols[0]) + fs.get('anchor_off', 0) if len(cols) else None
+
+
 def normalize(frames, height):
     """Közös talppontra és a megadott magasságra (a kockák mediánmagassága lesz `height`)
     igazított, azonos méretű kockák."""
@@ -808,6 +825,26 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
             manifest['monsters'][key] = {'frames': frames, 'puppet': False, 'w': info['w'], 'h': info['h'],
                                          'foot': info['foot']}
             previews.append(('monster ' + key, imgs, [info['foot']]))
+        elif spec['kind'] == 'frames':
+            # v29.10: kockánként külön kivágás (több lapról, eltérő rajzmérettel: `zoom`), a `common` közös beállításokkal
+            flat, anc = [], []
+            for anim, items in spec['anims'].items():
+                for it in items:
+                    fs = dict(spec.get('common', {}), **it)
+                    fs.setdefault('keep', 'largest')
+                    flat.append(cut(src(fs['src']), fs)[0])
+                    anc.append(_frame_anchor(flat[-1], fs))
+            imgs, info = normalize_ex(flat, h, anchors=anc, ref=spec.get('ref', 'median'))
+            refs = [put(im) for im in imgs]
+            frames, k = {}, 0
+            for anim, items in spec['anims'].items():
+                frames[anim] = refs[k:k + len(items)]
+                k += len(items)
+            # hk: a doboz magassága a középső kocka magasságához képest (a magas ágaskodó kocka miatt nagyobb doboz);
+            # a játék ennyivel nagyobbra rajzolja, így a kúszó test mérete a szokásos marad
+            manifest['monsters'][key] = {'frames': frames, 'puppet': False, 'w': info['w'], 'h': info['h'],
+                                         'foot': info['foot'], 'hk': round(info['h'] / h, 4)}
+            previews.append(('monster ' + key, imgs, [info['foot']]))
         else:
             im, _ = cut(src(spec['src']), dict(spec, keep=spec.get('keep', 'largest')))
             imgs, info = normalize_ex([im], h)
@@ -900,6 +937,8 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
     singles('turrets', cfg['turrets'], cfg.get('turret_height', 200))
     singles('traps', cfg['traps'], cfg.get('trap_height', 140))
     singles('wreck', cfg['wreck'], cfg.get('wreck_height', 560))
+    manifest['trophy'] = {}
+    singles('trophy', cfg.get('trophy', {}), cfg.get('trophy_height', 300))   # v29.10: Leviathan-fej trófeatáblán
 
     # --- dekor
     for dset, spec in cfg['decor'].items():

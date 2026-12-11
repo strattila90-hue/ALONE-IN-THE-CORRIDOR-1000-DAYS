@@ -96,11 +96,20 @@ MONSTERS = {
                    cells=[(0, 160, 262, 630), (262, 160, 528, 630), (528, 160, 790, 630),
                           (790, 160, 1090, 630), (1090, 160, 1390, 630), (1390, 160, 1792, 630)],
                    anims={'walk': [0, 1, 2], 'attack': [3, 4], 'ability': [5]}),
-    'boss': dict(kind='sheet', src='anim_boss.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 100, 1792, 780),
-                 erase=[{'poly': [(385, 470), (436, 470), (436, 720), (423, 720), (423, 655), (402, 598), (385, 560)]}],  # v28.4: a 2. támadás-kocka köpésének cseppjei az 1. kocka szélén
-                 cells=[(0, 100, 440, 410), (440, 100, 868, 410), (868, 100, 1295, 410), (1295, 100, 1792, 410),
-                        (0, 470, 436, 780), (436, 470, 880, 780), (880, 470, 1300, 780), (1300, 470, 1792, 780)],
-                 anims={'walk': [0, 1, 2, 3], 'attack': [4, 5], 'ability': [6, 7]}),
+    # v29.10 (tulajdonosi rajz, „LEVIATHAN HORROR – részletes mozgási fázisok”): csápos, páncélos ezerlábú-féreg.
+    # Két lap (2576×1449): A = 1–6. fázis (kúszás), B = 7–12. fázis + trófeafej; B rajza kisebb, ezért zoom.
+    # A régi koponyás Leviathan: anim_boss_skull_old.jpg, monster_boss_skull_old.jpg (nem használt).
+    'boss': dict(kind='frames', common=dict(matte='close', hole_tol=0.35, holes=1500, close_r=5, anchor='bone', anchor_off=260),
+                 anims={'walk': [dict(src='leviathan_src_a.jpg', region=(70, 120, 840, 590)),      # 1. kiinduló helyzet
+                                 dict(src='leviathan_src_a.jpg', region=(880, 120, 1710, 590)),     # 2. csápok rögzítése
+                                 dict(src='leviathan_src_a.jpg', region=(1770, 90, 2490, 580)),     # 3. páncél összehúzódás
+                                 dict(src='leviathan_src_a.jpg', region=(80, 740, 870, 1170)),      # 4. hajtómű-impulzus
+                                 dict(src='leviathan_src_a.jpg', region=(860, 760, 1730, 1170)),    # 5. hullámzó előretörés
+                                 dict(src='leviathan_src_a.jpg', region=(1690, 760, 2520, 1170))],  # 6. teljes kiterjedés
+                        'attack': [dict(src='leviathan_src_b.jpg', region=(90, 180, 590, 670), zoom=1.4, anchor=240),     # 7. ágaskodás
+                                   dict(src='leviathan_src_b.jpg', region=(590, 240, 1170, 650), zoom=1.4)],  # 8. támadó csapás
+                        'ability': [dict(src='leviathan_src_a.jpg', region=(80, 740, 870, 1170)),             # 4. izzó hajtómű
+                                    dict(src='leviathan_src_b.jpg', region=(590, 740, 1160, 1170), zoom=1.4)]}),  # 11. földbe fúródás
     'tower': dict(kind='sheet', src='anim_tower.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 20, 1792, 855),
                   erase=[(40, 365, 95, 430), (470, 365, 525, 430), (915, 365, 972, 430), (1350, 365, 1408, 430),
                          (40, 773, 95, 840), (596, 773, 652, 840), (1120, 773, 1175, 840)],
@@ -309,7 +318,7 @@ BG = {
     'intro_corridor': dict(src='bg_corridor_menu.jpg', region=(0, 0, 1792, 770), width=960, quality=72),
     'intro_screamer': dict(src='monster_screamer.jpg', region=(60, 40, 1560, 800), width=960, quality=72),
     'intro_kraken': dict(src='monster_kraken.jpg', region=(180, 30, 1560, 750), width=960, quality=72),
-    'intro_boss': dict(src='monster_boss.jpg', region=(40, 0, 1780, 790), width=960, quality=72),
+    'intro_boss': dict(src='monster_boss.jpg', region=(0, 0, 1792, 870), width=960, quality=72),  # v29.10: az új, csápos Leviathan (a „LEVIATHAN HORROR – Alternatív” felirat alatta kimarad)
     # v29.1: a menedék belseje (tulajdonosi kép, magyar táblákkal: tools/build_shelter.py); sötét = áll az aggregátor
     'shelter_dark': dict(src='shelter_dark.jpg', width=1600, quality=70),
     'shelter_lit': dict(src='shelter_lit.jpg', width=1600, quality=70),
@@ -343,6 +352,12 @@ PROPS = {k: dict(src='prop_%s.png' % k, height=h) for k, h in (
     ('pipes', 150), ('gauge', 110), ('cryopod', 190), ('hook', 200), ('growtank', 190), ('bunk', 130),
     ('lockers', 150), ('tendril', 210), ('reactor', 260))}
 
+# v29.10: a Leviathan feje trófeaként (tulajdonosi rajz, 2. lap jobb oldala): a teljes pajzs a fával és a fémkerettel.
+# A tábla saját feliratát a játék egy üres sárgaréz lappal takarja (TROPHY_PLATE az index.html-ben).
+TROPHY = {
+    'leviathan': dict(src='leviathan_src_b.jpg', region=(1730, 215, 2490, 1265), tol=30),
+}
+
 CONFIG = {
     'quality': QUALITY,
     'scale': 1.0,
@@ -362,4 +377,6 @@ CONFIG = {
     'decor': DECOR,
     'gate': GATE,
     'props': PROPS,
+    'trophy': TROPHY,
+    'trophy_height': 300,
 }
