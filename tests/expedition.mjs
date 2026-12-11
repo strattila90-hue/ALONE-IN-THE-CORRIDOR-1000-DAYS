@@ -562,6 +562,22 @@ await step('ágyban ébredés + holttest (v29.7)', async () => {
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('csillesín (v29.7)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {};
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.door = 1; s.doorTarget = 1; s.exp.beacon = 6; s.exp.best = Math.max(s.exp.best, 6);
+    s.player.x = c.cartX(); s.coins = 1000; let a = c.shelterAction();
+    o.cart = !!a && a.k === 'cart' && a.ok && a.label.includes('240 m') && a.label.includes(c.cartCost() + ' Cr');
+    s.coins = 0; a = c.shelterAction(); o.poor = !!a && a.k === 'cart' && !a.ok && a.why === 'NINCS ELÉG KREDIT';
+    s.coins = 1000; s.exp.beacon = 0; a = c.shelterAction(); o.noBeacon = !a || a.k !== 'cart';
+    s.exp.beacon = 6; const cost = c.cartCost(); c.doShelterAction(); clean();
+    o.ride = s.exp.i === 6 && s.phase === 'advance' && !!(s.adv && s.adv.beacon && s.adv.beacon.on) && s.coins === 1000 - cost;
+    o.px = Math.abs(s.exp.px - 5 * s.width) < 1;
+    c.expGo(-1); clean(); for (let k = 0; k < 6 && s.exp.i > 0; k++) { c.expGo(-1); clean(); }
+    return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
