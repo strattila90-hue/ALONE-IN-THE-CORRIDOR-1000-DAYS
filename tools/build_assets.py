@@ -555,6 +555,53 @@ def cut(src_img, spec):
                     m |= cm
             arr[~m] = 0
             rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('dark_floor'):
+        # v29.8: a talpak alatti fekete padlóárnyék (a háttérnél sötétebb sáv) törlése a megadott sávokban;
+        # a talp fekete körvonalát az `outline` visszarajzolja
+        # csak a kívülről (átlátszó részből) elérhető sötét foltokat: a lábak közti rés is kiürül, az árnyékolt páncél nem
+        arr = np.array(rgba)
+        dark = arr[..., :3].max(axis=2) < spec.get('dark_floor_thr', 14)
+        zone = erase_mask(rgba.size, _shift(spec['dark_floor'], -x0, -y0))
+        cand = dark & zone & (arr[..., 3] > 0)
+        lab, n = label(cand, conn=4)
+        for _ in range(4):
+            touch = np.unique(lab[dilate(arr[..., 3] == 0, 1) & cand])
+            touch = touch[touch > 0]
+            if not len(touch):
+                break
+            m = np.isin(lab, touch)
+            arr[m, 3] = 0
+            cand &= ~m
+            lab[m] = 0
+        rgba = Image.fromarray(arr, 'RGBA')
+        if spec.get('keep') in ('largest', 'all'):
+            comps = components(rgba, spec.get('min_area', 400), spec.get('merge', 6))
+            if comps:
+                m = max(comps, key=lambda c: c[1].sum())[1]
+                arr[~m] = 0
+                rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('defringe'):
+        # v29.8: a világos háttérből maradt krémszínű szegély (a sziluett szélén n px-en belül a világos pixelek) le
+        n = spec['defringe']
+        arr = np.array(rgba)
+        m = arr[..., 3] > 0
+        band = dilate(~m, n) & m
+        c = arr[..., :3]
+        light = (c.min(axis=2) > spec.get('defringe_lum', 120)) & (c.max(axis=2) > 200)
+        arr[band & light, 3] = 0
+        rgba = Image.fromarray(arr, 'RGBA')
+    if spec.get('outline'):
+        # v29.8: vastag, sötét körvonal a sziluett köré (a sötét hátterű rajzok széle beleolvadt a háttérbe)
+        r, col = spec['outline']
+        arr = np.pad(np.array(rgba), ((r, r), (r, r), (0, 0)))
+        m = arr[..., 3] >= 250                              # az élsimított szél is a körvonal része lesz
+        ring = dilate(m, r) & ~m
+        arr[ring, 0], arr[ring, 1], arr[ring, 2] = col
+        arr[ring, 3] = 255
+        edge = ring & ~dilate(m, r - 1)                     # a legkülső sor félig áttetsző (élsimítás)
+        arr[edge, 3] = 150
+        rgba = Image.fromarray(arr, 'RGBA')
+        x0, y0 = x0 - r, y0 - r
     if spec.get('unflip'):
         # feliratok, amelyek a tükrözés után is olvashatók maradjanak: előre tükrözzük őket
         for b in _shift(spec['unflip'], -x0, -y0):
@@ -823,6 +870,8 @@ def build_all(cfg, out_dir=OUT_DIR, src_dir=SRC_DIR, preview=True, log=print):
         sh = map_point(spec['shoulder'], fi)
         manifest['hero'][t] = {'frames': {'idle': [r], 'main': [r]}, 'puppet': True, 'w': info1['w'],
                                'h': info1['h'], 'foot': info1['foot'], 'shoulder': sh}
+        if spec.get('lamp'):
+            manifest['hero'][t]['lamp'] = map_point(spec['lamp'], fi)   # v29.8: a sisaklámpa lencséje
         previews.append(('hero ' + t, imgs1, [info1['foot'], sh]))
     log('főhős kész')
 

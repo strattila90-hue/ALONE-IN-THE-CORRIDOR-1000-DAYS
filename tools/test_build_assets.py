@@ -173,3 +173,34 @@ def test_embed_size_limit(built, tmp_path):
     assert m and m.group(1).startswith('const HD_DATA={m:')
     assert m.group(1).count('data:image/webp;base64,') == len(atlases)
     assert len(m.group(1).encode('utf-8')) <= 6_000_000
+
+
+# ---- v29.8: hős – körvonal, lámpa, a lábak nincsenek levágva
+def test_outline_option_adds_dark_ring():
+    img = Image.new('RGB', (120, 120), (0, 0, 0))
+    ImageDraw.Draw(img).ellipse([40, 40, 80, 80], fill=(200, 60, 60))
+    out, _ = ba.cut(img, {'outline': (3, (18, 12, 10)), 'keep': 'largest'})
+    a = np.asarray(out)
+    o = 3                                                   # a körvonal miatt a kép r px-szel bővül
+    assert a[60 + o, 60 + o, 3] == 255 and tuple(a[60 + o, 60 + o, :3]) != (18, 12, 10)
+    # 2 px-re a régi széltől: átlátszatlan, sötét gyűrű
+    assert a[60 + o, 38 + o, 3] == 255 and max(a[60 + o, 38 + o, :3]) < 40
+    assert a[60 + o, 30 + o, 3] == 0
+
+
+def test_hero_tiers_lamp_and_feet(built):
+    manifest, atlases = built
+    t3 = manifest['hero']['t3']
+    assert len(t3.get('lamp', ())) == 2
+    for t in ('t2', 't3'):
+        r = t3['frames']['main'][0] if t == 't3' else manifest['hero'][t]['frames']['main'][0]
+        import io
+        at = atlases[r[0]]
+        at = Image.open(io.BytesIO(at)) if isinstance(at, (bytes, bytearray)) else at
+        im = at.convert('RGBA').crop((r[1], r[2], r[1] + r[3], r[2] + r[4]))
+        arr = np.asarray(im).astype(int)
+        a = arr[..., 3] > 200
+        rows = np.where(a.any(axis=1))[0]
+        bottom = arr[rows[-1]][a[rows[-1]]]
+        # nincs levágva: a talpat a sötét körvonal zárja le, nem a páncél belseje
+        assert bottom[:, :3].mean() < 45, (t, bottom[:, :3].mean())

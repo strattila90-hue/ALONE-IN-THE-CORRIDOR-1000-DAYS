@@ -147,6 +147,9 @@ def _walk(i):
 _GUN0 = [(112, 497), (140, 496), (150, 481), (177, 480), (179, 487), (204, 485), (210, 480), (215, 489), (234, 493),
          (234, 505), (212, 507), (200, 514), (180, 519), (179, 529), (163, 529), (150, 523), (128, 529), (112, 523)]
 
+# v29.8: a sisaklámpa fénycsóvája a lencse kerek pereme mentén törölve (nem egyenes vágás)
+_T3_BEAM = [(1792, 20), (1037, 20), (1038, 57), (1049, 62), (1054, 67), (1057, 72), (1059, 77), (1061, 82), (1062, 87), (1063, 92), (1063, 97), (1064, 102), (1064, 107), (1064, 112), (1063, 117), (1063, 122), (1062, 127), (1061, 132), (1059, 137), (1057, 142), (1054, 147), (1049, 152), (1038, 157), (1037, 205), (1792, 205)]
+
 HERO = {
     'height': 220,
     'sheet_tiers': ['t0', 't1'],
@@ -172,12 +175,18 @@ HERO = {
         'shoulder': (('fire', 0), (104, 497)),
     },
     'tiers': {
-        't2': dict(src='hero_t2.jpg', region=(0, 0, 1792, 770), shoulder=(860, 230)),
-        't3': dict(src='hero_t3.jpg', region=(0, 0, 1792, 750), tol=12, holes=0, bg='fit',
-                   # v28.4: a fénycsóva a lámpa lencséje után (x≥1080) törölve, a lámpa ép; alatta a por is
-                   erase=[(1080, 30, 1792, 200), (1015, 200, 1792, 750)], keep='largest', merge=4, shoulder=(880, 260)),
+        # v29.8: a lábak nincsenek levágva (a régió a talpak alá ér, a felirat-tábla teteje törölve), vastag sötét körvonal
+        't2': dict(src='hero_t2.jpg', region=(0, 0, 1792, 789), erase=[(0, 782, 640, 789), (1090, 782, 1792, 789)],
+                   shoulder=(860, 230), defringe=3, outline=(3, (18, 12, 10))),
+        't3': dict(src='hero_t3.jpg', region=(0, 0, 1792, 780), tol=12, holes=0, bg='fit',
+                   # v28.4/v29.8: a fénycsóva a lencse pereme után (x≥1063) törölve, a lámpa kerek marad; alatta a por és a tábla
+                   erase=[{'poly': _T3_BEAM}, (1015, 205, 1792, 740), (1045, 740, 1792, 780), (0, 720, 558, 780)],
+                   dark_floor=[(558, 758, 1045, 780), {'poly': [(772, 560), (828, 560), (830, 780), (762, 780)]}], dark_floor_thr=24,
+                   keep='largest', merge=4, shoulder=(880, 260),
+                   lamp=(1040, 107), outline=(3, (18, 12, 10))),
         't4': dict(src='hero_t4.jpg', region=(0, 0, 1792, 758), shoulder=(900, 250)),
-        't5': dict(src='hero_t5.jpg', region=(0, 0, 1792, 800), tol=12, holes=0, bg='fit', shoulder=(890, 200)),
+        't5': dict(src='hero_t5.jpg', region=(0, 0, 1792, 800), tol=12, holes=0, bg='fit', shoulder=(890, 200),
+                   outline=(3, (18, 12, 10))),
         't6': dict(src='hero_t6.jpg', region=(0, 0, 1792, 760), shoulder=(1100, 300)),
         't7': dict(src='hero_t7.jpg', region=(0, 0, 1792, 740), shoulder=(950, 230),
                    matte='close', hole_tol=0.5, holes=300, close_r=4),  # v28.4: zárt sziluett, nincs átlátszó rés a csontokon

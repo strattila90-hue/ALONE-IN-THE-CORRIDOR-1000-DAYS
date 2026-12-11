@@ -674,6 +674,21 @@ await step('hús (v29.8): ívben repül, a padlóra csapódik, ott remeg, csak u
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
+await step('lámpa (v29.8): a fegyveren / a t3 sisaklámpán ül, a fénykúp onnan indul', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.exp.i = 2; c.expGo(1); clean(); s.player.x = 260; s.aimAngle = 0.2;
+    const t0 = s.armorTier; s.armorTier = 0; c.applyArmorStats(true); await wait(100);
+    let L = c.getLamp(), m = c.muzzlePoint(), g = c.heroGeom();
+    o.onGun = Math.hypot(L.x - m.x, L.y - m.y) < 0.5 * g.Hh && L.x < m.x && L.x > g.sx - 4;
+    const far = { x: L.x + Math.cos(s.aimAngle) * 300, y: L.y + Math.sin(s.aimAngle) * 300 }; o.cone = c.inFlashlight(far.x, far.y);
+    s.armorTier = 3; c.applyArmorStats(true); await wait(100); g = c.heroGeom(); L = c.getLamp();
+    const M = g.M; o.hasLamp = !!M.lamp;
+    if (M.lamp) { const ex = g.footX + (M.lamp[0] - M.foot[0]) * g.k, ey = g.footY + (M.lamp[1] - M.foot[1]) * g.k; o.helmet = Math.hypot(L.x - ex, L.y - ey) < 3; }
+    s.armorTier = t0; c.applyArmorStats(true);
+    return o; });
+  return { ok: Object.values(r).every(v => v === true) && Object.keys(r).length === 4, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
