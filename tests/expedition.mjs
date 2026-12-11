@@ -743,10 +743,27 @@ await step('boss-fej és ikonok (v29.8): a trófeafej a valódi boss-rajzból, a
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.8.1): túlhaladt fészek is kiürül, nincs második élő fészek-boss, radar nem a riasztás alatt', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; document.getElementById('boss-hud').classList.remove('active'); };
+    clean(); c.expStart(); clean(); s.exp.nests = []; let n = 1; while (!c.isNest(n)) n++;
+    s.exp.i = n - 1; c.expGo(1); const boss = s.enemies.find(e => e.isBoss); o.spawned = !!boss;
+    s.exp.i = n + 2; // a hős már túlment a fészken
+    c.damageEnemy(boss, 1e9, false); await wait(200); o.booked = s.exp.nests.includes(n);
+    clean(); s.exp.nests = []; s.exp.i = n - 1; c.expGo(1); const b1 = s.enemies.find(e => e.isBoss);
+    let m = n + 1; while (!c.isNest(m)) m++; s.exp.i = m - 1; s.exp.far = 0; c.expStage(1); o.noSecond = s.enemies.filter(e => e.isBoss && e.hp > 0).length === 1;
+    clean(); s.exp.nests = []; c.expGo(-1); clean();
+    s.exp.i = 2; c.expGo(1); clean(); const ab = document.getElementById('alert-banner'); ab.classList.add('show'); document.getElementById('alert-txt').textContent = 'LEVIATHAN'; await wait(700);
+    const G = c.radarGeom(), b = ab.getBoundingClientRect();
+    o.radarFree = !!G && (b.width < 3 || b.right <= G.x0 - 2 || b.left >= G.x1 + 2 || b.bottom <= G.y - 10 || b.top >= G.y + 18);
+    ab.classList.remove('show'); document.getElementById('alert-txt').textContent = '';
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
 await step('lámpa (v29.8): a fegyveren / a t3 sisaklámpán ül, a fénykúp onnan indul', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
-    clean(); c.expStart(); clean(); s.exp.i = 2; c.expGo(1); clean(); s.player.x = 260; s.aimAngle = 0.2;
+    clean(); c.expStart(); clean(); s.exp.i = 2; c.expGo(1); clean(); s.player.x = 260; s.aimAngle = 0.2; s.fear = 0; s.flickT = 0; s.flashlight = 1;
     const t0 = s.armorTier; s.armorTier = 0; c.applyArmorStats(true); await wait(100);
     let L = c.getLamp(), m = c.muzzlePoint(), g = c.heroGeom();
     o.onGun = Math.hypot(L.x - m.x, L.y - m.y) < 0.5 * g.Hh && L.x < m.x && L.x > g.sx - 4;

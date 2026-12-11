@@ -2216,7 +2216,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.8';
+      const GAME_VERSION = 'v29.8.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -5402,7 +5402,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         else if (dir > 0) {
           if (X.i === 1) pickDayMod(zoneLevel(X.best * EXP_M), false); // v29.0.1: indulás otthonról – napi módosító
           setPhase('advance'); pl.x = 46; advStart();
-          if (isNest(X.i) && !X.nests.includes(X.i)) { const e = spawnEnemy('boss'); e.adv = true; } // Leviathan-fészek
+          if (isNest(X.i) && !X.nests.includes(X.i)) { const e = spawnEnemy('boss'); e.adv = true; e.nestI = X.i; } // Leviathan-fészek (v29.8.1: a saját szakaszát könyveli)
           else if (!isNest(X.i)) {
             const n = Math.min(14, 6 + zoneLevel());
             for (let k = 0; k < n; k++) { const e = spawnEnemy(pickEnemyTypeForWave()); e.adv = true; e.x = offR(e, k * 60); }
@@ -5474,7 +5474,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           X.far = X.i;
           setPhase('advance'); advStart();
           const A = state.adv; for (const k of ['room', 'surv']) if (A[k]) A[k].x += w * 0.6; // a szakasz tárgyai jobbról úsznak be
-          if (isNest(X.i) && !X.nests.includes(X.i)) { const e = spawnEnemy('boss'); e.adv = true; e.x = Math.max(e.x, w + 60); }
+          if (isNest(X.i) && !X.nests.includes(X.i) && !state.enemies.some(o => o.isBoss && o.hp > 0)) { const e = spawnEnemy('boss'); e.adv = true; e.nestI = X.i; e.x = Math.max(e.x, w + 60); } // v29.8.1: egyszerre egy fészek-boss
           else if (!isNest(X.i)) {
             const alive = state.enemies.filter(e => e.hp > 0).length; // v29.8: a raj legfeljebb 60, 40 élő fölött nincs új falka
             const n = alive >= 40 ? 0 : Math.min(14, 6 + zoneLevel(), 60 - alive);
@@ -8249,7 +8249,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           showWaveBanner(' A LEVIATHAN SZÉTDARÁLVA');
           state.fear = 0;
           bossDeathFx(enemy); // v23.1: lassított, többszörös szétrobbanás
-          if (state.exp && isNest(state.exp.i) && !state.exp.nests.includes(state.exp.i)) state.exp.nests.push(state.exp.i); // v29: a fészek kiürült
+          { const ni = enemy.nestI != null ? enemy.nestI : state.exp && isNest(state.exp.i) ? state.exp.i : null; if (state.exp && ni != null && !state.exp.nests.includes(ni)) state.exp.nests.push(ni); } // v29: a fészek kiürült (v29.8.1: akkor is, ha a hős már túlment rajta)
           troHead(enemy); // v29.6: a fej a trófeaterem falára kerül
         }
 
@@ -8690,7 +8690,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function heroMeters() { const X = state.exp; if (!X) return 0; return X.i >= 1 ? EXP_M * (1 + X.px / Math.max(1, state.width)) : 0; }
       function radarBand() { // szabad vízszintes sáv a felső HUD-sor alatt/mellett (képernyő-pixelben)
         const obs = [], vis = el => el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05;
-        for (const el of document.querySelectorAll('#hud-top .hud-panel, #btn-pause, #boss-hud, #gate-mon, #hud-needs, #combo-box')) {
+        for (const el of document.querySelectorAll('#hud-top .hud-panel, #btn-pause, #boss-hud, #gate-mon, #hud-needs, #combo-box, #alert-banner')) {
           if (!vis(el)) continue; const b = el.getBoundingClientRect(); if (b.width > 2 && b.height > 2) obs.push(b);
         }
         let y = 16;
