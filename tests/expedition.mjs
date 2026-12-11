@@ -518,6 +518,25 @@ await step('trófeaterem (v29.6): fejek, elit, bónusz, szoba, áttörés, ment�
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.6.1): a táblák szövege nincs összenyomva, a csarnok sava nem jön át a terembe', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; s.barricadeHp = s.barricadeMaxHp; c.doShelterAction();
+    for (let k = 0; k < 50 && (!s.shel || s.shel.cl > 0); k++) await wait(100);
+    s.tro.heads = { 0: 120, 1: 440, 2: 600, 3: 1240, 4: 1600, 5: 2000, 6: 2400, rot: 3000 };
+    s.acidPools.push({ x: c.shelterSpotX('trophy'), y: c.laneFootY(), r: 60, life: 5, max: 5, dps: 12 });
+    s.pickups.push({ x: c.shelterSpotX('trophy'), y: c.laneFootY() - 6, type: 'coin', value: 1, life: 30 });
+    s.player.x = c.shelterSpotX('trophy'); c.doShelterAction(); o.room = s.shelRoom === 'trophy';
+    o.noAcid = s.acidPools.length === 0; o.noPickups = s.pickups.length === 0;
+    const P = CanvasRenderingContext2D.prototype, orig = P.fillText, bad = [];
+    P.fillText = function (t, x, y, mw) { if (mw != null && this.measureText(t).width > mw + 0.5) bad.push(t); return orig.apply(this, arguments); };
+    await wait(400); P.fillText = orig;
+    o.squashed = bad.slice(0, 4); o.noSquash = bad.length === 0;
+    s.player.x = c.shelterSpotX('back'); c.doShelterAction(); s.player.x = c.shelterGeom().trapX; c.exitShelter(); clean();
+    return o; });
+  const ok = r.room && r.noAcid && r.noPickups && r.noSquash;
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

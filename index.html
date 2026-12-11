@@ -2216,7 +2216,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.6';
+      const GAME_VERSION = 'v29.6.1';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -5966,7 +5966,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const s = Math.max(14, sz(rows)), row = s * 2.5 + ph + 8;
         return TRO_KEYS.map((k, i) => ({ k, x: x0 + cw * (i % cols + 0.5), y: top + s * 1.25 + Math.floor(i / cols) * row, s, cw, fs, ph }));
       }
-      function roomShot() { flipShot(); clearDecals(); state.corpses.length = 0; state.gibs.length = 0; state.particles.length = 0; state.casings.length = 0; }
+      function roomShot() { // a terem és a csarnok külön tér: ami a padlón van (sav, tűz, lövedék, zsákmány), nem jön át
+        flipShot(); clearDecals(); state.corpses.length = 0; state.gibs.length = 0; state.particles.length = 0; state.casings.length = 0;
+        state.acidPools.length = 0; state.firePools.length = 0; state.enemyProjectiles.length = 0; state.projectiles.length = 0; // v29.6.1
+        for (const pk of state.pickups) collectPickupQuiet(pk); state.pickups.length = 0;
+      }
+      function fitLine(c, opts, mw) { for (const t of opts) if (c.measureText(t).width <= mw) return t; return ''; } // v29.6.1: nem nyomjuk össze, inkább rövidebb
       function enterTrophy() {
         if (!inShelter() || state.shelRoom) return false;
         roomShot(); state.shelRoom = 'trophy'; state.player.x = trophyGeom().backX + 50; state.player.y = shelterGeom().hallY;
@@ -6055,6 +6060,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#111' : '#d4a72c'; c.fillRect(bx - dw / 2 + k * dw / 6, fl - dh, dw / 6, 8); }
         const fs = trophyFs(); c.textAlign = 'center'; c.textBaseline = 'middle';
         c.font = `700 ${fs}px "HollowMary Text", sans-serif`; c.fillStyle = '#c9a25a'; c.fillText('◀ CSARNOK', bx, fl - dh - 12);
+        let nearPl = null; // v29.6.1: keskeny táblánál a hős előtti fej teljes neve külön címkén
         for (const P of trophyPlaques()) { // táblák
           const { x, y, s } = P, m = T.heads[P.k], has = m != null;
           const pg = c.createLinearGradient(0, y - s * 1.25, 0, y + s * 1.25); pg.addColorStop(0, '#3a2a1c'); pg.addColorStop(1, '#1a120b');
@@ -6073,8 +6079,12 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           c.fillStyle = bg; c.fillRect(x - pwid / 2, py, pwid, P.ph); c.strokeStyle = '#140d06'; c.lineWidth = 1.5; c.strokeRect(x - pwid / 2, py, pwid, P.ph);
           const nm = P.k === 'rot' ? 'ROMLOTT' : (V.n || 'LEVIATHAN');
           c.font = `700 ${P.fs}px "HollowMary Text", sans-serif`; c.fillStyle = has ? '#1c1208' : 'rgba(214,200,160,0.45)';
-          c.fillText(has ? nm : '???', x, py + 4 + P.fs / 2, pwid - 6); c.fillText(has ? m + ' m' : '–', x, py + 4 + P.fs * 1.5, pwid - 6);
+          const l1 = fitLine(c, has ? [nm] : ['???', '?'], pwid - 6), l2 = fitLine(c, has ? [m + ' m', String(m)] : ['–'], pwid - 6);
+          if (l1) { c.fillText(l1, x, py + 4 + P.fs / 2); c.fillText(l2, x, py + 4 + P.fs * 1.5); } else c.fillText(l2, x, py + P.ph / 2); // keskeny táblán csak a méter
+          if (!l1 && Math.abs(state.player.x - x) < P.cw / 2) nearPl = { x, y: py + P.ph + 4, t: has ? `${nm} • ${m} m` : 'ÜRES TÁBLA' };
         }
+        if (nearPl) { c.font = `700 ${fs}px "HollowMary Text", sans-serif`; const tw = c.measureText(nearPl.t).width, lx = Math.max(tw / 2 + 6, Math.min(w - tw / 2 - 6, nearPl.x));
+          c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillRect(lx - tw / 2 - 5, nearPl.y, tw + 10, fs + 8); c.fillStyle = '#fde68a'; c.fillText(nearPl.t, lx, nearPl.y + 4 + fs / 2); }
         const PL = trophyPlaques(), last = PL[PL.length - 1], pb = last.y + last.s * 1.25 + 3 + last.ph, shY = pb + 0.35 * Math.max(0, fl - pb) + 14; // elit-polc
         const sx0 = Math.max(w * 0.18, 160), sx1 = w - 20, ks = Object.keys(T.elites);
         c.fillStyle = '#3a2a1c'; c.fillRect(sx0, shY, sx1 - sx0, 7); c.fillStyle = '#120c08'; c.fillRect(sx0, shY + 7, sx1 - sx0, 3);
