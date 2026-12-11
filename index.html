@@ -2216,7 +2216,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.10';
+      const GAME_VERSION = 'v29.11';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -4483,7 +4483,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.gibs = [];
         state.corpses = [];
         state.seen = new Set(); state.wUp = {}; state.aUp = { p: 0, s: 0, r: 0, m: 0, b: 0 }; state.res = resDefaults(); state.tro = troDefaults(); state.wake = null; state.shelRoom = null; state.nestWarn = null; state.shelLit = false; state.actBtnHeld = false; state.sleep = null; state.cineT = 0; state.turretLevel = 0; state.turretCd = 0; state.turretFlash = 0; state.turretY = state.height * 0.55; state.slots = emptySlots(); state.traps = []; state.unlockedTraps = new Set(); state.buildMode = null; state.timeScale = 1; state.lastTrap = null; state.bossIntroT = null;
-        state.exp = null; state.phase = 'defend'; state.phaseT = 0; state.gate = 0; state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.rampA = null; state.flipT = -1; state.restT = 0; state.biome = 0; state.biomeCyc = 0; syncSealBtn();
+        state.exp = null; state.phase = 'defend'; state.phaseT = 0; state.gate = 0; state.door = 1; state.doorTarget = 1; state.doorBroken = false; state.rampA = null; state.flipT = -1; state.restT = 0; state.biome = 0; state.biomeCyc = 0; syncSealBtn();
         state.player.x = Math.max(68, Math.floor(getBarricadeX() * 0.46));
         state.player.y = deckY();
         state.player.invulnTimer = 0;
@@ -4569,7 +4569,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const prev = state.door || 0, tgt = state.doorBroken ? 1 : (state.doorTarget || 0);
         const man = state.doorManual && !state.doorBroken; // v27: a csúszkával gyorsabban mozgatható
         if (prev < tgt) state.door = Math.min(tgt, prev + dt / (man ? 0.9 : 2.4));
-        else if (prev > tgt) state.door = Math.max(tgt, prev - dt / (man ? 0.75 : doorCloseTime()));
+        else if (prev > tgt) state.door = Math.max(tgt, prev - dt / (man ? 0.75 : state.doorSeal ? 1.2 : doorCloseTime())); // v29.11: lejövetkor gyors zárás
+        if (state.doorSeal && (state.door <= 0 || tgt > 0)) state.doorSeal = false;
         if (man && state.door !== prev) AudioEngine.gateHydro();
         if (state.door !== prev && Math.random() < dt * 6) { triggerShake(0.8, 0.06); if (Math.random() < 0.4) AudioEngine.playTone(60 + Math.random() * 20, 45, 0.2, 'sawtooth', 0.025); }
         const G = gateGeom();
@@ -5354,7 +5355,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function zoneLevel(m = expMeters()) { return 1 + Math.floor(m / 80); }
       function homeScreen() { return !!state.exp && state.exp.i === 0 && !inShelter(); }
       function expBiome(m) { return { i: Math.floor(m / 400) % 7, cyc: Math.floor(m / 2800) }; }
-      function shelterGate() { return homeScreen(); }
+      function preExp() { return !state.exp && !(state.gate > 0); } // v29.11: az 1. nap (fedélzet + rámpa) – a menedék kapuja és a sín már itt látszik, nyitva
+      function shelterGate() { return homeScreen() || preExp(); }
       function isNest(i) { return i > 0 && (i * EXP_M) % 200 === 0; }          // Leviathan-fészek: 200, 400, … m
       function isBeacon(i) { return i > 1 && ((i - 1) * EXP_M) % 200 === 0; }  // jeladó: a fészek utáni képernyő
       function beaconAt() { return { x: Math.round(state.width * 0.55), prog: 0, on: false }; }
@@ -5374,7 +5376,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       }
       function expStart() { // a rámpa alján: a kiruccanás a menedék kapujánál kezdődik
         state.exp = Object.assign({ i: 0, best: 0, nests: [], beacon: 0 }, expExtraFrom(null)); state.gate = 1; // v29.7 state.wave = zoneLevel();
-        state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.doorManual = false; state.barricadeHp = state.barricadeMaxHp;
+        state.doorTarget = 0; state.doorSeal = true; state.doorBroken = false; state.doorManual = false; state.barricadeHp = state.barricadeMaxHp; // v29.11: az 1. napon nyitva állt – most a szemed előtt zárul be (nem ugrik be csukva)
         setPhase('home'); showWaveBanner(' A MENEDÉK KAPUJA // NYISD KI A CSÚSZKÁVAL ÉS INDULJ'); saveCheckpoint();
       }
       function expArriveHome(chase) { // hazaérés: a kapu nyitva vár – neked kell becsuknod az üldözők előtt
@@ -6714,7 +6716,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           ctx.fillStyle = `rgba(255,176,32,${0.35 + 0.5 * pulse})`;
           for (let k = 0; k < 3; k++) { const x = 46 - k * 12; ctx.beginPath(); ctx.moveTo(x, cy - 12); ctx.lineTo(x - 9, cy); ctx.lineTo(x, cy + 12); ctx.lineTo(x - 4, cy); ctx.closePath(); ctx.fill(); }
         }
-        if (gateOn() && (state.door || 0) > 0.05) { // a nyitott kapu fénye átüt a sötéten
+        if ((gateOn() || preExp()) && (state.door || 0) > 0.05) { // a nyitott kapu fénye átüt a sötéten (v29.11: az 1. napon is)
           const G = gateGeom(), gl = ctx.createRadialGradient(G.gx, G.foot - G.H / 2, 0, G.gx, G.foot - G.H / 2, 110);
           gl.addColorStop(0, `rgba(60,220,120,${0.22 * state.door})`); gl.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gl; ctx.fillRect(G.gx - 110, G.foot - G.H / 2 - 110, 220, 220); ctx.restore();
@@ -10486,8 +10488,8 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           ctx.strokeStyle = 'rgba(190, 242, 100, 0.65)'; ctx.lineWidth = 1; ctx.stroke();
         }
 
-        if (!(state.gate > 0) || homeScreen()) { drawWreck(hd); if (state.phase === 'descend' || state.phase === 'advance' || state.phase === 'home') drawRamp(); if (homeScreen()) drawCartRail(); } // v29: a 0. képernyőn a roncs + a menedék kapuja; v29.7: csillesín
-        if (gateOn()) drawGate2D(); // v22 (v28.5: csak az első kapunál): klasszikus űrhajós kapu a raj és a katona között
+        if (!(state.gate > 0) || homeScreen()) { drawWreck(hd); if (state.phase === 'descend' || state.phase === 'advance' || state.phase === 'home') drawRamp(); if (homeScreen() || preExp()) drawCartRail(); } // v29: a 0. képernyőn a roncs + a menedék kapuja; v29.7: csillesín
+        if (gateOn() || preExp()) drawGate2D(); // v29.11: az 1. napon is ott áll (nyitva), nem tűnik fel hirtelen; v22 (v28.5: csak az első kapunál): klasszikus űrhajós kapu a raj és a katona között
         if (onDeckPhase()) { drawSalvoPod(); drawTraps(hd); } // v20 / v19 – csak a Roncson
         if (state.gate === 0) drawBarBlood(getBarricadeX());
         drawVents();
