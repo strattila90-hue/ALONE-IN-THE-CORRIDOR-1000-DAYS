@@ -880,6 +880,20 @@ await step('kezelőpult (v29.16): bent a pajzsok helyett gépkapcsolók; szivatt
     return o; });
   const vals = Object.values(r); return { ok: vals.length === 12 && vals.every(v => v === true), info: JSON.stringify(r) };
 });
+await step('pálya-elemek (v29.17): nincs fekete doboz – a kiesett szellőző elhalványul és eltűnik, a rajzok hiba nélkül futnak', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); c.expGo(1); clean(); const w = s.width;
+    s.adv = { t: 99, ev: [], vents: [{ x: w * 0.6, t: 0.05, n: 0, done: 0 }], warned: 0, room: { x: w * 0.7, prog: 0, open: false, t: 0 }, radio: { x: w * 0.8, prog: 0, read: 0 }, seal: { x: w * 0.9, prog: 0, open: false } };
+    c.advUpdate(0.1); o.dropped = s.adv.vents.length === 1 && s.adv.vents[0].done === 1;
+    let err = ''; try { c.drawAdvFx(w, s.height); c.drawRoom(s.adv.room, s.height); s.adv.room.open = true; c.drawRoom(s.adv.room, s.height); c.drawSeal(s.adv.seal, s.height); s.adv.seal.open = true; c.drawSeal(s.adv.seal, s.height); c.drawRadio(s.adv.radio, s.height); c.drawAmmoBox(w / 2, s.height / 2); s.vents = [{ x: w / 2, t: -1, n: 0 }]; c.drawVents(); s.vents = []; } catch (e) { err = String(e); }
+    o.draws = err === '' || err;
+    for (let k = 0; k < 50 && s.adv && s.adv.vents.length; k++) c.advUpdate(0.1);
+    o.gone = !!s.adv && s.adv.vents.length === 0 && c.VENT_FADE <= 5;
+    o.decor = c.HD_BACK_DECOR.every(d => d[0] !== 11 && d[0] !== 12) && c.HD_BACK_DECOR.find(d => d[0] === 6)[2] >= 0.12;
+    clean(); s.adv = null; return o; });
+  const vals = Object.values(r); return { ok: vals.length === 4 && vals.every(v => v === true), info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
