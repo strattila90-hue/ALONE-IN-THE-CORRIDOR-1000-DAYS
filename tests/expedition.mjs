@@ -674,6 +674,25 @@ await step('hús (v29.8): ívben repül, a padlóra csapódik, ott remeg, csak u
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
+await step('nincs felbukkanás (v29.8): minden szörny a képen kívül születik, a les a mennyezetről / jobbról jön', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms)), w = s.width;
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    const off = e => e.x - c.hdFront(e) >= w - 0.5;
+    clean(); o.allTypes = Object.keys(c.ENEMY_TYPES).filter(k => k !== 'boss').every(k => { const e = c.spawnEnemy(k); const ok = off(e); s.enemies = []; return ok; });
+    const bs = c.spawnEnemy('boss'); o.boss = off(bs); clean(); document.getElementById('boss-hud').classList.remove('active');
+    c.expStart(); clean(); s.exp.i = 2; c.expGo(1); o.pack = s.enemies.length > 0 && s.enemies.every(off);
+    clean(); c.expGo(-1); o.chasers = s.enemies.length > 0 && s.enemies.every(off);
+    clean(); s.exp.i = 2; c.expGo(1); clean();
+    const A = s.adv; A.ev = [{ k: 'wander', at: 0, n: 3 }]; c.advUpdate(0.01); o.wander = s.enemies.length === 3 && s.enemies.every(off);
+    clean(); A.ev = [{ k: 'ambush', n: 6 }]; s.player.x = w * 0.5; s.exp.px = (s.exp.i - 1) * w + w * 0.6; c.advUpdate(0.01);
+    o.ambushNoPop = s.enemies.every(e => off(e) || (e.dropZ || 0) > 0) && (s.enemies.length > 0 || A.vents.some(v => !v.done));
+    o.ambushTelegraph = A.vents.some(v => !v.done && v.t <= 0.6);
+    for (let k = 0; k < 10; k++) c.advUpdate(0.1);
+    o.ambushDrops = s.enemies.some(e => (e.dropZ || 0) > 0) && s.enemies.some(off);
+    clean(); const i1 = c.shelterIntruder(0); o.intruder = off(i1); clean();
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
 await step('lámpa (v29.8): a fegyveren / a t3 sisaklámpán ül, a fénykúp onnan indul', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
