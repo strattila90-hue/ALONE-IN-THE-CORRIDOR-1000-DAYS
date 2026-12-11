@@ -648,6 +648,18 @@ async function run(browser, prof) {
       s.player.x = c.shelterGeom().trapX; c.exitShelter(); clean(); s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 60; return ok; });
     return { ok: r.cart && b.corpse && b.radio && d, info: JSON.stringify(r) + JSON.stringify(b) + ' ébredés: ' + d };
   });
+  await step('v29.8: folyékony hús, lámpa, radar-vonal, szabad haladás, boss-fej, ikonok', async () => {
+    const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+      const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; };
+      clean(); if (c.inShelter()) c.exitShelter(); clean(); c.expStart(); clean(); s.exp.best = 6; c.expGo(1); clean(); s.adv = { t: 99, ev: [], vents: [], warned: 0 };
+      for (let k = 0; k < 6; k++) { const e = c.spawnEnemy('swarmer'); o.off = (o.off !== false) && e.x - c.hdFront(e) >= s.width - 0.5; e.speed = 0; e.dmg = 0; }
+      for (let k = 0; k < 4; k++) c.spawnPickup(s.width * (0.35 + k * 0.08), c.laneFootY() - 60, 'meat', 2 + k);
+      o.radar = !!c.radarGeom(); o.lamp = !!c.getLamp(); o.head = !!c.bossHeadImg(null, false); return o; });
+    await sleep(900); await shot('v298_hus_radar');
+    const b = await S(async () => { const c = window.__c1k, s = c.state, px0 = s.exp.px; for (let k = 0; k < 200; k++) c.phaseMove(1 / 60, 1, 600); const ok = s.exp.px > px0 + 200;
+      for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.pickups.length = 0; return ok; });
+    return { ok: r.off && r.radar && r.lamp && r.head && b, info: JSON.stringify(r) + ' szabad: ' + b };
+  });
   await step('folyamatos haladás (v29.5): jobbra tartva a világ görög, a katona a sávban marad (HD + LOW)', async () => {
     await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
       c.__sk = setInterval(() => { for (const e of s.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); s.keys.add('KeyD'); });

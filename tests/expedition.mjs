@@ -725,6 +725,24 @@ await step('szabad haladás (v29.8): élő útszörnyekkel is korlátlanul előr
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
+await step('boss-fej és ikonok (v29.8): a trófeafej a valódi boss-rajzból, az ikonok saját házistílusban', async () => {
+  const r = await S(async () => { const c = window.__c1k, o = {};
+    const a = c.bossHeadImg('#ff7a2a', false), b = c.bossHeadImg('#ff7a2a', false), rr = c.bossHeadImg(null, true);
+    o.head = !!a && a instanceof HTMLCanvasElement && a.width > 20 && a === b && !!rr && rr !== a;
+    o.used = /bossHeadImg\(/.test(c.drawBossHead.toString());
+    const OK = new Set(['#f4efe4', '#120a08', '#160d0a', '#3b4652', '#4ade80', '#facc15', '#ef4444', '#e11d48', 'none']);
+    const bad = [];
+    for (const sy of document.querySelectorAll('#ico-sprite symbol')) {
+      const id = sy.id; if (/^i-(sh-|h-|frame)/.test(id)) continue;
+      const g = sy.querySelector(':scope > g');
+      const house = g && g.getAttribute('stroke') === '#120a08' && !!sy.querySelector('[fill="#f4efe4"],[stroke="#f4efe4"]');
+      const cols = [...sy.querySelectorAll('[fill],[stroke]')].flatMap(el => [el.getAttribute('fill'), el.getAttribute('stroke')]).filter(Boolean);
+      if (!house || cols.some(x => !OK.has(x.toLowerCase()))) bad.push(id);
+    }
+    o.icons = bad.length === 0; if (bad.length) o.bad = bad.join(',');
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
 await step('lámpa (v29.8): a fegyveren / a t3 sisaklámpán ül, a fénykúp onnan indul', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
