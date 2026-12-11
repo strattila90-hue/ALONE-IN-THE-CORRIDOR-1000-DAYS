@@ -1407,8 +1407,8 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
     border:2px solid #000 !important;box-shadow:0 2px 6px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.25) !important}
 </style>
 <style id="v29-14">
-/* v29.14: a TÚLTÖLTÉS pajzs „MESTER KELL” felirata a pajzson belül marad (eddig kilógott) */
-#menu-modal .up-btn.shb .uc.lock,#menu-modal.ns .up-btn.shb .uc.lock{font-size:11px !important;line-height:1.05;white-space:normal !important;width:78%;text-align:center;letter-spacing:0;bottom:4px !important}
+/* v29.14: a TÚLTÖLTÉS pajzs „MESTER” felirata (v29.15: egy sorban, 13 px) a pajzson belül marad (eddig kilógott) */
+#menu-modal .up-btn.shb .uc.lock,#menu-modal.ns .up-btn.shb .uc.lock{font-size:13px !important;line-height:1;white-space:nowrap !important;text-align:center;letter-spacing:0;bottom:4px !important}
 </style>
 <style id="v28-3">
 /* v28.3 (tulajdonosi kérés): a BOLT pajzs élénk borostyán, és rezeg, ha van megvehető fejlesztés vagy fegyver (felülírja a v26 „inkognitó” színt) */
@@ -12343,7 +12343,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         qb.addEventListener('click', () => { const b = cheapestUp(w); if (b && applyWeaponUp(w, b.k)) renderModalTab(); });
         const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'up-btn ovr' + (omax ? ' max' : '');
         ob.title = ms ? `TÚLTÖLTÉS ${up.o}/${OVR_MAX}` : 'Előbb MESTER fokozat kell (minden ág félig)';
-        ob.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="ul">TÚLTÖLTÉS</span>${pips(up.o, OVR_MAX)}<span class="uc${!ms ? ' lock' : ''}">${!ms ? 'MESTER KELL' : omax ? 'MAX' : oc + ' Cr'}</span>`;
+        ob.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="ul">TÚLTÖLTÉS</span>${pips(up.o, OVR_MAX)}<span class="uc${!ms ? ' lock' : ''}" title="${!ms ? 'MESTER szint kell' : ''}">${!ms ? 'MESTER' : omax ? 'MAX' : oc + ' Cr'}</span>`;
         ob.disabled = !ms || omax || state.coins < oc;
         ob.addEventListener('click', () => { if (applyWeaponUp(w, 'o')) renderModalTab(); });
         row.append(qb, ob); card.appendChild(row); return card;
@@ -12512,7 +12512,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
                 const ms = isMastered(up), oc = overchargeCost(w), omax = up.o >= OVR_MAX, ob = document.createElement('button');
                 ob.type = 'button'; ob.className = 'up-btn ovr' + (omax ? ' max' : '');
                 ob.title = ms ? `TÚLTÖLTÉS ${up.o}/${OVR_MAX} (szintenként +4% sebzés)` : 'Előbb MESTER fokozat kell (minden ág félig)';
-                ob.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="ul">TÚLTÖLTÉS</span>${pips(up.o, OVR_MAX)}<span class="uc${!ms ? ' lock' : ''}">${!ms ? 'MESTER KELL' : omax ? 'MAX' : oc + ' Cr'}</span>`;
+                ob.innerHTML = `<span class="ui"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="ul">TÚLTÖLTÉS</span>${pips(up.o, OVR_MAX)}<span class="uc${!ms ? ' lock' : ''}" title="${!ms ? 'MESTER szint kell' : ''}">${!ms ? 'MESTER' : omax ? 'MAX' : oc + ' Cr'}</span>`;
                 ob.disabled = !ms || omax || state.coins < oc;
                 ob.addEventListener('click', () => { if (applyWeaponUp(w, 'o')) renderModalTab(); });
                 row.appendChild(ob);
