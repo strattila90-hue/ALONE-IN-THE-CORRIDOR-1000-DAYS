@@ -431,3 +431,11 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
   - **Milestones** (`MILES` 100/250/500/1000 m → `MILE_CR` 150/400/900/2000 Cr, `mileCheck()` after every new best, `exp.miles`): banner `MÉRFÖLDKŐ`, and the next shelter entry shows our own radio message (`MILE_MSG`, `mileMsgShow`).
   - Save: `exp` keeps `corpse/logs/sealed/miles/mileMsg` (`expExtraFrom()` validates them on continue; old saves get empty ones).
   - Debug: `__c1k.wakeInBed/finishGameOver/cartX/cartCost/cartRide/BLUEPRINTS/bpFind/bpBuild/mileCheck/logStage/sealStage/barMult`. Tests: three steps in `tests/expedition.mjs`; smoke step "M6 (v29.7)" (the "v27 halál-mozi" step now clears `state.exp` first, because it checks the no-expedition game over).
+- v29.7.1 (fixes from the M6 review):
+  - The wake-up fade („KIHOZTAK? …KI HOZOTT KI?”) is drawn by the render loop (`if (state.wake) drawWake`), not only inside `drawSleep`.
+  - Road finds (corpse, radio, welded door) still on screen are carried over a stage boundary (`expStage`), and radio/seal book their own stage (`si`).
+  - The MUNKAPAD catalog stays scroll-free: the TERVRAJZOK card shows at most 2 buildable blueprints („még N vár”), built ones only in the count; denser furniture cards in `d2`/`d3`.
+  - Records: every death on an expedition (and FŐMENÜ mid-run) flushes the stats as deltas (`state.statMark`, `statsGameOver(games)`, `saveBest()`).
+  - The cart is refused with a broken gate („A KAPU ÁTSZAKADT”) or with a live monster („ELŐBB TISZTÍTSD MEG”).
+  - FOLYTATÁS at a beacon places that stage's corpse/radio (`roadFinds`); meat left on the floor at death stays on the road (not in the emptied pack); `drawCorpse` uses no `roundRect`.
+  - Test step "végső ellenőrzés javításai (v29.7.1)".

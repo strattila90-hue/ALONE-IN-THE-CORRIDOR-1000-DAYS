@@ -599,6 +599,64 @@ await step('felfedezések (v29.7): rádiónapló, hegesztett ajtó, tervrajzok, 
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('végső ellenőrzés javításai (v29.7.1): ébredés-kép, leletek a szakaszhatáron, tervrajz-kártya, rekordok, csille, folytatás, padlós hús, roundRect', async () => {
+  const e0 = errors.length;
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    const die = async () => { c.__godOff = true; s.hp = 1; s.shield = 0; c.damagePlayer(1e9); for (let k = 0; k < 120 && (s.devouring || s.dc); k++) await wait(100); c.__godOff = false; };
+    const P = CanvasRenderingContext2D.prototype, ft = P.fillText, seen = []; P.fillText = function (t, ...a) { seen.push(String(t)); return ft.call(this, t, ...a); };
+    // 1) az ébredés felirata kirajzolódik; 2) a padlón hagyott hús nem kerül a kiürített zsákba; rekordok frissülnek
+    clean(); c.expStart(); clean(); s.exp.i = 4; c.expGo(1); clean(); s.res.meat = 6; s.exp.corpse = null;
+    s.pickups.push({ kind: 'meat', value: 5, x: s.player.x + 30, y: s.player.y, vx: 0, vy: 0, life: 99 });
+    const st0 = JSON.parse(localStorage.getItem('c1k_stats') || '{}'), k0 = s.kills; s.kills += 7;
+    await die(); await wait(400);
+    o.wakeDrawn = seen.some(t => t.includes('KI HOZOTT KI'));
+    o.floorMeat = s.res.meat === 0 && !!s.exp.corpse && s.exp.corpse.meat === 6;
+    const st1 = JSON.parse(localStorage.getItem('c1k_stats') || '{}');
+    o.records = (st1.totalKills | 0) >= (st0.totalKills | 0) + 7 && (st1.games | 0) === (st0.games | 0) + 1;
+    s.kills += 2; c.wakeInBed(); const st2 = JSON.parse(localStorage.getItem('c1k_stats') || '{}');
+    o.noDouble = (st2.totalKills | 0) === (st1.totalKills | 0) + 2;
+    for (let k = 0; k < 40 && s.wake; k++) await wait(100);
+    P.fillText = ft;
+    // 3) leletek a szakaszhatáron: a rádió és a hegesztett ajtó megmarad, a saját szakaszát könyveli
+    s.exp.corpse = null; s.exp.logs = []; s.exp.sealed = []; s.res.bp = { cutter: 2 };
+    clean(); s.player.x = c.shelterGeom().trapX; c.exitShelter(); clean();
+    s.exp.i = 2; c.expGo(1); clean(); s.exp.far = 99; c.expStage(1); clean();
+    const A1 = s.adv, sealX = A1.seal && A1.seal.x;
+    o.sealAt4 = s.exp.i === 4 && !!A1.seal;
+    c.scrollWorld(-s.width); c.expStage(1); clean();
+    o.carried = s.exp.i === 5 && !!(s.adv && s.adv.seal) && Math.abs(s.adv.seal.x - (sealX - s.width)) < 1;
+    if (o.carried) { const Sl = s.adv.seal; for (let k = 0; k < 20; k++) { s.player.x = Sl.x; c.advUpdate(0.1); } o.sealIdx = s.exp.sealed.includes(4) && !s.exp.sealed.includes(5); }
+    // 4) csille: átszakadt kapunál vagy élő szörnnyel nem indul
+    for (let k = 0; k < 8 && s.exp.i > 0; k++) { c.expGo(-1); clean(); }
+    clean(); c.expStart(); clean(); s.exp.beacon = 6; s.exp.best = Math.max(s.exp.best, 6); s.coins = 5000; s.door = 1; s.doorTarget = 1; s.player.x = c.cartX();
+    s.doorBroken = true; let a = c.shelterAction(); o.cartBroken = !!a && a.k === 'cart' && !a.ok && a.why === 'A KAPU ÁTSZAKADT';
+    s.doorBroken = false; const m = c.spawnEnemy ? c.spawnEnemy('swarmer') : null; if (m) m.x = c.cartX() + 200;
+    a = c.shelterAction(); o.cartFoes = !m || (!!a && a.k === 'cart' && !a.ok && a.why === 'ELŐBB TISZTÍTSD MEG');
+    clean(); a = c.shelterAction(); o.cartOk = !!a && a.k === 'cart' && a.ok;
+    // 5) FOLYTATÁS a jeladónál: a holttest ott van
+    c.doShelterAction(); clean(); s.exp.corpse = { i: 6, m: 240, meat: 4 }; c.saveCheckpoint(); c.continueGame(); clean();
+    o.contCorpse = s.exp.i === 6 && !!(s.adv && s.adv.corpse);
+    // 6) roundRect nélküli WebView: a holttest rajza nem dob hibát
+    const rr = P.roundRect; P.roundRect = undefined; await wait(500); P.roundRect = rr;
+    for (let k = 0; k < 8 && s.exp.i > 0; k++) { c.expGo(-1); clean(); }
+    s.exp.corpse = null; clean(); return o; });
+  r.noErr = errors.length === e0; if (!r.noErr) r.err = errors.slice(e0, e0 + 2).join(' | ');
+  // 7) a tervrajz-kártya (4 megtalált + sérült húsgenerátor) nem lóg ki a görgetés nélküli katalógusból
+  const f = await S(async () => { const c = window.__c1k, s = c.state, wait = ms => new Promise(r => setTimeout(r, ms));
+    s.res.bp = { plate: 1, still: 1, bag: 1, cutter: 1 }; const F = s.res.furn; F.rack = 1; F.cab = 1; F.dmg = { mg: 1 }; s.coins = 99999;
+    c.openFurn(); await wait(300);
+    const box = document.getElementById('modal-items').getBoundingClientRect(), bad = [];
+    for (const b of document.querySelectorAll('#modal-items .up-btn')) { const r = b.getBoundingClientRect(), cr = b.closest('.shop-item').getBoundingClientRect();
+      if (r.bottom > cr.bottom + 1 || r.bottom > box.bottom + 1 || r.right > cr.right + 1 || r.height < 30) bad.push(b.textContent.trim().slice(0, 20)); }
+    const n = document.querySelectorAll('#modal-items .up-btn[data-act="bp"]').length;
+    const more = [...document.querySelectorAll('#modal-items .item-stats')].some(e => e.textContent.includes('még 2 vár'));
+    return { bad, n, more }; });
+  await shot('furn_v2971'); await S(() => { window.__c1k.closeMenu && window.__c1k.closeMenu(); document.getElementById('menu-modal').classList.remove('active'); const s = window.__c1k.state; s.res.furn.dmg = {}; s.paused = false; });
+  r.furnFit = f.bad.length === 0 && f.n === 2 && f.more; r.furn = f;
+  const ok = ['wakeDrawn', 'floorMeat', 'records', 'noDouble', 'sealAt4', 'carried', 'sealIdx', 'cartBroken', 'cartFoes', 'cartOk', 'contCorpse', 'noErr', 'furnFit'].every(k => r[k] === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
