@@ -800,6 +800,20 @@ await step('lámpa (v29.8): a fegyveren / a t3 sisaklámpán ül, a fénykúp on
     return o; });
   return { ok: Object.values(r).every(v => v === true) && Object.keys(r).length === 4, info: JSON.stringify(r) };
 });
+await step('páncélgolyó (v29.12): dühben összegömbölyödik, alig sebezhető, áll, kibomlik', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.exp.i = 2; c.expGo(1); clean(); s.player.x = 120;
+    const e = c.spawnEnemy('boss'); e.x = s.width * 0.75; s.bfx && (s.bfx.arrive = 0); await wait(200);
+    e.hp = e.maxHp * 0.49; await wait(200);
+    o.curled = e.enraged && e.curlT > 0;
+    const M = c.hdMon('boss'); o.anim = !M || (M.frames.curl && c.enemyAnimHD(e, M)[0] === 'curl');
+    const h0 = e.hp; c.damageEnemy(e, 500, false, { vx: 1 }); o.armor = h0 - e.hp === 100;
+    const x0 = e.x; await wait(600); o.still = Math.abs(e.x - x0) < 0.5;
+    await wait(2600); o.open = !(e.curlT > 0) && e.ablT > 0;
+    clean(); return o; });
+  return { ok: Object.values(r).every(v => v === true) && Object.keys(r).length === 5, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

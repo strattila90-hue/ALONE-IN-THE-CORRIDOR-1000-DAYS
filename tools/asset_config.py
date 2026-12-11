@@ -109,7 +109,8 @@ MONSTERS = {
                         'attack': [dict(src='leviathan_src_b.jpg', region=(90, 180, 590, 670), zoom=1.4, anchor=240),     # 7. ágaskodás
                                    dict(src='leviathan_src_b.jpg', region=(590, 240, 1170, 650), zoom=1.4)],  # 8. támadó csapás
                         'ability': [dict(src='leviathan_src_a.jpg', region=(80, 740, 870, 1170)),             # 4. izzó hajtómű
-                                    dict(src='leviathan_src_b.jpg', region=(590, 740, 1160, 1170), zoom=1.4)]}),  # 11. földbe fúródás
+                                    dict(src='leviathan_src_b.jpg', region=(590, 740, 1160, 1170), zoom=1.4)],  # 11. földbe fúródás
+                        'curl': [dict(src='leviathan_src_b.jpg', region=(95, 765, 525, 1185), zoom=0.95)]}),  # 10. védekező összegömbölyödés (v29.12: páncélgolyó a dühben)
     'tower': dict(kind='sheet', src='anim_tower.jpg', matte='close', hole_tol=0.35, holes=1500, region=(0, 20, 1792, 855),
                   erase=[(40, 365, 95, 430), (470, 365, 525, 430), (915, 365, 972, 430), (1350, 365, 1408, 430),
                          (40, 773, 95, 840), (596, 773, 652, 840), (1120, 773, 1175, 840)],
