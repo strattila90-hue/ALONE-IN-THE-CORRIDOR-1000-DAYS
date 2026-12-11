@@ -858,6 +858,28 @@ await step('v29.15: munkapad előtér, rövid LEVIATHAN-sáv', async () => {
     return o; });
   const vals = Object.values(r); return { ok: vals.length === 4 && vals.every(v => v === true), info: JSON.stringify(r) };
 });
+await step('kezelőpult (v29.16): bent a pajzsok helyett gépkapcsolók; szivattyú tölti a tartályt; betörésnél vissza a harci sáv', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    const vis = sel => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0; };
+    const tap = k => { const b = document.querySelector(`#shel-panel .spb[data-k="${k}"]`); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
+    clean(); c.expStart(); clean(); s.player.x = c.getBarricadeX() + 40; s.door = 0; s.doorTarget = 0; s.doorBroken = false; s.barricadeHp = s.barricadeMaxHp;
+    o.outsideShields = vis('#bottom-act') && !vis('#shel-panel');
+    c.doShelterAction(); await wait(1400); s.res.gen.on = false; s.shelLit = false; s.res.fuel = 3; s.res.wat = 0; s.res.sw = { mg: 1, light: 1, pump: 0 };
+    o.panel = vis('#shel-panel') && !vis('#bottom-act') && !vis('#weapon-strip') && document.querySelectorAll('#shel-panel .spb').length === 4;
+    const x0 = s.player.x; tap('sw_gen'); o.gen = s.res.gen.on && c.shelLight() && s.player.x === x0 && !s.shelGo;
+    tap('sw_pump'); o.pumpOn = c.swState('sw_pump') && c.pumpRun();
+    s.res.pumpT = c.PUMP_T - 0.05; c.pumpTick(0.1); o.pumped = s.res.wat === 1;
+    c.syncShelPanel(true); o.label = /1\/\d+ L/.test(document.querySelector('#shel-panel .spb[data-k="sw_pump"] .sps').textContent) && document.querySelector('#shel-panel .spb[data-k="sw_pump"]').classList.contains('run');
+    tap('sw_light'); o.light = !c.shelLight(); tap('sw_light');
+    tap('sw_mg'); o.mg = !c.swState('sw_mg'); tap('sw_mg');
+    c.saveCheckpoint(); const sv = JSON.parse(localStorage.getItem('c1k_save')); o.saved = sv.res.sw.pump === 1;
+    c.shelterIntruder(); await wait(300); c.syncShelPanel(); o.breach = !vis('#shel-panel') && vis('#bottom-act');
+    clean(); await wait(300); c.syncShelPanel(); o.back = vis('#shel-panel');
+    tap('sw_pump'); tap('sw_gen'); o.off = !s.res.gen.on && !c.pumpRun();
+    return o; });
+  const vals = Object.values(r); return { ok: vals.length === 12 && vals.every(v => v === true), info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
