@@ -628,6 +628,26 @@ async function run(browser, prof) {
       s.player.x = c.shelterGeom().trapX; c.exitShelter(); for (const e of s.enemies) e.hp = 0; return back; });
     return { ok: r.spot && r.room && r.n === 8 && b, info: JSON.stringify(r) + ' vissza: ' + b };
   });
+  await step('M6 (v29.7): csillesín a kapu előtt, holttest és rádió az úton, ágyban ébredés', async () => {
+    const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+      const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; };
+      clean(); if (c.inShelter()) c.exitShelter(); clean(); c.expStart(); clean(); s.exp.beacon = 6; s.door = 1; s.doorTarget = 1; s.player.x = c.cartX(); s.coins = Math.max(s.coins, 500);
+      const a = c.shelterAction(); o.cart = !!a && a.k === 'cart' && a.ok; return o; });
+    await sleep(600); await shot('csillesin_v297');
+    const b = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+      const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; };
+      s.exp.corpse = { i: 3, m: 120, meat: 6 }; s.exp.logs = []; s.exp.i = 2; c.expGo(1); clean(); s.adv.t = 99; s.adv.ev = [];
+      o.corpse = !!s.adv.corpse; o.radio = !!s.adv.radio; s.player.x = s.width * 0.35; return o; });
+    await sleep(700); await shot('holttest_v297');
+    const d = await S(async () => { const c = window.__c1k, s = c.state, wait = ms => new Promise(r => setTimeout(r, ms));
+      s.exp.corpse = null; const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; }; clean();
+      s.player.invulnTimer = 0; s.hp = 1; s.shield = 0; c.damagePlayer(1e9);
+      for (let k = 0; k < 120 && (s.devouring || s.dc); k++) await wait(100);
+      const ok = c.inShelter() && !s.gameOver && s.running && !document.getElementById('gameover-screen').classList.contains('active');
+      for (let k = 0; k < 40 && s.wake; k++) await wait(100);
+      s.player.x = c.shelterGeom().trapX; c.exitShelter(); clean(); s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 60; return ok; });
+    return { ok: r.cart && b.corpse && b.radio && d, info: JSON.stringify(r) + JSON.stringify(b) + ' ébredés: ' + d };
+  });
   await step('folyamatos haladás (v29.5): jobbra tartva a világ görög, a katona a sávban marad (HD + LOW)', async () => {
     await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
       c.__sk = setInterval(() => { for (const e of s.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); s.keys.add('KeyD'); });

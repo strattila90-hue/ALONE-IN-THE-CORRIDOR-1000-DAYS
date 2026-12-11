@@ -578,6 +578,27 @@ await step('csillesín (v29.7)', async () => {
   const ok = Object.values(r).every(v => v === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('felfedezések (v29.7): rádiónapló, hegesztett ajtó, tervrajzok, mérföldkő, kártya', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    const stand = (obj, secs) => { s.player.x = obj.x; for (let k = 0; k < secs * 10; k++) { s.player.x = obj.x; c.advUpdate(0.1); } };
+    clean(); c.expStart(); clean(); s.exp.logs = []; s.exp.sealed = []; s.exp.miles = []; s.res.bp = {};
+    s.exp.i = 2; c.expGo(1); clean(); o.radio = !!(s.adv && s.adv.radio);
+    if (o.radio) { stand(s.adv.radio, 1); o.log = s.exp.logs.includes(3) && !!s.card; await wait(1000); o.cardStays = !!s.card && s.phase === 'advance'; }
+    c.expGo(1); clean(); o.seal = !!(s.adv && s.adv.seal);
+    if (o.seal) { stand(s.adv.seal, 2); o.lockedNoCutter = !s.exp.sealed.includes(4);
+      s.res.bp.cutter = 2; stand(s.adv.seal, 2); o.opened = s.exp.sealed.includes(4) && Object.values(s.res.bp).some(v => v === 1); }
+    const k = Object.keys(c.BLUEPRINTS).find(q => q !== 'cutter' && s.res.bp[q] === 1) || 'bag'; s.res.bp[k] = 1; s.coins = 99999;
+    const pc0 = c.packCap(); s.res.bp.bag = 1; c.furnBuy('bp_bag'); o.built = s.res.bp.bag === 2 && c.packCap() === pc0 + 10;
+    s.exp.i = 0; c.expGo(-1); clean(); const m0 = c.barMult(); s.res.bp.plate = 1; c.furnBuy('bp_plate'); o.plate = s.res.bp.plate === 2 && Math.abs(c.barMult() - m0 * 1.25) < 1e-9;
+    s.exp.miles = []; s.exp.best = 2; const cr0 = s.coins; c.mileCheck(); o.noMile = s.coins === cr0;
+    s.exp.best = 3; c.mileCheck(); o.mile = s.coins === cr0 + 150 && s.exp.miles.includes(100); c.mileCheck(); o.mileOnce = s.coins === cr0 + 150;
+    s.card = null; s.exp.i = 2; c.expGo(-1); clean(); await wait(1000); o.homeCard = !!s.card;
+    c.saveCheckpoint(); c.continueGame(); o.save = s.exp.logs.includes(3) && s.exp.sealed.includes(4) && s.exp.miles.includes(100) && s.res.bp.bag === 2 && s.res.bp.plate === 2;
+    s.res.bp.plate = 0; clean(); return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
