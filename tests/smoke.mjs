@@ -660,6 +660,18 @@ async function run(browser, prof) {
       for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.pickups.length = 0; return ok; });
     return { ok: r.off && r.radar && r.lamp && r.head && b, info: JSON.stringify(r) + ' szabad: ' + b };
   });
+  await step('v29.9: a bázisban kattintásra (nem megállásra) működnek a gépek', async () => {
+    const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+      const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; };
+      clean(); if (c.inShelter()) c.exitShelter(); clean(); c.expStart(); clean(); s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 60; c.enterShelter(); clean(); await wait(1300);
+      const R = s.res; R.gen.on = false; R.gen.crank = 0; s.tapFx = null; s.player.x = c.shelterSpotX('gen'); await wait(600);
+      o.stand = R.gen.crank === 0 && !s.tapFx; s.player.x = c.shelterSpotX('load');
+      o.tap = c.shelterTap(c.shelterSpotX('gen'), c.laneFootY() - 60); return o; });
+    await sleep(250); await shot('v299_koppintas');
+    const d = await S(async () => { const c = window.__c1k, s = c.state, wait = ms => new Promise(r => setTimeout(r, ms));
+      for (let k = 0; k < 80 && s.shelGo; k++) await wait(50); const ok = s.res.gen.crank === 1; c.exitShelter(); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; return ok; });
+    return { ok: r.stand && r.tap && d, info: JSON.stringify(r) + ' végrehajtva: ' + d };
+  });
   await step('folyamatos haladás (v29.5): jobbra tartva a világ görög, a katona a sávban marad (HD + LOW)', async () => {
     await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; c.expStart(); s.enemies.length = 0; c.expGo(1); for (const e of s.enemies) e.hp = 0; s.enemies.length = 0; s.adv = { t: 99, ev: [], vents: [], warned: 0 };
       c.__sk = setInterval(() => { for (const e of s.enemies) if (e.hp > 0) c.damageEnemy(e, 1e9, false); }, 150); s.keys.add('KeyD'); });

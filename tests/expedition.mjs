@@ -278,7 +278,7 @@ await step('aggregátor, generátor, evés-ivás (v29.2)', async () => {
     R.fuel = 0; R.gen.on = false; let a = at('gen'); o.genSpot = !!a && a.k === 'gen';
     c.genCrank(); c.genCrank(); c.genCrank(); o.noFuel = !R.gen.on && !s.shelLit;
     R.fuel = 2; c.genCrank(); c.genCrank(); o.two = !R.gen.on; c.genCrank(); o.on = R.gen.on && s.shelLit;
-    await wait(300); o.btnShort = document.querySelector('#btn-act .ps').textContent;
+    await wait(300); o.btnShort = c.shelterAction().s; o.btnHiddenInside = !document.getElementById('btn-act').classList.contains('on'); /* v29.9: bent a gépekre koppintani kell */
     R.meat = 6; a = at('load'); o.loadSpot = !!a && a.k === 'load' && a.ok;
     o.loaded = c.mgLoad(10); o.mgMeat = R.mg.meat; o.packMeat = R.meat;
     R.meals = 0; R.wat = 0; for (let k = 0; k < 25; k++) c.shelTick(1); o.meals = R.meals; o.wat = R.wat;
@@ -293,7 +293,7 @@ await step('aggregátor, generátor, evés-ivás (v29.2)', async () => {
     c.exitShelter(); o.offOnExit = !R.gen.on && !s.shelLit;
     for (const e of s.enemies) e.hp = 0; s.barricadeHp = s.barricadeMaxHp;
     return o; });
-  const ok = r.genSpot && r.noFuel && r.two && r.on && r.btnShort === 'LEÁLL' && r.loadSpot && r.loaded === 6 && r.mgMeat === 6 && r.packMeat === 0
+  const ok = r.genSpot && r.noFuel && r.two && r.on && r.btnShort === 'LEÁLL' && r.btnHiddenInside && r.loadSpot && r.loaded === 6 && r.mgMeat === 6 && r.packMeat === 0
     && r.meals === 2 && r.wat === 4 && r.noPower && r.holdLoaded && r.holdStops && r.eatSpot && r.ate && r.drinkSpot && r.drank && r.full && r.trap && r.offOnExit;
   return { ok, info: JSON.stringify(r) };
 });
@@ -757,6 +757,31 @@ await step('végső ellenőrzés javításai (v29.8.1): túlhaladt fészek is ki
     const G = c.radarGeom(), b = ab.getBoundingClientRect();
     o.radarFree = !!G && (b.width < 3 || b.right <= G.x0 - 2 || b.left >= G.x1 + 2 || b.bottom <= G.y - 10 || b.top >= G.y + 18);
     ab.classList.remove('show'); document.getElementById('alert-txt').textContent = '';
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
+await step('kattintás a bázisban (v29.9): megállásra semmi, kattintásra odamegy és végrehajtja, visszajelzés csak a kattintásnál', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); if (c.inShelter()) c.exitShelter(); clean(); c.expStart(); clean(); s.door = 0; s.doorTarget = 0; s.player.x = c.getBarricadeX() + 60; c.enterShelter(); clean();
+    await wait(1300); const R = s.res; R.gen.on = false; R.gen.crank = 0; R.fuel = 3; s.tapFx = null;
+    s.player.x = c.shelterSpotX('gen'); await wait(1000);
+    o.noStandAct = R.gen.crank === 0 && !s.tapFx;
+    o.btnHidden = !document.getElementById('btn-act').classList.contains('on');
+    const fl = c.laneFootY();
+    o.emptyTap = c.shelterTap((c.shelterSpotX('load') + c.shelterSpotX('gen')) / 2, fl - 60) === false && !s.tapFx;
+    s.player.x = c.shelterSpotX('load');
+    o.tap = c.shelterTap(c.shelterSpotX('gen'), fl - 60) === true && !!s.tapFx && s.tapFx.k === 'gen' && !!s.shelGo;
+    for (let k = 0; k < 80 && s.shelGo; k++) await wait(50);
+    o.walkedAndActed = Math.abs(s.player.x - c.shelterSpotX('gen')) < 8 && R.gen.crank === 1;
+    // valódi koppintás a vásznon: nem lő, hanem odamegy
+    s.player.x = c.shelterSpotX('load'); const cv = document.getElementById('gameCanvas'); const b = cv.getBoundingClientRect();
+    const X = c.shelterSpotX('drink'), Y = fl - 60, hint0 = s.floatingTexts.length;
+    cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: b.left + X * b.width / s.width, clientY: b.top + Y * b.height / s.height, pointerType: 'touch', pointerId: 77, isPrimary: true }));
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 77 }));
+    o.realTap = !!s.shelGo && s.shelGo.k === 'drink' && !s.firingManual;
+    s.keys.add('KeyD'); await wait(150); s.keys.delete('KeyD'); o.cancel = !s.shelGo;
+    c.exitShelter(); clean();
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
