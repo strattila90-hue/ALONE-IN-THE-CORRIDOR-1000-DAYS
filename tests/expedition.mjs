@@ -537,6 +537,31 @@ await step('végső ellenőrzés javításai (v29.6.1): a táblák szövege ninc
   const ok = r.room && r.noAcid && r.noPickups && r.noSquash;
   return { ok, info: JSON.stringify(r) };
 });
+await step('ágyban ébredés + holttest (v29.7)', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    const die = async () => { c.__godOff = true; s.hp = 1; s.shield = 0; c.damagePlayer(1e9); for (let k = 0; k < 120 && (s.devouring || s.dc); k++) await wait(100); c.__godOff = false; };
+    clean(); c.expStart(); clean(); s.exp.i = 4; c.expGo(1); clean(); s.res.meat = 12; const day0 = s.res.day;
+    await die();
+    o.shelter = c.inShelter() && !s.gameOver && s.running && !document.getElementById('gameover-screen').classList.contains('active');
+    o.full = s.hp === s.maxHp && s.res.meat === 0 && s.res.day === day0 + 1 && s.exp.i === 0;
+    o.corpse = !!s.exp.corpse && s.exp.corpse.i === 5 && s.exp.corpse.meat === 12;
+    for (let k = 0; k < 40 && s.wake; k++) await wait(100);
+    s.player.x = c.shelterSpotX('trophy'); c.doShelterAction(); s.sleep = null; await die();
+    o.cleanWake = c.inShelter() && !s.shelRoom && !s.sleep && !s.gameOver && s.exp.corpse && s.exp.corpse.i === 5 && s.exp.corpse.meat === 12; // bent halt: a zsák marad, a holttest is
+    for (let k = 0; k < 40 && s.wake; k++) await wait(100);
+    clean(); s.player.x = c.shelterGeom().trapX; c.exitShelter(); clean(); s.res.meat = 0;
+    for (let k = 0; k < 5; k++) { c.expGo(1); clean(); }
+    o.atCorpse = s.exp.i === 5 && !!(s.adv && s.adv.corpse);
+    if (s.adv && s.adv.corpse) { s.player.x = s.adv.corpse.x; for (let k = 0; k < 15; k++) { c.advUpdate(0.1); } }
+    o.recovered = s.res.meat === Math.min(12, c.packCap()) && !s.exp.corpse; // ami nem fér a zsákba, elvész
+    s.exp.corpse = { i: 7, m: 280, meat: 3 }; c.saveCheckpoint(); const d = JSON.parse(localStorage.getItem('c1k_save'));
+    c.continueGame(); o.saveKeeps = !!s.exp.corpse && s.exp.corpse.i === 7;
+    delete d.exp.corpse; localStorage.setItem('c1k_save', JSON.stringify(d)); c.continueGame(); o.oldNone = !s.exp.corpse;
+    clean(); return o; });
+  const ok = Object.values(r).every(v => v === true);
+  return { ok, info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));

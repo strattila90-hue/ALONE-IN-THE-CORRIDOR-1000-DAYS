@@ -842,7 +842,7 @@ async function run(browser, prof) {
   });
   await step('v27 halál-mozi: a hős halálakor filmes kivégzés (lefejezés/szétszaggatás/raj), vér a képernyőn, majd game over hiba nélkül', async () => {
     const e0 = errors.length;
-    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.paused = false; const e = c.spawnEnemy('stalker'); e.x = s.player.x + 50; s.player.invulnTimer = 0; s.hp = 1; s.shield = 0; c.damagePlayer(80); });
+    await S(() => { const c = window.__c1k, s = c.state; for (const e of s.enemies) e.hp = 0; s.paused = false; if (c.inShelter()) c.exitShelter(); s.exp = null; /* v29.7: kiruccanáson az ágyban ébred – itt a kiruccanás nélküli game over-t nézzük */ const e = c.spawnEnemy('stalker'); e.x = s.player.x + 50; s.player.invulnTimer = 0; s.hp = 1; s.shield = 0; c.damagePlayer(80); });
     await sleep(1800);
     const mid = await S(() => { const s = window.__c1k.state; return { dc: !!s.dc, script: s.dc && s.dc.script, glass: (s.glass || []).length, cls: document.body.classList.contains('dc-on') }; });
     await shot('9_death');
