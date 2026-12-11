@@ -657,6 +657,23 @@ await step('végső ellenőrzés javításai (v29.7.1): ébredés-kép, leletek 
   const ok = ['wakeDrawn', 'floorMeat', 'records', 'noDouble', 'sealAt4', 'carried', 'sealIdx', 'cartBroken', 'cartFoes', 'cartOk', 'contCorpse', 'noErr', 'furnFit'].every(k => r[k] === true);
   return { ok, info: JSON.stringify(r) };
 });
+await step('hús (v29.8): ívben repül, a padlóra csapódik, ott remeg, csak utána húzódik be', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.exp.i = 2; c.expGo(1); clean(); s.res.meat = 0; s.pickups.length = 0;
+    s.player.x = 120; const e = c.spawnEnemy('brute'); e.x = s.width * 0.6; e.y = c.clampEnemyY(e, e.y); s.enemies = [];
+    for (let k = 0; k < 20 && !s.pickups.some(p => p.kind === 'meat'); k++) c.meatDrop(e);
+    const pk = s.pickups.find(p => p.kind === 'meat'); o.spawned = !!pk; if (!pk) return o;
+    o.arc = pk.vy < 0;
+    await wait(350); o.notYet = s.pickups.includes(pk) && s.res.meat === 0;
+    for (let k = 0; k < 30 && !(pk.splat > 0) && s.pickups.includes(pk); k++) await wait(50);
+    o.landed = pk.splat > 0 && Math.abs(pk.y - c.laneFootY()) <= 8;
+    for (let k = 0; k < 60 && s.pickups.includes(pk); k++) await wait(50);
+    o.collected = !s.pickups.includes(pk) && s.res.meat > 0;
+    o.draw = typeof c.drawMeat === 'function';
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
 // ---- END STEPS ----
 
 rec('nincs oldalhiba', errors.length === 0, errors.slice(0, 2).join(' | '));
