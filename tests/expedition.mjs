@@ -693,6 +693,21 @@ await step('nincs felbukkanás (v29.8): minden szörny a képen kívül születi
     return o; });
   return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
 });
+await step('radar-vonal (v29.8): halvány vonal felül, rekord-jel, piros pontok, nem takar HUD-ot, a menedékben nincs', async () => {
+  const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+    const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };
+    clean(); c.expStart(); clean(); s.exp.best = 7; c.expGo(1); await wait(300);
+    let G = c.radarGeom(); o.shown = !!G && G.x1 - G.x0 >= 120;
+    o.rec = !!G && G.rec === 280 && s.recM === 280;
+    const els = [...document.querySelectorAll('#hud-top .hud-panel, #btn-pause, #boss-hud, #gate-mon, #hud-needs')].filter(el => el.offsetParent && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05);
+    o.noOverlap = !!G && els.every(el => { const b = el.getBoundingClientRect(); return b.width < 3 || b.right <= G.x0 - 2 || b.left >= G.x1 + 2 || b.bottom <= G.y - 10 || b.top >= G.y + 18; });
+    clean(); for (let k = 0; k < 5; k++) c.spawnEnemy('swarmer'); G = c.radarGeom(); o.dots = G.dots === 5;
+    o.draw = typeof c.drawRadar === 'function';
+    c.expGo(-1); clean(); s.exp.i = 0; c.expArriveHome(false); clean(); c.enterShelter(); await wait(1200); o.noShelter = c.radarGeom() === null;
+    c.exitShelter(); clean();
+    return o; });
+  return { ok: Object.values(r).every(v => v === true), info: JSON.stringify(r) };
+});
 await step('lámpa (v29.8): a fegyveren / a t3 sisaklámpán ül, a fénykúp onnan indul', async () => {
   const r = await S(async () => { const c = window.__c1k, s = c.state, o = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     const clean = () => { for (const e of s.enemies) e.hp = 0; s.enemies = []; };

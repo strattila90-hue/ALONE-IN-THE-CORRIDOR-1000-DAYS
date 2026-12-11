@@ -4432,7 +4432,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         state.waveBannerTimer = 2.0;
       }
 
-      function resetGame() {
+      function resetGame() { state.recM = null; state.recBeat = 0; state.recFlash = 0; // v29.8
         if (pendingUpdate) { location.reload(); return; }
         resizeCanvas();
         const armor = ARMOR_TIERS[0];
@@ -5305,7 +5305,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         { // v29: a kiruccanás helye (v1 mentés → a menedék kapujánál)
           const X = Object.assign(d.v === 2 && d.exp ? { i: 0, best: d.exp.best | 0, nests: Array.isArray(d.exp.nests) ? d.exp.nests.slice() : [], beacon: d.exp.beacon | 0 } : { i: 0, best: 0, nests: [], beacon: 0 }, expExtraFrom(d.v === 2 ? d.exp : null)); // v29.7
           const at = d.v === 2 ? (d.scr | 0) : 0;
-          state.exp = X; X.i = at; newScreen();
+          state.exp = X; X.i = at; newScreen(); state.recM = X.best * EXP_M; state.recBeat = 0; // v29.8
           state.wave = zoneLevel(); state.gate = at === 0 ? 1 : 2; const B = expBiome(expMeters()); state.biome = B.i; state.biomeCyc = B.cyc;
           state.waveKills = 0; state.bossSpawnedForWave = state.wave; state.hp = state.maxHp; state.player.y = heroFloorY();
           if (at === 0) { setPhase('home'); state.door = 0; state.doorTarget = 0; state.doorBroken = false; state.barricadeHp = state.barricadeMaxHp; state.player.x = getBarricadeX() + 60;
@@ -5392,6 +5392,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       function expGo(dir) { // képernyőváltás: előre (+1) vagy hazafelé (−EXP_BACK)
         const X = state.exp; if (!X) return;
         newScreen(); state.pan = { dir: dir > 0 ? 1 : -1, t0: state.time }; // v29.5: a csúszás iránya követi a haladást
+        if (dir > 0 && X.i === 0) { state.recM = X.best * EXP_M; state.recBeat = 0; } // v29.8: az indulás előtti rekord a radar-vonalon
         X.i = dir > 0 ? X.i + 1 : Math.max(0, X.i - EXP_BACK); X.best = Math.max(X.best, X.i); X.px = Math.max(0, X.i - 1) * state.width; X.scr = 0; X.far = X.i; /* v29.5 */ stat('bestM', X.best * EXP_M, 'max');
         state.wave = zoneLevel(); state.gate = X.i === 0 ? 1 : 2;
         const B = expBiome(expMeters()), bch = B.i !== (state.biome | 0) || B.cyc !== (state.biomeCyc | 0);
@@ -6154,6 +6155,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
         const cost = cartCost(); if (state.coins < cost) return false;
         state.coins -= cost; const at = X.beacon, w = state.width;
         newScreen(); state.pan = { dir: 1, t0: state.time };
+        state.recM = X.best * EXP_M; state.recBeat = 0; // v29.8
         X.i = at; X.best = Math.max(X.best, at); X.px = (at - 1) * w; X.scr = 0; X.far = at;
         state.wave = zoneLevel(); state.gate = 2; const B = expBiome(expMeters()); state.biome = B.i; state.biomeCyc = B.cyc;
         pickDayMod(zoneLevel(X.best * EXP_M), false); // indulás otthonról – napi módosító
@@ -8650,6 +8652,65 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
           ctx.restore();
         }
         drawDayMod(w); drawCard(w, h); // v24
+        drawRadar(); // v29.8
+      }
+      // ===================== v29.8: RADAR-VONAL (halvány távolságmérő felül: rekord, szörnyek piros pontként) =====================
+      let radarBox = null, radarBoxT = -9;
+      function heroMeters() { const X = state.exp; if (!X) return 0; return X.i >= 1 ? EXP_M * (1 + X.px / Math.max(1, state.width)) : 0; }
+      function radarBand() { // szabad vízszintes sáv a felső HUD-sor alatt/mellett (képernyő-pixelben)
+        const obs = [], vis = el => el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05;
+        for (const el of document.querySelectorAll('#hud-top .hud-panel, #btn-pause, #boss-hud, #gate-mon, #hud-needs, #combo-box')) {
+          if (!vis(el)) continue; const b = el.getBoundingClientRect(); if (b.width > 2 && b.height > 2) obs.push(b);
+        }
+        let y = 16;
+        for (let tries = 0; tries < 6; tries++) {
+          let segs = [[8, CW - 8]];
+          for (const b of obs) { if (b.bottom <= y - 10 || b.top >= y + 18) continue;
+            for (let i = segs.length - 1; i >= 0; i--) { const [a0, a1] = segs[i]; if (b.right <= a0 || b.left >= a1) continue;
+              const add = []; if (b.left - 14 > a0) add.push([a0, b.left - 14]); if (b.right + 14 < a1) add.push([b.right + 14, a1]); segs.splice(i, 1, ...add); } }
+          let best = null; for (const g of segs) if (!best || g[1] - g[0] > best[1] - best[0]) best = g;
+          if (best && best[1] - best[0] >= Math.min(260, CW * 0.38)) return { x0: best[0], x1: best[1], y };
+          let nb = y + 12; for (const b of obs) if (!(b.bottom <= y - 10 || b.top >= y + 18)) nb = Math.max(nb, b.bottom + 12);
+          y = nb; if (y > CH * 0.3) break;
+        }
+        return null;
+      }
+      function radarGeom() {
+        const X = state.exp; if (!X || X.i < 1 || inShelter() || !state.running) return null;
+        if (!radarBox || state.time - radarBoxT > 0.5 || state.time < radarBoxT) { radarBox = radarBand(); radarBoxT = state.time; }
+        const B = radarBox; if (!B) return null;
+        const rec = state.recM != null ? state.recM : X.best * EXP_M, me = heroMeters();
+        const span = Math.max(160, rec * 1.12, me + 90), mx = m => B.x0 + (B.x1 - B.x0) * Math.max(0, Math.min(1, m / span));
+        const alive = state.enemies.filter(e => e.hp > 0); const dm = [];
+        for (const e of alive) { if (dm.length >= 60) break; dm.push(me + (e.x - state.player.x) / Math.max(1, state.width) * EXP_M); }
+        return { x0: B.x0, x1: B.x1, y: B.y, rec, me, span, mx, dots: alive.length, dm };
+      }
+      function drawRadar() {
+        const G = radarGeom(); if (!G) return;
+        const k = ctx.canvas.width / Math.max(1, CW), t = state.time, small = CH < 500;
+        if (G.rec > 0 && G.me > G.rec && !state.recBeat) { state.recBeat = 1; state.recFlash = 1.6; addFloatingText(state.player.x, state.player.y - 90, 'ÚJ REKORD!', '#fbbf24', 1.8, 16); AudioEngine.playTone && AudioEngine.playTone(880, 0.12, 0.06, 'triangle'); }
+        if (state.recFlash > 0) state.recFlash = Math.max(0, state.recFlash - 1 / 60);
+        ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.textBaseline = 'top';
+        const y = G.y, x0 = G.x0, x1 = G.x1;
+        ctx.globalAlpha = 0.34; ctx.fillStyle = '#d8d2c0'; ctx.fillRect(x0, y, x1 - x0, 1.5); // a halvány vonal
+        for (let m = 100; m < G.span; m += 100) { const x = G.mx(m), big = m === 250 || m % 500 === 0 || m === 100; ctx.fillRect(x - 0.5, y - (big ? 4 : 2), 1, big ? 8 : 4); }
+        ctx.globalAlpha = 0.5; ctx.fillRect(x0, y - 4, 1.5, 9); // a menedék
+        // az előző rekord: borostyán jel + felirat
+        if (G.rec > 0) { const rx = G.mx(G.rec), fl = state.recFlash > 0 ? 0.5 + 0.5 * Math.sin(t * 20) : 0;
+          ctx.globalAlpha = 0.85; ctx.fillStyle = fl ? '#fff1b8' : '#f2a516'; ctx.fillRect(rx - 1, y - 6, 2.5, 13);
+          ctx.font = `800 ${small ? 12 : 13}px "HollowMary Text", monospace`; ctx.textAlign = rx > x1 - 60 ? 'right' : 'center';
+          ctx.globalAlpha = 0.7; ctx.fillText(`REKORD ${Math.round(G.rec)} m`, Math.min(rx, x1), y + 6); }
+        // a pásztázó ping
+        const sw = x0 + ((t * 0.45) % 1) * (x1 - x0);
+        ctx.globalAlpha = 0.16; const gr = ctx.createLinearGradient(sw - 40, 0, sw, 0); gr.addColorStop(0, 'rgba(255,60,50,0)'); gr.addColorStop(1, 'rgba(255,60,50,1)'); ctx.fillStyle = gr; ctx.fillRect(sw - 40, y - 3, 40, 7);
+        // a szörnyek piros pontként
+        for (const m of G.dm) { const x = G.mx(m), d = Math.abs(x - sw), br = d < 26 ? 1 - d / 26 : 0;
+          ctx.globalAlpha = 0.55 + 0.45 * br; ctx.fillStyle = br > 0.3 ? '#ff7a6a' : '#e0242c'; ctx.beginPath(); ctx.arc(x, y + 0.75, 2.2 + br * 1.6, 0, Math.PI * 2); ctx.fill(); }
+        // R. Voss: csontfehér nyílhegy
+        const hx = G.mx(G.me); ctx.globalAlpha = 0.95; ctx.fillStyle = '#efe7d4'; ctx.beginPath(); ctx.moveTo(hx + 5, y + 0.75); ctx.lineTo(hx - 3, y - 4.5); ctx.lineTo(hx - 1, y + 0.75); ctx.lineTo(hx - 3, y + 6); ctx.closePath(); ctx.fill();
+        // a darabszám
+        if (G.dots > 0) { ctx.font = `900 ${small ? 13 : 14}px "HollowMary", monospace`; ctx.textAlign = 'left'; ctx.fillStyle = '#ff4b4b'; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(x0 + 4, y + 13, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillText('× ' + G.dots, x0 + 10, y + 6); }
+        ctx.restore();
       }
       // ===================== v24: tíz új rendszer egyben (tulajdonosi kérés: „összes egyszerre”) =====================
       // ---- 1) Leviathan-változatok biomonként ----
@@ -13159,7 +13220,7 @@ body.dc-on #touch-hint,body.dc-on #hud-top,body.dc-on #bottom-bar,body.dc-on #to
       buf.addEventListener('contextlost', () => Dbg.report('E600', 'contextlost (puffer)'));
       window.addEventListener('keydown', e => { if (e.code === 'F3' || e.code === 'Backquote') { e.preventDefault(); setDebugOpen(!Dbg.open); } });
 
-      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, closeMenu, hdFront, offR, shelterIntruder, inFlashlight, meatDrop, clampEnemyY, laneFootY, drawMeat, spawnPickup, getLamp, muzzlePoint, heroGeom, saveBest, BLUEPRINTS, bpFind, bpBuild, mileCheck, logStage, sealStage, barMult, cartX, cartCost, cartRide, wakeInBed, finishGameOver, troDmgMult, troMeatMult, troHead, troElite, enterTrophy, exitTrophy, trophyGeom, trophyPlaques, drawBossHead, nestWarnCheck, midXs, resizeCanvas, advUpdate, bgScrollX, phaseMove, scrollWorld, expScroll, expStage, roadScroll, GATE_HP_MULT, applyArmorStats, getArmorConfig, furnRepair, furnRepairCost, furnBreak, furnBuy, fuelMax, watCap, mealsCap, ownedWeapons, ammoRefillAllCost, rackRefillCost, medkitToCab, furnUseMed, openFurn, FURN_DEFS, shelterBg, fgLayersOn, shelterSpotX, shelterSpot, sleepStart, genCrank, mgLoad, shelTick, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
+      if (/[?&]debug\b/.test(location.search)) window.__c1k = { state, closeMenu, radarGeom, drawRadar, hdFront, offR, shelterIntruder, inFlashlight, meatDrop, clampEnemyY, laneFootY, drawMeat, spawnPickup, getLamp, muzzlePoint, heroGeom, saveBest, BLUEPRINTS, bpFind, bpBuild, mileCheck, logStage, sealStage, barMult, cartX, cartCost, cartRide, wakeInBed, finishGameOver, troDmgMult, troMeatMult, troHead, troElite, enterTrophy, exitTrophy, trophyGeom, trophyPlaques, drawBossHead, nestWarnCheck, midXs, resizeCanvas, advUpdate, bgScrollX, phaseMove, scrollWorld, expScroll, expStage, roadScroll, GATE_HP_MULT, applyArmorStats, getArmorConfig, furnRepair, furnRepairCost, furnBreak, furnBuy, fuelMax, watCap, mealsCap, ownedWeapons, ammoRefillAllCost, rackRefillCost, medkitToCab, furnUseMed, openFurn, FURN_DEFS, shelterBg, fgLayersOn, shelterSpotX, shelterSpot, sleepStart, genCrank, mgLoad, shelTick, packCap, needsTick, addMeat, ARMOR_MODS, setPause, siegeRate, siegeTick, siegeEta, turretPower, inShelter, shelterGeom, shelterAction, doShelterAction, enterShelter, exitShelter, getBarricadeX, heroFloorY, bfx, updateAlert, AudioEngine, isNest, isBeacon, expStart, expArriveHome, shelterGate, expGo, expBiome, pickEnemyTypeForWave, expMeters, zoneLevel, homeScreen, dayCleared, gateOn, doorBlocked, arriveAtGate, tutStart, tutEnd, tutReset, drawKeyArt, frontOf, effWeapon, throwFlare, setGateTarget, gatePinch, ammoOf, ammoMax, ammoSet, ammoPickup, ammoRefillAll, deathCineStart, addGlass, sawFire, gateNear, noiseMul, fitShop, loseLimb, reactHit, wallImpact, limbCut, bossUpdate, bossFxUpdate, storyCard, pickDayMod, DAY_MODS, maybeElite, droneUpdate, sideStart, sideUpdate, loadStats, renderRecords, bossVarInit, BOSS_VARS, bossSpecial, gateNumText, halluUpdate, weaponFx, wfxOf, advStart, MON_VOICES, damagePlayer, saveCheckpoint, loadCheckpoint, continueGame, BIOMES, biomeOf, setBiome(i, c) { state.biome = i | 0; state.biomeCyc = c | 0; }, endDay: () => { state.waveKills = state.waveTargetKills; for (const e of state.enemies) e.hp = 0; dayCleared(); }, leverPull, gateGeom, laneFootY, playIntro, endIntro, Intro, fireSalvo, salvoState, SALVO_CD, Dbg, decalCv, getEnemySprite, getHeroSprite, muzzlePoint, fireWeapon, heroAnim, drawPlayer, spawnEnemy, damageEnemy, dismember, hdDeathSprite, ENEMY_TYPES, paintSplat, startWave, triggerJumpScare, selectWeapon, explodeAt, WEAPONS, HD, useHD, setQuality(q) { settings.quality = q; saveSettings(); applyQuality(); }, hdRes: () => hdRes, placeTrap, canPlaceTrap, TRAP_DEFS, enterBuild, exitBuild, toggleBuild, buySlot, upgradeSlot, sellSlot, migrateTurrets, TURRET_DEFS, slotPos, deckY, deckFootY, wreckRect, floorBotY, AIM_MIN, AIM_MAX, getBarricadeX };
       // v15: előmelegítés – minden szörny-sprite, sziluett és húscafat-darabolás a menüben készül el, apránként (játék közben nincs döccenés)
       (function prewarm() {
         const jobs = [];
