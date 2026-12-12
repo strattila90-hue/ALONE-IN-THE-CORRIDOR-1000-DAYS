@@ -4,6 +4,16 @@
 
 Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower defense és hentelős horror egyben, HTML5 Canvas és Vanilla JavaScript alapokon — mobil-első (landscape) kialakítással, offline PWA támogatással és PWABuilder APK-kompatibilitással.
 
+<img src="icon-192.png" width="96" alt="Ikon"> 
+
+**Röviden:** lőj, építs tornyokat és csapdákat, és éld túl az 1000 napot a lezuhant ISV Hollow Mary roncsánál. 26 fegyver, 19 szörnytípus, boss-csaták, fekvő képernyő, internet nélkül is. *Erőszakos, véres tartalom.*
+
+| Főmenü | Harc | Bolt |
+|---|---|---|
+| ![Főmenü](docs/bemutato/1-fomenu.jpg) | ![Harc](docs/bemutato/2-harc.jpg) | ![Bolt](docs/bemutato/3-bolt.jpg) |
+
+📖 **Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
+
 ## 📲 Android APK letöltése
 
 **[⬇ alone-corridor-1000d-v20.apk letöltése](https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk)**
