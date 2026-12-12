@@ -1251,7 +1251,7 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
   box-shadow:0 5px 0 #000,0 0 16px color-mix(in srgb,var(--ac) 18%,transparent),inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.4) !important;color:#f2f6ef}
 .v20-tiles .tile .ic{font-size:clamp(28px,4.2vh,40px) !important;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 60%,transparent))}
 .v20-tiles .tile .tl{white-space:nowrap;font:400 clamp(13px,1.35vw,17px)/1.05 "HollowMary",sans-serif;letter-spacing:.06em}
-.v20-tiles .tile .ts{font:600 11px/1 "HollowMary Text",sans-serif;letter-spacing:.16em;color:var(--ac);opacity:.9}
+.v20-tiles .tile .ts{white-space:nowrap;font:600 11px/1 "HollowMary Text",sans-serif;letter-spacing:.08em;color:var(--ac);opacity:.9}
 .ts.rv b,.rf small b{text-transform:none;font:400 1.15em/1 "HollowMary",sans-serif;letter-spacing:.06em;color:#b7f7c4}
 .rf{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1}
 .rf small{font:600 11px/1 "HollowMary Text",sans-serif;letter-spacing:.14em;opacity:.85}
@@ -1286,7 +1286,7 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
 #start-screen.v20-start{background:#030404;justify-content:flex-start !important;align-items:stretch !important}
 #start-screen.v20-start>.hero-card{display:flex !important;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,22px) !important;
   width:min(46vw,600px) !important;max-width:none;position:relative;z-index:2}
-#start-screen .v20-brand{gap:2px}
+#start-screen .v20-brand{gap:2px;align-self:stretch}
 #start-screen .v20-kicker{color:#c9433f;letter-spacing:.3em;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #start-screen .hero-title .t-small{letter-spacing:.26em;color:#cfc3a8;white-space:nowrap;font-size:clamp(13px,1.75vw,24px)}
 #start-screen .hero-title .t-big{font-size:clamp(44px,7.4vw,108px);color:#e9f5e2;
@@ -1309,7 +1309,7 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
 #start-screen .v20-tiles .tile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);opacity:.75}
 #start-screen .v20-tiles .tile .ic{font-size:clamp(22px,3.4vh,30px) !important;flex:0 0 auto;filter:drop-shadow(0 0 4px rgba(0,0,0,.9)) saturate(.55)}
 #start-screen .v20-tiles .tile .tl{font-size:clamp(14px,1.35vw,18px);letter-spacing:.08em}
-#start-screen .v20-tiles .tile .ts{display:block;margin-left:auto;font-size:11px;letter-spacing:.16em;color:color-mix(in srgb,var(--ac) 75%,#d8ccb6);opacity:.85;border:0 !important;padding:0 !important}
+#start-screen .v20-tiles .tile .ts{display:block;margin-left:auto;font-size:11px;letter-spacing:.1em;color:color-mix(in srgb,var(--ac) 75%,#d8ccb6);opacity:.85;border:0 !important;padding:0 !important}
 #start-screen .v20-tiles .tile:hover,#start-screen .v20-tiles .tile:focus-visible{transform:translateX(4px);border-color:var(--ac) !important;
   box-shadow:0 4px 0 #000,0 0 18px color-mix(in srgb,var(--ac) 30%,transparent),inset 0 1px 0 rgba(255,220,180,.12) !important}
 #start-screen .v20-tiles .tile.primary{--ac:#e0563f;grid-column:1/-1;min-height:clamp(56px,11vh,84px) !important;border-color:#6b2419 !important;
@@ -1331,6 +1331,7 @@ html,body,button,input,select{font-family:"HollowMary","HollowMary Text",ui-mono
 #start-screen .v20-tiles #btn-refresh3 .ts,#start-screen .v20-tiles #btn-refresh3 .ts.rv{display:block !important;margin-left:0;font-size:10px;letter-spacing:.08em}
 #start-screen .v20-tiles #btn-refresh3{flex-direction:column !important;align-items:flex-start;justify-content:center !important;gap:1px !important;padding-left:12px !important}
 #start-screen .v20-tiles #btn-refresh3 .ic{position:absolute;right:8px;top:50%;transform:translateY(-50%);opacity:.8}
+@media (max-width:700px) and (max-height:420px){#start-screen .v20-tiles #btn-refresh3 .ts.rv{display:none !important}#start-screen .v20-tiles #btn-refresh3 .tl{font-size:12px;letter-spacing:.02em}}
 .v20-tiles [data-view="mv-story"]{--ac:#b5524a !important}.v20-tiles [data-view="mv-controls"]{--ac:#8b7bb0 !important}.v20-tiles [data-view="mv-settings"]{--ac:#9aa3a6 !important}.v20-tiles [data-view="mv-records"]{--ac:#c9a248 !important}
 #btn-intro{--ac:#b98f3c !important}#btn-apk{--ac:#6fae6a !important}#btn-refresh3{--ac:#5fa79b !important}#btn-install{--ac:#5d8fb0 !important}
 /* a megfigyelő-kamera a jobb alsó sarokban */
@@ -2093,7 +2094,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
     </div>
     <button id="btn-build" type="button" title="Építési mód: csapdák lerakása (B)" aria-label="Építés"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span id="ps-build">ÉPÍT</span></button>
     <button id="btn-salvo" type="button" title="Rakéta-sorozatvető a roncs rakteréből (R)" aria-label="Rakéta-sorozatvető"><svg class="ic" aria-hidden="true"><use href="#i-salvo"/></svg><span id="ps-salvo">RAKÉTA</span><i class="sv-ring"></i></button>
-    <div id="rotate-hint" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>FORDÍTSD EL A TELEFONT</b><span>A játék fekvő módban fut – így nagyobb a játéktér.</span></div>
+    <div id="rotate-hint" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>FORDÍTSD EL A KÉSZÜLÉKET</b><span>A játék fekvő helyzetben fut, így nagyobb a játéktér.</span></div>
     <button id="btn-seal" type="button" title="A kapu karja: nyit / zár (L)" aria-label="A kapu karja: nyitás vagy zárás"><svg class="ic" aria-hidden="true"><use href="#i-seal"/></svg><span>NYIT <b class="sl-key">L</b></span><i class="sl-bar"></i></button>
 
     <div class="overlay-screen" id="menu-modal">
@@ -2154,15 +2155,15 @@ body.shel-calm.shel-room #shel-panel{display:none}
         <div class="v20-views">
         <div class="menu-view active" id="mv-main">
           <p class="hero-sub">
-            VÉDD A RONCSOT A SÖTÉTSÉGBŐL ELŐTÖRŐ MUTÁNS RAJOKKAL SZEMBEN • 26 FEGYVER • TORNYOK • CSAPDÁK • RAKÉTA-SOROZATVETŐ
+            VÉDD A RONCSOT A MUTÁNS RAJOK ELLEN.<br>26 FEGYVER • TORNYOK • CSAPDÁK
           </p>
           <div class="menu-stack v20-tiles">
             <button class="hbtn primary tile" id="btn-continue" type="button" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span class="tl">FOLYTATÁS</span><span class="ts">MENTÉS</span></button>
             <button class="hbtn primary tile" id="btn-start" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span class="tl">BEVETÉS INDÍTÁSA</span><span class="ts">AZ 1. NAP VÁR</span></button>
             <button class="hbtn tile" data-view="mv-story" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="tl">NAPLÓ</span><span class="ts">DOSSZIÉ</span></button>
             <button class="hbtn tile" data-view="mv-controls" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pad"/></svg><span class="tl">IRÁNYÍTÁS</span><span class="ts">GOMBOK</span></button>
-            <button class="hbtn tile" data-view="mv-settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span class="tl">BEÁLLÍTÁS</span><span class="ts">KÉP • HANG</span></button>
-            <button class="hbtn tile" data-view="mv-records" type="button"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="tl">REKORDOK</span><span class="ts">STATISZTIKA</span></button>
+            <button class="hbtn tile" data-view="mv-settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span class="tl">BEÁLLÍTÁS</span><span class="ts">OPCIÓK</span></button>
+            <button class="hbtn tile" data-view="mv-records" type="button"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="tl">REKORDOK</span><span class="ts">TOPLISTA</span></button>
             <button class="hbtn tile" id="btn-intro" type="button"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="tl">INTRÓ</span><span class="ts">ÚJRA</span></button>
             <a class="hbtn tile" id="btn-apk" href="https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk" target="_blank" rel="noopener" download><svg class="ic" aria-hidden="true"><use href="#i-apk"/></svg><span class="tl">APK</span><span class="ts">LETÖLTÉS</span></a>
             <button class="hbtn tile" id="btn-refresh3" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tl">FRISSÍTÉS</span><span class="ts rv">VERZIÓ <b class="ver"></b></span></button>
@@ -2255,7 +2256,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.19';
+      const GAME_VERSION = 'v29.20';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {

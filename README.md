@@ -10,7 +10,7 @@ A **HOLLOW** (korábbi nevén Alone in the Corridor: 1000 Days) kézzel rajzolt,
 |---|---|---|
 | ![Főmenü](docs/bemutato/1-fomenu.jpg) | ![Harc](docs/bemutato/2-harc.jpg) | ![Bolt](docs/bemutato/3-bolt.jpg) |
 
-📖 **Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
+**Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
 
 ## Android APK letöltése
 
@@ -89,7 +89,7 @@ A **HOLLOW** (korábbi nevén Alone in the Corridor: 1000 Days) kézzel rajzolt,
 
 - **Felső sáv:** csak két egyforma, horror stílusú gomb maradt: **BOLT** és **MENÜ**. A MENÜ alól véres, előkúszó lenyíló menü jön elő: folytatás, fegyvertár, hang, beállítások, méret, hibakereső, frissítés, újrakezdés, főmenü. Ha mellé koppintasz, folytatódik a játék.
 - **Horror bolt:** sötét, rozsdás, vérző stílus. A fejlesztőgombok egyformák, mind elérhető (telefonon is görgethető), és mindegyiken látszik egy szintsáv (pl. `7/20`).
-- **2× több fejlesztés:** tűzgyorsaság és sebzés 20 szint, hűtés és kritikus 10 szint. A páncélmodulok 20 szintesek (a szervómotor 10). Fél úton ⭐ MESTER (+15%), maxon ⭐⭐ LEGENDA (+30%).
+- **2× több fejlesztés:** tűzgyorsaság és sebzés 20 szint, hűtés és kritikus 10 szint. A páncélmodulok 20 szintesek (a szervómotor 10). Fél úton MESTER (+15%), maxon LEGENDA (+30%).
 - **Több gusztustalanság:** spriccelő artériás vér, vonszolt vércsík, pattanó gennyhólyagok, epehányás, kifolyó belek, nyüvek, rángatózó hullák, leszakadó fej, kettéhasadó test, vér a barikádon és a képernyő szélén.
 - **Váratlan fordulatok** (a 2. naptól, ritkán): feltámadó hulla, parazitákra szétrobbanó szörny, szellőzőből lehulló szörnyek, áramszünetben előreugró szörny, megmozduló hullakupac.
 - **Félelmetesebb hangok:** a félelemmel sötétülő hajózúgás, fémnyikorgás, nedves hörgés, sikolyok, ijesztő hangeffektek a meglepetéseknél, fröccsenés, pukkanás, halálhörgés, csontroppanás, belek hangja. A 26 fegyvernek saját hangja van.
@@ -106,10 +106,10 @@ A **HOLLOW** (korábbi nevén Alone in the Corridor: 1000 Days) kézzel rajzolt,
 ## Fegyverek, páncélok, fejlesztések (v16)
 
 - **26 fegyver** – 10 új, filmes fegyver: Kézi Ágyú Revolver, Dobtáras Harci Sörétes, Sárkánylehelet Sörétes (gyújtósörét), Vöröslézer Gatling, Bálnavadász Szigonyágyú (láncos szigony, 6 átütés), Négycsövű Rakétaraj (4 önirányító rakéta), Ionvihar Projektor (10-es villámlánc), Kazettás Pokolakna (6 kisbomba), Nap-Lándzsa Orbitális Lézer (széles aranysugár), Antianyag Megsemmisítő (óriás vonzó gömb).
-- **🎬 Filmes lövések**: a nehézfegyverek fényvillanással, lökéshullám-gyűrűvel és szikrazáporral lőnek (a villanás a Képernyőrázás beállítással kapcsol ki).
-- **Fegyverfejlesztés fegyverenként 4 ágon**: tűzgyorsaság 10 szint, sebzés 10 szint, hűtés 5 szint, kritikus 5 szint. Ha mind maxon van: **⭐ MESTER** (+15% sebzés).
+- **Filmes lövések**: a nehézfegyverek fényvillanással, lökéshullám-gyűrűvel és szikrazáporral lőnek (a villanás a Képernyőrázás beállítással kapcsol ki).
+- **Fegyverfejlesztés fegyverenként 4 ágon**: tűzgyorsaság 10 szint, sebzés 10 szint, hűtés 5 szint, kritikus 5 szint. Ha mind maxon van: **MESTER** (+15% sebzés).
 - **8 páncélszint** (új: Bastion, Spectre, Juggernaut, Leviatán-Csontpáncél), mind saját hős-kinézettel.
-- **Páncélmodulok**: 🧱 Páncéllemez, 🔋 Pajzskondenzátor, ♻️ Pajzs-regenerátor (10–10 szint), 🦿 Szervómotorok (5 szint).
+- **Páncélmodulok**: Páncéllemez, Pajzskondenzátor, Pajzs-regenerátor (10–10 szint), Szervómotorok (5 szint).
 - **Egységes ikongombok**: minden gomb piktogram, azonos méretű, nagy érintési felülettel; a HUD feliratai ikonok lettek, így kisebb helyet foglal.
 - **Verziószám**: a főmenüben, a szünet-menüben és játék közben a sarokban (pl. `v16`).
 
@@ -128,7 +128,7 @@ A 8. naptól nagyobb hordák jönnek (egyszerre akár 200 szörny), és minden 3
 ## Sebességmérő és hibakereső (v13)
 
 - Alul középen (asztalon jobb alsó sarokban) a **sebességmérő**: `FPS · képkocka-idő`. Zöld ≥ 50, sárga ≥ 30, piros < 30 FPS. Kikapcsolható: Beállítások → Sebességmérő.
-- Koppints rá (vagy **F3** / 📊) → **Hibakereső**: élő mérések (logika/rajzolás ms, szörnyek, részecskék), hibanapló hibakódokkal, `+100 SZÖRNY` stresszteszt, grafikai minőség (AUTO / MAGAS / ALACSONY), `MÁSOLÁS` (hibajelentés vágólapra).
+- Koppints rá (vagy **F3**) → **Hibakereső**: élő mérések (logika/rajzolás ms, szörnyek, részecskék), hibanapló hibakódokkal, `+100 SZÖRNY` stresszteszt, grafikai minőség (AUTO / MAGAS / ALACSONY), `MÁSOLÁS` (hibajelentés vágólapra).
 
 | Kód | Jelentés |
 |---|---|
