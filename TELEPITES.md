@@ -1,6 +1,6 @@
-# Telepítési útmutató – Alone in the Corridor: 1000 Days
+# Telepítési útmutató – HOLLOW
 
-Alone in the Corridor: 1000 Days: kézzel rajzolt sci-fi túlélőhorror. Egyszerre lövöldözős és toronyvédő játék: R. Voss katonaként egy lezuhant űrhajó roncsánál küzdesz a szörnyhordák ellen, tornyokat és csapdákat építesz, és ajtóról ajtóra haladsz. 26 fegyver, 19 szörnytípus, boss-csaták. Fekvő képernyőn fut, internet nélkül is. *Erőszakos, véres tartalom, felnőtteknek ajánlott.*
+HOLLOW: kézzel rajzolt sci-fi túlélőhorror. Egyszerre lövöldözős és toronyvédő játék: R. Voss katonaként egy lezuhant űrhajó roncsánál küzdesz a szörnyhordák ellen, tornyokat és csapdákat építesz, és ajtóról ajtóra haladsz. 26 fegyver, 19 szörnytípus, boss-csaták. Fekvő képernyőn fut, internet nélkül is. *Erőszakos, véres tartalom, felnőtteknek ajánlott.*
 
 - **Android-alkalmazás (APK):** https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk
 - **Webes változat (iPhone, iPad, számítógép):** https://strattila90-hue.github.io/ALONE-IN-THE-CORRIDOR-1000-DAYS/ (ehhez a repóban be kell kapcsolni a GitHub Pages-t, lásd a README „Élesítés” részét)
@@ -13,7 +13,7 @@ Követelmény: Android 5.0 vagy újabb. Az alkalmazás nincs a Play Áruházban,
 2. A böngésző letölti a fájlt (`alone-corridor-1000d-v20.apk`). Ha azt írja, hogy „a fájl ártalmas lehet”, válaszd a **Letöltés mégis** lehetőséget.
 3. Koppints a letöltött fájlra (az értesítésben vagy a **Fájlok › Letöltések** mappában).
 4. Első alkalommal az Android engedélyt kér: koppints a **Beállítások** gombra, kapcsold be az **Engedélyezés ebből a forrásból** kapcsolót, majd lépj vissza.
-5. Koppints a **Telepítés** gombra, végül a **Megnyitás** gombra. Az alkalmazás ezentúl a(z) **Corridor 1000D** ikonnal indul a kezdőképernyőről.
+5. Koppints a **Telepítés** gombra, végül a **Megnyitás** gombra. Az alkalmazás ezentúl a(z) **HOLLOW** ikonnal indul a kezdőképernyőről.
 
 Ha a Google Play Protect „ismeretlen alkalmazásnak” jelzi: **További részletek › Telepítés mindenképp**. Ezt azért írja, mert az alkalmazás nem a Play Áruházból jön; nincs benne reklám, és nem gyűjt adatot.
 

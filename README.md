@@ -1,8 +1,6 @@
-# ALONE IN THE CORRIDOR: 1000 DAYS
+# HOLLOW
 
-> ⚠️ **MI-asszisztensek / AI assistants:** olvasd el az [`AGENTS.md`](./AGENTS.md) fájlt módosítás előtt – a jelenlegi verzió csak javítható, a fő irányzattól nem térhet el.
-
-Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower defense és hentelős horror egyben, HTML5 Canvas és Vanilla JavaScript alapokon — mobil-első (landscape) kialakítással, offline PWA támogatással és PWABuilder APK-kompatibilitással.
+A **HOLLOW** (korábbi nevén Alone in the Corridor: 1000 Days) kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, toronyvédő és véres horrorjáték egyben, HTML5 Canvas és Vanilla JavaScript alapokon — mobil-első (landscape) kialakítással, offline PWA támogatással és PWABuilder APK-kompatibilitással.
 
 <img src="icon-192.png" width="96" alt="Ikon"> 
 
@@ -14,15 +12,15 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 
 📖 **Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
 
-## 📲 Android APK letöltése
+## Android APK letöltése
 
-**[⬇ alone-corridor-1000d-v20.apk letöltése](https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk)**
+**[alone-corridor-1000d-v20.apk letöltése](https://github.com/strattila90-hue/ALONE-IN-THE-CORRIDOR-1000-DAYS/raw/main/download/alone-corridor-1000d-v20.apk)**
 
 > **v20: új aláíró kulcs.** Ha a régi (v19 vagy korábbi) app telepítve van, **egyszer töröld le**, és csak utána telepítsd az újat, különben az Android nem engedi felülírni. Később már nem kell törölni.
 
 1. Nyisd meg a fenti linket a telefonon, töltsd le az APK-t.
 2. Koppints rá, és engedélyezd a „telepítés ismeretlen forrásból” opciót a böngésződnek / fájlkezelődnek.
-3. Telepítés után a **Corridor 1000D** ikonnal indul, fekvő teljes képernyőn, internet nélkül is.
+3. Telepítés után a **HOLLOW** ikonnal indul, fekvő teljes képernyőn, internet nélkül is.
 
 **Önálló frissítés (2.1-es apptól):**
 - **A játék** magától frissül a repóból (`main` ág): induláskor, minden visszatéréskor, és játék közben 10 percenként ellenőriz. Ha változott, a főmenüben azonnal betölti („Játék frissítve”), játék közben pedig akkor, amikor a főmenübe lépsz. Csak akkor tölt le, ha tényleg van új verzió (ETag), így nem fogyaszt fölöslegesen mobiladatot.
@@ -47,11 +45,11 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 - **Mobil / Érintőképernyő:**
   - Bal alsó virtuális joypad: mozgás balra-jobbra a roncs fedélzetén.
   - Jobb alsó `TŰZ` gomb: tüzelés balról jobbra.
-  - `🎯 AUTO` gomb: folyamatos automata tüzelés be-/kikapcsolása.
-  - `🔄 FEGYVER` gomb: gyors váltás a feloldott fegyverek között.
+  - `AUTO` gomb: folyamatos automata tüzelés be-/kikapcsolása.
+  - `FEGYVER` gomb: gyors váltás a feloldott fegyverek között.
   - Lebegő joystick: ahol a bal oldalon hozzáérsz, ott jelenik meg.
   - A képernyő jobb oldalán bárhol nyomva tartva is tüzelsz (az ujjad felé célozva).
-  - `💣 GRÁNÁT`, `⚡ ADRENALIN`, fegyversáv a közvetlen fegyverválasztáshoz.
+  - `GRÁNÁT`, `ADRENALIN`, fegyversáv a közvetlen fegyverválasztáshoz.
   - `ÉPÍT` gomb (jobb alul): építési mód. 1/3-os időben koppints a padlóra, és lerakod a kiválasztott csapdát. Újbóli koppintás = kész.
 - **Asztali gép / Billentyűzet:**
   - `A` / `D` vagy `←` / `→`: mozgás a fedélzeten
@@ -76,7 +74,7 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 
 ## Roncs-bástya (v19)
 
-- **Új műfaj:** lövöldözős, tower defense és hentelős horror egyben. R. Voss a lezuhant ISV Hollow Mary roncsának fedélzetén áll, és ferdén lefelé lő a jobbról érkező szörnyekre.
+- **Új műfaj:** lövöldözős, toronyvédő és véres horrorjáték egyben. R. Voss a lezuhant ISV Hollow Mary roncsának fedélzetén áll, és ferdén lefelé lő a jobbról érkező szörnyekre.
 - **HD grafika:** kézzel rajzolt, képregényes stílus a koncepcióképek minőségében. Többrétegű, parallaxos háttér, mérgező zöld köd, fényudvarok, porszemek, víztükör. A főmenü hátterében a koncepciókép látszik. Az ALACSONY minőség a régi pixeles megjelenítést használja.
 - **Új szörny- és hőssprite-ok:** mind a 19 szörnynek van járás-, támadás- és képesség-fázisa. A gore (leszakadó fej, kettéhasadás, belek, vér a roncson) az új rajzokon is működik. R. Voss minden páncélszinten új rajzot kapott, a fegyver a vállánál forog, és mindig az aktuális fegyver van a kezében.
 - **A roncs váltja le a barikádot:** a sérülés látszik rajta (horpadások, égő lyukak, füst, végül beszakadt fal). Fejlesztéskor lemezek, tüskék, majd reflektor kerül rá. Ha a roncs fala átszakad, a szörnyek **felmásznak a fedélzetre**.
@@ -109,7 +107,7 @@ Kézzel rajzolt, HD sci-fi **Tech-Noir Survival Horror**: lövöldözős, tower 
 
 - **26 fegyver** – 10 új, filmes fegyver: Kézi Ágyú Revolver, Dobtáras Harci Sörétes, Sárkánylehelet Sörétes (gyújtósörét), Vöröslézer Gatling, Bálnavadász Szigonyágyú (láncos szigony, 6 átütés), Négycsövű Rakétaraj (4 önirányító rakéta), Ionvihar Projektor (10-es villámlánc), Kazettás Pokolakna (6 kisbomba), Nap-Lándzsa Orbitális Lézer (széles aranysugár), Antianyag Megsemmisítő (óriás vonzó gömb).
 - **🎬 Filmes lövések**: a nehézfegyverek fényvillanással, lökéshullám-gyűrűvel és szikrazáporral lőnek (a villanás a Képernyőrázás beállítással kapcsol ki).
-- **Fegyverfejlesztés fegyverenként 4 ágon**: ⚡ tűzgyorsaság 10 szint, 💥 sebzés 10 szint, ❄️ hűtés 5 szint, 🎯 kritikus 5 szint. Ha mind maxon van: **⭐ MESTER** (+15% sebzés).
+- **Fegyverfejlesztés fegyverenként 4 ágon**: tűzgyorsaság 10 szint, sebzés 10 szint, hűtés 5 szint, kritikus 5 szint. Ha mind maxon van: **⭐ MESTER** (+15% sebzés).
 - **8 páncélszint** (új: Bastion, Spectre, Juggernaut, Leviatán-Csontpáncél), mind saját hős-kinézettel.
 - **Páncélmodulok**: 🧱 Páncéllemez, 🔋 Pajzskondenzátor, ♻️ Pajzs-regenerátor (10–10 szint), 🦿 Szervómotorok (5 szint).
 - **Egységes ikongombok**: minden gomb piktogram, azonos méretű, nagy érintési felülettel; a HUD feliratai ikonok lettek, így kisebb helyet foglal.

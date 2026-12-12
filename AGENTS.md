@@ -2,7 +2,7 @@
 
 **Read this before touching any file. / Olvasd el, mielőtt bármely fájlhoz nyúlsz.**
 
-This repo is **ALONE IN THE CORRIDOR: 1000 DAYS** – a hand-drawn HD sci-fi survival-horror hybrid: shooter + tower defense + gore horror (HTML5 Canvas + vanilla JS, PWA, Hungarian UI). Since v19 ("Roncs-bástya", owner decision) the default look is the HD concept-art style; the old pixel renderer stays as the LOW quality path.
+This repo is **HOLLOW** (until v29.18 called "ALONE IN THE CORRIDOR: 1000 DAYS") – a hand-drawn HD sci-fi survival-horror hybrid: shooter + tower defense + gore horror (HTML5 Canvas + vanilla JS, PWA, Hungarian UI). Since v19 ("Roncs-bástya", owner decision) the default look is the HD concept-art style; the old pixel renderer stays as the LOW quality path.
 The current version is the owner's **accepted baseline**. You may change it **only to make it better**, and **never away from the main direction**.
 
 ## Main direction (DO NOT change)
@@ -143,7 +143,10 @@ Better hero sprite, redrawn barricade, boss animations, more monster hybrids, st
     - Every system emoji in `index.html` was replaced by its pictogram code point. The table lists which emoji each one replaces.
     - **Never put emoji in UI text.** Add a pictogram to `ICONS`, rebuild, and use its code point. Buttons keep the SVG sprite icons (`#ico-sprite`).
   - **App icon:** `tools/build_icon.py` sets the title plate in HollowMary (web icons + Android mipmaps). The APK shows the new launcher icon after the next APK build.
-  - **v29.18 icon (owner request, 2026-12-12):** the icon is now the corridor with the glowing gate, red eyes behind it, three claw marks and a "1000 DAYS" plate. Source: `icon.svg`; the PNGs, the maskable icon and the Android mipmaps are rendered from it. **Do not re-run `tools/build_icon.py`**, because it would bring back the old shield icon. Screenshots: `docs/bemutato/`, install guide: `TELEPITES.md`. The wrapper is at versionCode 15 / 2.4 (new launcher icon), but `download/` still has the 2.3 APK until the owner rebuilds it with `android-wrapper/build.sh` (the signing key is with the owner).
+  - **v29.19 name and icon (owner request, 2026-12-12):** the game is called **HOLLOW** everywhere (title screen `.t-big`, `<title>`, manifest, Android label, intro card, bug report, README). Keep the comment `<!-- HOLLOW (korábbi neve: ALONE IN THE CORRIDOR: 1000 DAYS) -->` on line 2 of `index.html`: installed APKs (2.3 and older) only accept an `index.html` update whose head contains "ALONE IN THE CORRIDOR" (`MainActivity` now also accepts "HOLLOW"). The repo name, the APK file name and the `c1k_*` storage keys stay as they are, so links and saves keep working.
+  - **Icon:** made from the owner's own picture (`assets/icon-forras.jpg`: the exosuit soldier with the gun in the green fog) with "HOLLOW" in the HollowMary font; `icon.svg` embeds the 256 px image. `tools/build_icon.py` was removed.
+  - **No AI traces in shipped files (owner request):** no notes to AI assistants in `index.html`, no emoji in UI text (the game font's pictograms are fine), no em dash (—) in UI text.
+  - The wrapper is at versionCode 15 / 2.4 (new name and icon), but `download/` still has the 2.3 APK until the owner rebuilds it with `android-wrapper/build.sh` (the signing key is with the owner).
   - Smoke step "saját betűk (v23)": both fonts load, and the visible UI text contains no emoji.
 - v23.1 **Scarier Leviathan + bug fix** (owner request):
   - **Bug fixed:** on gate days (day ≥ 2, so every boss day) the floor branch (`floorAI` + `continue`) skipped the enrage check, so the Leviathan never enraged. Both paths now call `bossUpdate(e, dt)`. On the floor the enraged boss walks 1.35× faster and spits faster (1.4 → 0.95 → 0.7 s).

@@ -1,7 +1,7 @@
 {
-  "name": "ALONE IN THE CORRIDOR: 1000 DAYS",
-  "short_name": "Corridor 1000D",
-  "description": "16-bit Tech-Noir Sci-Fi Survival Horror Defense Shooter PWA",
+  "name": "HOLLOW",
+  "short_name": "HOLLOW",
+  "description": "Sci-fi túlélőhorror: lövöldözés és toronyvédelem egy lezuhant űrhajó roncsánál.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

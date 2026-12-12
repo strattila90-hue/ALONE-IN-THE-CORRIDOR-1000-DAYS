@@ -29,7 +29,7 @@ import java.net.URL;
 import org.json.JSONObject;
 
 /**
- * ALONE IN THE CORRIDOR: 1000 DAYS – Android burkoló.
+ * HOLLOW – Android burkoló.
  * A játék beépítve, offline is fut. Önálló frissítés:
  *  - a játék (index.html): induláskor, minden visszatéréskor és játék közben 10 percenként letölti a legfrissebbet a
  *    GitHub main ágáról; ha változott, a főmenüben azonnal betölti (ha épp játszol, a főmenübe lépéskor);
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
                     in.close();
                     byte[] data = out.toByteArray();
                     String head = new String(data, 0, Math.min(data.length, 4000), "UTF-8");
-                    if (data.length < 50000 || !head.contains("ALONE IN THE CORRIDOR")) return;
+                    if (data.length < 50000 || !(head.contains("HOLLOW") || head.contains("ALONE IN THE CORRIDOR"))) return;
                     String tail = new String(data, Math.max(0, data.length - 200), Math.min(200, data.length), "UTF-8");
                     if (!tail.contains("</html>")) return;
                     if (cached.exists() && cached.length() == data.length && sameAs(cached, data)) {

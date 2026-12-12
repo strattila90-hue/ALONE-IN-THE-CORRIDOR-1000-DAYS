@@ -1,10 +1,5 @@
 <!DOCTYPE html>
-<!--
-  ⚠️ AI ASSISTANTS: READ AGENTS.md FIRST. This is the owner's accepted baseline.
-  Modify ONLY to improve it; never remove features or change the main direction
-  (retro pixel-art tech-noir horror, abandoned cargo ship, gore, hybrid monsters, PWA, Hungarian UI).
-  Bump CACHE_NAME in sw.js on every change.
--->
+<!-- HOLLOW (korábbi neve: ALONE IN THE CORRIDOR: 1000 DAYS) -->
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
@@ -16,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
-  <title>ALONE IN THE CORRIDOR: 1000 DAYS — Tech-Noir Survival</title>
+  <title>HOLLOW</title>
   <style>
     :root {
       --bg-void: #05070b;
@@ -2105,7 +2100,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
       <div class="modal-card">
         <div class="modal-top">
           <button class="tactile-btn ico-btn" id="btn-back-game" type="button" title="Vissza a harcba" aria-label="Vissza"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
-          <div class="modal-title">TAKTIKAI TERMINÁL // CORRIDOR-1000D</div>
+          <div class="modal-title">TAKTIKAI TERMINÁL // HOLLOW</div>
           <button id="btn-onehand" type="button" title="Egykezes bolt: nagy gombok a hüvelykujjad oldalán (KI / JOBB / BAL)" aria-label="Egykezes mód"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>EGYKEZES</span><b>KI</b></button>
           <div style="font-size:12px; font-weight:800; color:#34d399;" id="modal-coins">0 Cr</div>
         </div>
@@ -2152,7 +2147,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
       <div class="hero-card">
         <div class="v20-brand">
           <div class="v20-kicker">ISV HOLLOW MARY // LEZUHANT TEHERŰRHAJÓ // 3. RAKTÉR</div>
-          <h1 class="hero-title glitch-title"><span class="t-small">ALONE IN THE CORRIDOR</span><span class="t-big">1000 DAYS</span></h1>
+          <h1 class="hero-title glitch-title"><span class="t-small">1000 NAP A RONCSBAN</span><span class="t-big">HOLLOW</span></h1>
           <div class="ver-line">VERZIÓ <b class="ver"></b></div>
           <div class="record-line" id="record-line"></div>
         </div>
@@ -2260,7 +2255,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
       'use strict';
 
       // ===================== v13: BEÉPÍTETT HIBAKERESŐ (hibakódokkal) + SEBESSÉGMÉRŐ =====================
-      const GAME_VERSION = 'v29.18';
+      const GAME_VERSION = 'v29.19';
       // ===================== HD: kézzel rajzolt képek betöltője (a HD_DATA-ból, offline) =====================
       // A képek base64-ként vannak beágyazva (HD_DATA.a), a manifest (HD_DATA.m) téglalapjai: [atlasz, x, y, szél, mag].
       const HD = {
@@ -2365,7 +2360,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
           return f ? `${m} [${f[1] || '?'}:${f[2]}]` : m;
         },
         text() {
-          return 'CORRIDOR-1000D hibajelentés ' + GAME_VERSION + '\n' + navigator.userAgent + `\nkijelző ${screen.width}×${screen.height} @${(window.devicePixelRatio || 1).toFixed(2)} · minőség ${typeof settings !== 'undefined' ? settings.quality : '?'}${typeof lowQ !== 'undefined' && lowQ ? ' (alacsony aktív)' : ''} · kijelző ${this.hz || '?'} Hz` + '\n' + `FPS ${this.fps} (min ${this.fpsMin}) képkocka ${this.ms.toFixed(1)} ms\n` + this.log.map(x => `${x.code} ×${x.n} ${x.t} ${this.codes[x.code] || ''} ${x.msg}`).join('\n');
+          return 'HOLLOW hibajelentés ' + GAME_VERSION + '\n' + navigator.userAgent + `\nkijelző ${screen.width}×${screen.height} @${(window.devicePixelRatio || 1).toFixed(2)} · minőség ${typeof settings !== 'undefined' ? settings.quality : '?'}${typeof lowQ !== 'undefined' && lowQ ? ' (alacsony aktív)' : ''} · kijelző ${this.hz || '?'} Hz` + '\n' + `FPS ${this.fps} (min ${this.fpsMin}) képkocka ${this.ms.toFixed(1)} ms\n` + this.log.map(x => `${x.code} ×${x.n} ${x.t} ${this.codes[x.code] || ''} ${x.msg}`).join('\n');
         }
       };
       try { const old = JSON.parse(localStorage.getItem('c1k_errlog') || '[]'); if (Array.isArray(old)) Dbg.log = old.filter(x => x && !/^Stresszteszt/.test(x.msg || '')).slice(0, 30); } catch (_) {}
@@ -6110,7 +6105,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
           const D = FURN_DEFS[k], l = F[k], mx = l >= D.max, c = mx ? 0 : furnCost(k), hurt = !!F.dmg[k];
           const card = document.createElement('div'); card.className = 'shop-item furn-card' + (l ? ' owned' : '');
           card.title = D.desc;
-          card.innerHTML = `<div><div class="item-name">${D.name}${hurt ? ' — SÉRÜLT' : ''}</div><div class="item-desc">${D.desc}</div><div class="item-stats">Szint ${l}/${D.max} • ${D.st(l)}${k === 'cab' && l ? ' • bent: ' + F.meds : ''}</div></div>`;
+          card.innerHTML = `<div><div class="item-name">${D.name}${hurt ? ' · SÉRÜLT' : ''}</div><div class="item-desc">${D.desc}</div><div class="item-stats">Szint ${l}/${D.max} • ${D.st(l)}${k === 'cab' && l ? ' • bent: ' + F.meds : ''}</div></div>`;
           const row = document.createElement('div'); row.className = 'up-grid';
           row.appendChild(mkBtn(l ? 'star' : D.ico, l ? 'FEJLESZTÉS' : 'VÉTEL', mx ? 'MAX' : `${l} → ${l + 1}`, mx ? 'MAX' : c + ' Cr', mx || state.coins < c, () => { furnBuy(k); }));
           if (hurt) { const rc = furnRepairCost(k); row.appendChild(mkBtn('wrench', 'JAVÍTÁS', 'sérült', rc + ' Cr', state.coins < rc, () => { furnRepair(k); }, 'repair')); }
@@ -6121,7 +6116,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
         bpCards(container, mkBtn); // v29.7: megtalált tervrajzok
         if (F.dmg.mg) { // a húsgenerátor nem bútor, de a javítása itt van
           const rc = furnRepairCost('mg'), card = document.createElement('div'); card.className = 'shop-item furn-card';
-          card.innerHTML = '<div><div class="item-name">HÚSGENERÁTOR — SÉRÜLT</div><div class="item-desc">Javításig nem dolgozza fel a húst.</div><div class="item-stats">Áttörés rongálta meg</div></div>';
+          card.innerHTML = '<div><div class="item-name">HÚSGENERÁTOR · SÉRÜLT</div><div class="item-desc">Javításig nem dolgozza fel a húst.</div><div class="item-stats">Áttörés rongálta meg</div></div>';
           const row = document.createElement('div'); row.className = 'up-grid'; row.appendChild(mkBtn('wrench', 'JAVÍTÁS', 'sérült', rc + ' Cr', state.coins < rc, () => { furnRepair('mg'); }, 'repair'));
           card.appendChild(row); container.appendChild(card);
         }
@@ -12543,7 +12538,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
           const where = i < 2 ? `FEDÉLZET ${i + 1}. HELY` : `ELÜLSŐ FAL ${i - 1}. HELY`;
           const D = sl.type && TURRET_DEFS[sl.type];
           // v26.1: rövid cím (torony neve), a hely és a szint a statisztika-sorban – telefonon sem tolja ki a gombokat
-          card.title = `${where}${D ? ' — ' + D.name.toUpperCase() + ' (SZINT ' + sl.lvl + '/4)' : ' — ÜRES'}`;
+          card.title = `${where}${D ? ': ' + D.name.toUpperCase() + ' (SZINT ' + sl.lvl + '/4)' : ': ÜRES'}`;
           card.innerHTML = `<div><div class="item-name">${D ? D.name.toUpperCase() : where.replace('. HELY', '.')}</div>
             <div class="item-desc">${D ? D.desc : 'Válassz tornyot erre a helyre. Az eladás a ráköltött kredit felét adja vissza.'}</div>
             <div class="item-stats">${D ? `${where.replace('. HELY', '.')} • Szint ${sl.lvl}/4 • Sebzés: ${D.dmg(sl.lvl)} • Tűz: ${(1 / D.cd(sl.lvl)).toFixed(1)}/s${D.range < 1e6 ? ' • Hatótáv: ' + D.range + ' px' : ''}${sl.type === 'tesla' ? ' • Lánc: ' + (3 + sl.lvl) : ''}` : 'Üres hely – válassz tornyot'}</div></div>`;
@@ -12563,7 +12558,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
         for (const tp of TRAP_TYPES) {
           const D = TRAP_DEFS[tp], un = state.unlockedTraps.has(tp), mine = state.traps.filter(t => t.type === tp);
           const card = document.createElement('div'); card.className = 'shop-item trap-card' + (un ? ' owned' : '');
-          card.innerHTML = `<div><div class="item-name">${D.name.toUpperCase()}${un ? ` — ${mine.length} lerakva` : ''}</div><div class="item-desc">${D.desc}</div>
+          card.innerHTML = `<div><div class="item-name">${D.name.toUpperCase()}${un ? ` · ${mine.length} lerakva` : ''}</div><div class="item-desc">${D.desc}</div>
             <div class="item-stats">Ár: ${D.cost} Cr / db • Életerő: ${isFinite(D.hp) ? D.hp : '∞'} • Szintenként ×1,5</div></div>`;
           const row = document.createElement('div'); row.className = 'up-grid';
           if (!un) row.appendChild(mkBtn(D.ico, 'FELOLDÁS', 'egyszeri', D.cost + ' Cr', state.coins < D.cost, () => { if (state.coins < D.cost || state.unlockedTraps.has(tp)) return; state.coins -= D.cost; state.unlockedTraps.add(tp); refresh(); }));
@@ -13455,7 +13450,7 @@ body.shel-calm.shel-room #shel-panel{display:none}
         { img: 'intro_screamer', d: 3.8, z: [1.0, 1.35], c: [[0.5, 0.5], [0.42, 0.52]], txt: 'ÉJJELENTE JÖNNEK. A SÖTÉTBŐL.', sub: 'HALLOD A SIKOLYT?', snd: 'scream', shake: 1, dark: 0.15 },
         { img: 'intro_kraken', d: 3.8, z: [1.15, 1.0], c: [[0.45, 0.45], [0.5, 0.5]], txt: 'VALAMIKOR A LEGÉNYSÉGEM VOLTAK.', sub: 'MOST CSAK ÉHESEK', snd: 'gurgle', fog: 0.6, dark: 0.1 },
         { img: 'intro_boss', d: 4.4, z: [1.05, 1.28], c: [[0.55, 0.5], [0.22, 0.45]], txt: 'MINDEN ÖTÖDIK NAPON Ő IS ELJÖN.', sub: 'LEVIATHAN', snd: 'roar', shake: 1.6, red: 1 },
-        { img: 'full_concept', d: 5.4, z: [1.5, 2.1], c: [[0.32, 0.5], [0.28, 0.47]], title: 1, txt: '1000 DAYS', sub: 'ALONE IN THE CORRIDOR', snd: 'sting', fog: 1, beam: 1 }
+        { img: 'full_concept', d: 5.4, z: [1.5, 2.1], c: [[0.32, 0.5], [0.28, 0.47]], title: 1, txt: 'HOLLOW', sub: '1000 NAP A RONCSBAN', snd: 'sting', fog: 1, beam: 1 }
       ];
       const Intro = { on: false, t: 0, si: -1, last: 0, onEnd: null, grain: null, fog: null, cap: null, total: INTRO_SCENES.reduce((a, s) => a + s.d, 0) };
       function introAssets() {
